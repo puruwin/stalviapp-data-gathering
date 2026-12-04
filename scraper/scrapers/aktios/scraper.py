@@ -26,6 +26,11 @@ UNIT_ALIASES = {
     "docena": "docena", "lavado": "lavado", "lv": "lavado",
     "m": "m", "metro": "m", "metros": "m",
 }
+# Submúltiplos: "100gr" → kg con el importe ×10.
+WEIGHT_VOLUME = {"g": ("kg", 1000), "gr": ("kg", 1000), "grs": ("kg", 1000), "gramos": ("kg", 1000),
+                 "ml": ("l", 1000), "cl": ("l", 100)}
+# priceUnitType de los artículos al peso: el importe viene por esa unidad (p. ej. por gramo).
+SOLD_BY_WEIGHT = {"gr": 1, "g": 1, "kg": 1000, "kilo": 1000}
 
 
 def _plain(text: str) -> str:
@@ -139,19 +144,40 @@ class AktiosScraper(ConsumScraper):
 
     @staticmethod
     def _reference_unit(label, amount):
-        """La unidad de Aktios es una etiqueta ("LT", "Litro"); el importe ya es por unidad."""
+        """Etiqueta libre de Aktios ("LT", "Litro", "Kilo", "100gr") → (unidad, importe por unidad)."""
         key = _plain(label or "")
-        match = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*(.+)", key)
-        if match:
-            # Formato de Consum ("100 g"): delegar en su conversión.
-            return ConsumScraper._reference_unit(label, amount)
         if not key:
             return None, amount
-        return UNIT_ALIASES.get(key, key), amount
+        match = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*([a-z]+)", key)
+        quantity = 1.0
+        if match:
+            quantity, key = float(match[1].replace(",", ".")), match[2]
+        unit = UNIT_ALIASES.get(key)
+        if unit is None and key in WEIGHT_VOLUME:
+            unit, divisor = WEIGHT_VOLUME[key]
+            quantity /= divisor
+        if unit is None:
+            return (label or "").strip(), amount
+        if quantity <= 0:
+            return unit, None
+        return unit, round(amount / quantity, 4) if amount is not None else None
 
     def normalize(self, raw_product, category, observed_at=None):
         product = super().normalize(raw_product, category, observed_at)
         meta = product.source_metadata
+        prices = raw_product.raw_data.get("priceData") or {}
+        sale_unit = _plain(prices.get("priceUnitType") or "")
+        if sale_unit in SOLD_BY_WEIGHT:
+            # Venta al peso: centAmount es €/g (o €/kg). Precio = la compra mínima
+            # (p. ej. 50 g); la comparación se hace con price_per_unit (€/kg).
+            try:
+                grams = float(prices.get("minimumUnit") or 0) * SOLD_BY_WEIGHT[sale_unit]
+            except (TypeError, ValueError):
+                grams = 0
+            if grams <= 0:
+                raise ValueError(f"{self.MARKET} {raw_product.raw_id}: venta al peso sin cantidad mínima")
+            product.price = round(product.price * grams / SOLD_BY_WEIGHT[sale_unit], 2)
+            meta.update(sold_by_weight=True, sale_quantity_g=grams)
         if self.zone:
             meta["price_scope"] = {
                 "zone_id": self.zone["zone_id"], "shipping_zone_id": self.zone["shipping_zone_ids"][0],

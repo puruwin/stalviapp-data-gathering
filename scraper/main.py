@@ -156,7 +156,11 @@ def run_scraper(
     mapper_stats = scraper.category_mapper.get_stats()
 
     # Validar productos
-    valid_products = list({p.id: p for p in validate_products(all_products)}.values())
+    # Un producto en varias categorías conserva la primera (las de temporada van al final).
+    unique = {}
+    for product in validate_products(all_products):
+        unique.setdefault(product.id, product)
+    valid_products = list(unique.values())
 
     def write_json(path, data):
         if path:

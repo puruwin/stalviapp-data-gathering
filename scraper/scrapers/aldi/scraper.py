@@ -40,6 +40,8 @@ class AldiScraper(BaseScraper):
     PRICE_CONTEXT = "aldi:online:national-peninsula:EUR"
     # Primer segmento tras /productos/ que no es surtido permanente comparable.
     EXCLUDED_ROOTS = {"marcas", "temporada", "bazar", "ofertas", "novedades", "promociones"}
+    # Hojas de bazar semanal ("desde-el-2-de-diciembre") y novedades: no son surtido.
+    EXCLUDED_LEAF = re.compile(r"^(desde-el-.*|novedades)$")
 
     def __init__(self, http_client=None, max_products_per_category=None):
         super().__init__(http_client or HttpClient(base_delay=1.5, headers={
@@ -60,7 +62,8 @@ class AldiScraper(BaseScraper):
             if not path.startswith("/productos/") or not path.endswith(".html"):
                 continue
             parts = tuple(path[len("/productos/"):-len(".html")].split("/"))
-            if parts and all(parts) and parts[0] not in cls.EXCLUDED_ROOTS:
+            if (parts and all(parts) and parts[0] not in cls.EXCLUDED_ROOTS
+                    and not cls.EXCLUDED_LEAF.match(parts[-1])):
                 paths.add(parts)
         leaves = [p for p in paths if not any(len(o) > len(p) and o[:len(p)] == p for o in paths)]
         return [list(p) for p in sorted(leaves)]
@@ -79,8 +82,9 @@ class AldiScraper(BaseScraper):
         leaves = self.leaf_category_paths(locs)
         if not leaves:
             raise RuntimeError("Aldi: sitemap sin categorías de productos")
+        # El slug de hoja se repite entre árboles (platos-preparados): el ID es la ruta.
         self._categories_cache = [Category(
-            id=parts[-1], name=self._title(parts[-1]),
+            id="/".join(parts), name=self._title(parts[-1]),
             parent_name=" > ".join(self._title(p) for p in parts[:-1]),
             link=f"{self.BASE_URL}/productos/{'/'.join(parts)}.html",
         ) for parts in leaves]
@@ -122,9 +126,14 @@ class AldiScraper(BaseScraper):
         if html is None:
             raise RuntimeError(f"Aldi {category.id}: fallo al descargar {category.link}")
         products = {}
+        known = {c.id.rsplit("/", 1)[-1] for c in self._categories_cache or []}
+        leaf = category.id.rsplit("/", 1)[-1]
         for hit in self.extract_hits(html, category.id):
             if not isinstance(hit, dict) or not hit.get("objectID"):
                 raise RuntimeError(f"Aldi {category.id}: producto sin objectID")
+            main = hit.get("mainCategoryID")
+            if main and main != leaf and main in known:
+                continue  # Se recoge en su categoría principal (evita etiquetarlo como temporada).
             products.setdefault(str(hit["objectID"]), RawProduct(str(hit["objectID"]), hit))
         items = list(products.values())
         if self.max_products_per_category:

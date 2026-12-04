@@ -132,6 +132,27 @@ def test_province_collection_keeps_complete_zones_only(monkeypatch):
     assert {p.category for p in products} == {"Bebidas > Aguas > Aguas sin gas"}
 
 
+def test_sold_by_weight_price_is_minimum_purchase_and_ppu_per_kg():
+    item = load("aktios/masymas_products.json")["products"][0]
+    item["priceData"].update(priceUnitType="gr", unitPriceUnitType="Kilo", minimumUnit=50.0, intervalUnit=50.0,
+                             prices=[{"id": "PRICE", "toDate": "2099-12-31T22:59:59Z",
+                                      "value": {"centAmount": 0.01395, "centUnitAmount": 13.95}}])
+    product = MasymasScraper(FakeHTTP([]), zone=ZONE).normalize(
+        RawProduct("1064", item), WATER, observed_at=NOW)
+    assert (product.price, product.price_per_unit, product.unit) == (0.70, 13.95, "kg")
+    assert product.source_metadata["sold_by_weight"] is True
+    assert product.source_metadata["sale_quantity_g"] == 50
+
+
+@pytest.mark.parametrize("label,amount,expected", [
+    ("LT", 0.5, ("l", 0.5)), ("Litro", 4.5, ("l", 4.5)), ("Kilo", 13.95, ("kg", 13.95)),
+    ("100gr", 33.5, ("kg", 335.0)), ("Unidad", 1.0, ("ud", 1.0)), ("lavado", 0.2, ("lavado", 0.2)),
+    ("", 1.0, (None, 1.0)),
+])
+def test_aktios_reference_units(label, amount, expected):
+    assert HiperberScraper._reference_unit(label, amount) == expected
+
+
 def test_full_catalogue_detects_truncation():
     page = load("aktios/hiperber_products.json")
     page["totalCount"] = 5
@@ -145,7 +166,8 @@ def test_full_catalogue_detects_truncation():
 def test_aldi_categories_are_leaves_without_brand_tree():
     http = FakeHTTP([(FIX / "aldi/sitemap_pages.xml").read_text()])
     categories = AldiScraper(http).get_categories()
-    assert [c.id for c in categories] == ["huevos", "leche-y-bebidas-vegetales", "panaderia"]
+    assert [c.id for c in categories] == [
+        "lacteos-y-huevos/huevos", "lacteos-y-huevos/leche-y-bebidas-vegetales", "panaderia"]
     leche = categories[1]
     assert leche.link == "https://www.aldi.es/productos/lacteos-y-huevos/leche-y-bebidas-vegetales.html"
     assert leche.parent_name == "Lacteos y huevos"
@@ -162,6 +184,20 @@ def test_aldi_reads_algolia_hits_from_next_data_and_normalizes():
     assert almond.url == "https://www.aldi.es/producto/bebida-de-almendras-970000.html"
     assert almond.image_url.endswith("bebida_de_almendras_2024_cw05")
     assert almond.source_metadata["article_number"] == "9700"
+
+
+def test_aldi_skips_weekly_bazaar_and_leaves_products_to_their_main_category():
+    locs = ["https://www.aldi.es/productos/bazar-semanal/desde-el-2-de-diciembre.html",
+            "https://www.aldi.es/productos/gourmet/platos-preparados.html",
+            "https://www.aldi.es/productos/congelados/platos-preparados.html"]
+    assert AldiScraper.leaf_category_paths(locs) == [
+        ["congelados", "platos-preparados"], ["gourmet", "platos-preparados"]]
+    html = (FIX / "aldi/categoria_leche.html").read_text()
+    scraper = AldiScraper(FakeHTTP([html]))
+    scraper._categories_cache = [Category("lacteos/leche-y-bebidas-vegetales", "L", "", ""),
+                                 Category("navidad/regalos", "R", "", "https://www.aldi.es/productos/navidad/regalos.html")]
+    # Solo queda el hit sin categoría principal.
+    assert [r.raw_id for r in scraper.scrape_plp(scraper._categories_cache[1])] == ["555"]
 
 
 def test_aldi_rejects_truncated_algolia_result():
@@ -189,6 +225,29 @@ def test_dia_menu_skips_todo_children():
     assert [c.id for c in categories] == ["L2027", "L2051", "L999"]
     assert categories[1].link == "https://www.dia.es/huevos-leche-y-mantequilla/leche/c/L2051"
     assert str(categories[1]) == "Huevos, leche y mantequilla > Leche"
+
+
+def test_dia_seasonal_categories_go_last():
+    menu = load("dia/menu.json")
+    menu["categories"].insert(0, {"id": "L2225", "link": "/navidad/c/L2225", "name": "Navidad", "children": []})
+    categories = DiaScraper(FakeHTTP([menu])).get_categories()
+    assert categories[-1].id == "L2225"
+
+
+def test_duplicate_product_keeps_first_category(monkeypatch):
+    first, seasonal = Category("A", "Leche", "", "x"), Category("B", "Navidad", "", "y")
+    page = load("dia/plp_page2.json")
+    page["pagination"]["page_number"] = 1
+    page["pagination"]["total_pages"] = 1
+    page["total_items"] = 1
+
+    class One(DiaScraper):
+        def get_categories(self):
+            return [first, seasonal]
+
+    monkeypatch.setattr(main, "get_scraper", lambda market, max_products=None: One(FakeHTTP([page, page])))
+    products = main.run_scraper("dia", dry_run=True)
+    assert [(p.id, p.category) for p in products] == [("dia_111", str(first))]
 
 
 def test_dia_paginates_and_uses_regular_price_instead_of_club():

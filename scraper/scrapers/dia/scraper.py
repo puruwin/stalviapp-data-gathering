@@ -13,6 +13,7 @@ filtros ni ordenaciones).
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
@@ -122,6 +123,8 @@ class DiaScraper(BaseScraper):
     # Precio online observado sin CP: igual entre 03001 y 28001 en la muestra.
     PRICE_CONTEXT = "dia:online:national:EUR"
     MAX_PAGES = 200
+    # Bloques que repiten productos de las categorías permanentes: se recorren al final.
+    SEASONAL = re.compile(r"navidad|novedad|oferta|black friday|promoc|temporada", re.I)
 
     def __init__(self, http_client=None, max_products_per_category=None):
         super().__init__(http_client or DiaHttpClient())
@@ -154,7 +157,8 @@ class DiaScraper(BaseScraper):
             visit(root, ())
         if not categories:
             raise RuntimeError("Dia: menú sin categorías")
-        self._categories_cache = list(categories.values())
+        self._categories_cache = sorted(
+            categories.values(), key=lambda c: bool(self.SEASONAL.search(f"{c.parent_name} {c.name}")))
         for category in self._categories_cache:
             self.category_mapper.register_pending(category)
         return self._categories_cache
