@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
 # Instala el servicio y el timer de systemd del scrape diario.
-# Uso (como el usuario que ejecutará el scrape, con sudo disponible):
-#   bash deploy/install-scrape-timer.sh
+# Uso:
+#   bash deploy/install-scrape-timer.sh                     # con tu usuario y sudo
+#   sudo STALVI_USER=stalvi bash deploy/install-scrape-timer.sh   # usuario dedicado sin sudo
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-RUN_USER="${SUDO_USER:-$(id -un)}"
+RUN_USER="${STALVI_USER:-${SUDO_USER:-$(id -un)}}"
+SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
 
 if [ "$RUN_USER" = "root" ]; then
-    echo "Ejecuta este script con tu usuario normal (no root); usará sudo para instalar." >&2
+    echo "El scrape no debe correr como root: define STALVI_USER=<usuario sin privilegios>." >&2
+    exit 1
+fi
+if [ "$(stat -c %U "$REPO")" != "$RUN_USER" ]; then
+    echo "$REPO debe pertenecer a $RUN_USER (el servicio escribe en runs/)." >&2
     exit 1
 fi
 if [ ! -x "$REPO/.venv/bin/python" ]; then
@@ -21,10 +27,10 @@ fi
 
 for unit in stalvi-scrape.service stalvi-scrape.timer; do
     sed -e "s|@USER@|$RUN_USER|g" -e "s|@REPO@|$REPO|g" "$REPO/deploy/systemd/$unit" \
-        | sudo tee "/etc/systemd/system/$unit" > /dev/null
+        | $SUDO tee "/etc/systemd/system/$unit" > /dev/null
 done
-sudo systemctl daemon-reload
-sudo systemctl enable --now stalvi-scrape.timer
+$SUDO systemctl daemon-reload
+$SUDO systemctl enable --now stalvi-scrape.timer
 systemctl list-timers stalvi-scrape.timer --no-pager
 echo "Instalado. Lanzar ahora: sudo systemctl start --no-block stalvi-scrape.service"
 echo "Ver el progreso:        journalctl -u stalvi-scrape.service -f"

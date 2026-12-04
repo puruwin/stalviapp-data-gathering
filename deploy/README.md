@@ -19,7 +19,11 @@ stalvi-scrape.timer (04:30 Europe/Madrid)
 
 ## Puesta en marcha (una vez)
 
-Como tu usuario normal (no root), con `sudo`:
+El scrape corre con un usuario sin privilegios. En una VPS compartida, mejor uno
+dedicado (`stalvi`) que no esté en `sudo`; los pasos de sistema se hacen como root.
+Abajo, la variante con tu propio usuario con `sudo`; con usuario dedicado: crea
+`sudo adduser --disabled-password stalvi`, ejecuta los pasos 2, 3 y 5 como ese usuario
+(`sudo -iu stalvi`), el 4 como root (no metas a `stalvi` en el grupo `docker`: equivale a root) y el 6 como `sudo STALVI_USER=stalvi bash deploy/install-scrape-timer.sh`.
 
 ```bash
 # 1. Docker y Python
