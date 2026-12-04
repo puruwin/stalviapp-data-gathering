@@ -39,7 +39,7 @@ class AldiScraper(BaseScraper):
     SITEMAP_URL = BASE_URL + "/sitemaps/.aldi-nord-sitemap-pages.xml"
     PRICE_CONTEXT = "aldi:online:national-peninsula:EUR"
     # Primer segmento tras /productos/ que no es surtido permanente comparable.
-    EXCLUDED_ROOTS = {"marcas", "temporada", "bazar", "ofertas", "novedades", "promociones"}
+    EXCLUDED_ROOTS = {"marcas", "temporada", "bazar", "ofertas", "novedades", "promociones", "juguetes"}
     # Hojas de bazar semanal ("desde-el-2-de-diciembre") y novedades: no son surtido.
     EXCLUDED_LEAF = re.compile(r"^(desde-el-.*|novedades)$")
 
@@ -62,10 +62,12 @@ class AldiScraper(BaseScraper):
             if not path.startswith("/productos/") or not path.endswith(".html"):
                 continue
             parts = tuple(path[len("/productos/"):-len(".html")].split("/"))
-            if (parts and all(parts) and parts[0] not in cls.EXCLUDED_ROOTS
-                    and not cls.EXCLUDED_LEAF.match(parts[-1])):
+            if parts and all(parts) and parts[0] not in cls.EXCLUDED_ROOTS:
                 paths.add(parts)
-        leaves = [p for p in paths if not any(len(o) > len(p) and o[:len(p)] == p for o in paths)]
+        # Hojas calculadas antes de excluir: un padre cuyos hijos se descartan
+        # (juguetes > desde-el-...) no debe convertirse en hoja.
+        leaves = [p for p in paths if not any(len(o) > len(p) and o[:len(p)] == p for o in paths)
+                  and not cls.EXCLUDED_LEAF.match(p[-1])]
         return [list(p) for p in sorted(leaves)]
 
     def get_categories(self):

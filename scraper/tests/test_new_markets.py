@@ -188,6 +188,7 @@ def test_aldi_reads_algolia_hits_from_next_data_and_normalizes():
 
 def test_aldi_skips_weekly_bazaar_and_leaves_products_to_their_main_category():
     locs = ["https://www.aldi.es/productos/bazar-semanal/desde-el-2-de-diciembre.html",
+            "https://www.aldi.es/productos/bazar-semanal.html",
             "https://www.aldi.es/productos/gourmet/platos-preparados.html",
             "https://www.aldi.es/productos/congelados/platos-preparados.html"]
     assert AldiScraper.leaf_category_paths(locs) == [
