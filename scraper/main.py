@@ -25,8 +25,6 @@ from typing import List, Optional
 from scrapers import NormalizedProduct
 from scrapers.categories import CategoryMapper, MasterTaxonomy
 from scrapers.categories.taxonomy import get_taxonomy
-from scrapers.mercadona import MercadonaScraper
-from scrapers.consum import ConsumScraper
 from scrapers.validators import validate_products
 
 # Configuración de logging
@@ -38,19 +36,34 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+MARKETS = ["mercadona", "consum", "hiperber", "masymas", "aldi", "dia"]
+# Cadenas en las que una categoría fallida invalida el run completo (no se persiste).
+STRICT_MARKETS = {"consum", "hiperber", "masymas", "aldi", "dia"}
+
+
 def get_scraper(market: str, max_products=None):
-    """Obtiene el scraper para un supermercado."""
-    scrapers = {
-        "mercadona": MercadonaScraper,
-        "consum": ConsumScraper,
-    }
+    """Obtiene el scraper para un supermercado.
 
-    if market not in scrapers:
-        raise ValueError(f"Supermercado no soportado: {market}")
-
+    Los imports son perezosos: si una cadena no puede cargarse (p. ej. falta
+    curl_cffi para Dia), las demás siguen funcionando.
+    """
+    if market == "mercadona":
+        from scrapers.mercadona import MercadonaScraper
+        return MercadonaScraper()
     if market == "consum":
+        from scrapers.consum import ConsumScraper
         return ConsumScraper(max_products_per_category=max_products)
-    return scrapers[market]()
+    if market in ("hiperber", "masymas"):
+        from scrapers.aktios import HiperberScraper, MasymasScraper
+        cls = HiperberScraper if market == "hiperber" else MasymasScraper
+        return cls(max_products_per_category=max_products)
+    if market == "aldi":
+        from scrapers.aldi import AldiScraper
+        return AldiScraper(max_products_per_category=max_products)
+    if market == "dia":
+        from scrapers.dia import DiaScraper
+        return DiaScraper(max_products_per_category=max_products)
+    raise ValueError(f"Supermercado no soportado: {market}")
 
 
 def run_scraper(
@@ -104,6 +117,7 @@ def run_scraper(
     all_products: List[NormalizedProduct] = []
     processed = 0
     failed = 0
+    blocked = None
     category_results = []
 
     total = len(categories)
@@ -125,6 +139,12 @@ def run_scraper(
             failed += 1
             logger.error(f"  -> Error: {e}")
             category_results.append({"id": category.id, "name": str(category), "status": "failed", "error": str(e)})
+            if getattr(e, "blocked", False):
+                # Antibot: no seguir golpeando la web; el resto queda sin intentar.
+                blocked = str(e)
+                failed += total - idx
+                logger.error("Bloqueo detectado; se aborta el recorrido de %s", market)
+                break
 
         scraper.http.delay()
 
@@ -152,11 +172,16 @@ def run_scraper(
         "processed_categories": processed, "failed_categories": failed,
         "unique_products": len(valid_products), "categories": category_results,
         "status": "failed" if failed else "ok", "persistence": "not_started",
+        "blocked": bool(blocked),
     }
+    if blocked:
+        summary["error"] = blocked
     write_json(output, [p.to_dict() for p in valid_products])
     write_json(report, summary)
-    if market == "consum" and failed:
-        raise RuntimeError(f"Consum: {failed} categorías fallidas; no se persiste una ejecución incompleta. Ver informe.")
+    if market in STRICT_MARKETS and failed:
+        summary["persistence"] = "skipped"
+        write_json(report, summary)
+        raise RuntimeError(f"{market}: {failed} categorías fallidas; no se persiste una ejecución incompleta. Ver informe.")
 
     # Resumen
     fin = datetime.now()
@@ -217,8 +242,29 @@ def run_scraper(
     return valid_products
 
 
+def write_report(path, data):
+    if path:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def cmd_scrape(args):
     """Comando: scrape"""
+    if args.province and args.market in ("hiperber", "masymas"):
+        if args.all_zones or args.categories or args.products or args.category_ids:
+            raise ValueError("--province no admite --all-zones ni límites de categorías/productos")
+        from aktios_catalogue import collect_province
+        started = datetime.now().astimezone().isoformat()
+        summary, products = collect_province(args.market, args.province, dry_run=args.dry_run,
+                                             max_zones=1 if args.test else None)
+        summary = {"started_at": started, "finished_at": datetime.now().astimezone().isoformat(), **summary}
+        write_report(args.report, summary)
+        write_report(args.output, [p.to_dict() for p in products])
+        logger.info("%s %s: %d/%d tiendas, %d productos", args.market, args.province,
+                    summary["completed_zones"], summary["zones"], summary["unique_products"])
+        if summary["status"] != "ok":
+            raise RuntimeError(f"{args.market}: {summary['failed_zones']} tiendas fallidas. Ver informe.")
+        return
     if args.all_zones:
         if not args.checkpoint_dir:
             raise ValueError('--all-zones requiere --checkpoint-dir para poder reanudar')
@@ -365,7 +411,7 @@ def main():
     scrape_parser = subparsers.add_parser("scrape", help="Ejecutar scraper")
     scrape_parser.add_argument(
         "market",
-        choices=["mercadona", "consum"],
+        choices=MARKETS,
         help="Supermercado a scrapear",
     )
     scrape_parser.add_argument(
@@ -401,6 +447,7 @@ def main():
     scrape_parser.add_argument("--report", help="Guardar métricas y errores de ejecución como JSON")
     scrape_parser.add_argument("--all-zones", action="store_true", help="Unificar los catálogos regionales de Mercadona o Consum")
     scrape_parser.add_argument("--checkpoint-dir", help="Directorio propio de esta observación para reanudar sin repetir descargas")
+    scrape_parser.add_argument("--province", metavar="CP2", help="Código de provincia de 2 dígitos (p. ej. 03): limita las zonas regionales")
     scrape_parser.add_argument("--workers", type=int, choices=range(1, 5), default=4, help="Conexiones máximas del recorrido por zonas (1–4)")
 
     # Comando: categories
@@ -411,21 +458,21 @@ def main():
     pending_parser = cat_subparsers.add_parser(
         "pending", help="Ver categorías pendientes de mapeo"
     )
-    pending_parser.add_argument("market", choices=["mercadona", "consum"])
+    pending_parser.add_argument("market", choices=MARKETS)
     pending_parser.set_defaults(func=cmd_categories_pending)
 
     # categories stats
     stats_parser = cat_subparsers.add_parser(
         "stats", help="Ver estadísticas de mapeos"
     )
-    stats_parser.add_argument("market", choices=["mercadona", "consum"])
+    stats_parser.add_argument("market", choices=MARKETS)
     stats_parser.set_defaults(func=cmd_categories_stats)
 
     # categories map
     map_parser = cat_subparsers.add_parser(
         "map", help="Mapear categoría manualmente"
     )
-    map_parser.add_argument("market", choices=["mercadona", "consum"])
+    map_parser.add_argument("market", choices=MARKETS)
     map_parser.add_argument("source_id", help="ID de la categoría del supermercado")
     map_parser.add_argument("master_id", help="ID de la categoría maestra")
     map_parser.set_defaults(func=cmd_categories_map)

@@ -19,6 +19,9 @@ BASE_URLS = {
     "dia": "https://www.dia.es",
     "mercadona": "https://tienda.mercadona.es",
     "consum": "https://tienda.consum.es",
+    "hiperber": "https://tienda.hiperber.com",
+    "masymas": "https://tienda.masymas.com",
+    "aldi": "https://www.aldi.es",
 }
 
 

@@ -1,0 +1,8 @@
+[{"groupId":"1","groupName":"ALICANTE","shippingAreas":[
+ {"shippingZoneId":"46D","deliveryTypeId":"D","enabled":true,"description":"Domicilio","zone":{"id":46,"storeCode":"46","name":"Mutxamel","address":{"zipCode":"03110","city":"Mutxamel","region":"Alicante"}}},
+ {"shippingZoneId":"46T","deliveryTypeId":"T","enabled":true,"description":"Recogida","zone":{"id":46,"storeCode":"46","name":"Mutxamel","address":{"zipCode":"03110","city":"Mutxamel","region":"Alicante"}}},
+ {"shippingZoneId":"16D","deliveryTypeId":"D","enabled":true,"description":"Domicilio","zone":{"id":16,"storeCode":"16","name":"Elche","address":{"zipCode":"03203","city":"Elche","region":"Alicante"}}},
+ {"shippingZoneId":"99D","deliveryTypeId":"D","enabled":false,"description":"Cerrada","zone":{"id":99,"name":"Cerrada","address":{"zipCode":"03001","city":"Alicante"}}},
+ {"shippingZoneId":"77D","deliveryTypeId":"D","enabled":true,"description":"Prueba","zone":{"id":77,"name":"Tienda TEST","address":{"zipCode":"03001","city":"Alicante"}}}]},
+ {"groupId":"2","groupName":"MURCIA","shippingAreas":[
+ {"shippingZoneId":"50D","deliveryTypeId":"D","enabled":true,"zone":{"id":50,"name":"Murcia","address":{"zipCode":"30001","city":"Murcia"}}}]}]

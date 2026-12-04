@@ -4,7 +4,7 @@ Guía para trabajar en este repositorio.
 
 ## Qué es
 App para recopilar precios de supermercados y ofrecer al usuario una lista de la
-compra con el gasto estimado. **Mercadona y Consum están conectados al catálogo.**
+compra con el gasto estimado. **Conectadas: Mercadona, Consum, Hiperber, Masymas, Aldi y Dia.**
 
 ## Arquitectura (objetivo)
 ```
@@ -18,7 +18,7 @@ APIs de catálogo → Scraper (Python) → normaliza → upsert → Postgres + p
 
 ### Decisiones fijadas
 - **Datos:** Postgres + pgvector como fuente de verdad única. Dev local con `docker-compose`; cloud con **Supabase** (a partir de F3, por su Auth).
-- **Scrapers:** Mercadona y Consum. Consum unifica por SKU todas las zonas reales publicadas, conserva la procedencia del precio y verifica las imágenes de galería. Ver `docs/consum.md`. Los adaptadores antiguos de Dia/Carrefour/Consum y Firestore siguen en `archive`.
+- **Scrapers:** Mercadona y Consum. Consum unifica por SKU todas las zonas reales publicadas, conserva la procedencia del precio y verifica las imágenes de galería. Ver `docs/consum.md`. Hiperber y Masymas (plataforma Aktios, como Consum) guardan precio por tienda con `--province`; Aldi lee el JSON embebido de Next.js; Dia usa `curl_cffi` (Akamai) y aborta con `blocked` si le bloquean. Ver `docs/cadenas-alicante.md`.
 - **Embeddings:** modelo **local multilingüe** `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (dim 384, vía fastembed/ONNX). Se usan prefijos estilo e5 (`query:` / `passage:`) para evitar el efecto "hub" en consultas cortas; la búsqueda es asimétrica (query vs passage). *(Nota: `intfloat/multilingual-e5-small` no está disponible en fastembed; se usa MiniLM como equivalente 384-dim.)*
 - **Frontend:** **Expo** (React Native + RN Web) para una sola base de código web + móvil.
 
