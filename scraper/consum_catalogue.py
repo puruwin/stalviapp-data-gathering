@@ -64,13 +64,18 @@ def real_zones(groups):
     return list(zones.values())
 
 
-def discover(root):
+def discover(root, province=None):
+    """Zonas reales; con province ('03') solo los centros con CP de esa provincia."""
     http = HttpClient(headers={'User-Agent': 'Stalviapp/0.1 (catalogue scraper)'})
     url = BASE + '/api/rest/V1.0/shipping/area?' + urlencode({
         'shippingMethod': 'D,X,T,L', 'showDisableStore': 'false',
     })
     data = http.get(url)
     zones = real_zones(data)
+    if province:
+        zones = [z for z in zones if z['zip_code'].startswith(province)]
+        if not zones:
+            raise ValueError(f'Consum: ninguna zona real con CP de la provincia {province}')
     write_json(root / 'shipping-areas.json', data)
     # El catálogo anónimo es un control adicional, no una zona geográfica real.
     zones.insert(0, {'zone_id': '0', 'shipping_zone_ids': ['0D'], 'name': 'Catálogo anónimo',
@@ -172,9 +177,10 @@ def collect_zone(root, zone):
     raise RuntimeError('Zona sin rutas de reparto')
 
 
-def collect(root, workers=4):
+def collect(root, workers=4, province=None):
+    # El filtro de provincia se fija al descubrir; una carpeta reanudada conserva sus zonas.
     zones_path = root / 'zones.json'
-    zones = json.loads(zones_path.read_text()) if zones_path.exists() else discover(root)
+    zones = json.loads(zones_path.read_text()) if zones_path.exists() else discover(root, province)
     results = []
     started = datetime.now(timezone.utc).isoformat()
     with ThreadPoolExecutor(max_workers=workers) as executor:

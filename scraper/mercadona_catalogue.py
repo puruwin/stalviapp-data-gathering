@@ -34,6 +34,13 @@ DEFAULT_POSTALS = [p+'001' for p in PROVINCES] + [
     '03501','03502','03503','03540','03550','03600','03680','03700','03710','03801','03802','03803','03804','03300']
 
 
+def province_postals(province):
+    """CP de la muestra predeterminada que pertenecen a una provincia ('03')."""
+    if province not in PROVINCES:
+        raise ValueError(f'Provincia peninsular desconocida: {province}')
+    return [p for p in DEFAULT_POSTALS if p.startswith(province)]
+
+
 def session():
     http = requests.Session()
     retry = Retry(total=3, backoff_factor=1, status_forcelist=[429,500,502,503,504], allowed_methods=['GET','PUT'])

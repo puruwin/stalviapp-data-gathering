@@ -1,0 +1,28 @@
+# Recogida diaria de precios de Alicante (F6). La instala deploy/install-scrape-timer.sh,
+# que sustituye @USER@ y @REPO@. Ver deploy/README.md.
+[Unit]
+Description=Stalvi: scrape diario de precios (Alicante)
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@REPO@
+# Caché del modelo de embeddings fuera de /tmp (PrivateTmp la vaciaría en cada run).
+Environment=FASTEMBED_CACHE_PATH=@REPO@/.cache/fastembed
+ExecStart=@REPO@/.venv/bin/python @REPO@/scraper/daily.py
+# Las cadenas van en serie con su propio tiempo máximo; esto es solo el tope global.
+TimeoutStartSec=12h
+# 4 GB compartidos con Postgres y el API: el scrape cede CPU/IO y tiene techo de RAM.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryHigh=2G
+MemoryMax=3G
+# Endurecimiento básico: solo escribe en el repo (runs/, mapeos de categorías).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@REPO@

@@ -229,12 +229,16 @@ def cmd_scrape(args):
         if args.market == 'mercadona':
             from mercadona_catalogue import collect
             from regional_catalogue import import_mercadona
-            summary = collect(root, args.workers)
+            from mercadona_catalogue import province_postals
+            postals = province_postals(args.province) if args.province else None
+            summary = collect(root, args.workers, postals)
             summary['persistence'] = 'skipped' if args.dry_run else import_mercadona(root)
         elif args.market == 'consum':
             from consum_catalogue import collect, prepare, audit_images, import_products
             from regional_catalogue import import_consum
-            collect(root, args.workers)
+            collection = collect(root, args.workers, args.province)
+            if collection['failed_zones']:
+                raise RuntimeError(f"Consum: {collection['failed_zones']} zonas fallidas; reanudar con el mismo --checkpoint-dir")
             summary = prepare(root)
             summary['images'] = audit_images(root, args.workers)
             summary['persistence'] = 'skipped' if args.dry_run else import_products(root)
@@ -242,9 +246,10 @@ def cmd_scrape(args):
                 summary['availability'] = import_consum(root)
         else:
             raise ValueError('--all-zones solo admite Mercadona y Consum')
+        summary.update(market=args.market, province=args.province, status='ok')
         if args.report:
             Path(args.report).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.report).write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+            Path(args.report).write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
         if args.output:
             Path(args.output).parent.mkdir(parents=True, exist_ok=True)
             Path(args.output).write_bytes((root/'products.json').read_bytes())
@@ -401,6 +406,7 @@ def main():
     scrape_parser.add_argument("--report", help="Guardar métricas y errores de ejecución como JSON")
     scrape_parser.add_argument("--all-zones", action="store_true", help="Unificar los catálogos regionales de Mercadona o Consum")
     scrape_parser.add_argument("--checkpoint-dir", help="Directorio propio de esta observación para reanudar sin repetir descargas")
+    scrape_parser.add_argument("--province", metavar="CP2", help="Código de provincia de 2 dígitos (p. ej. 03): limita las zonas regionales")
     scrape_parser.add_argument("--workers", type=int, choices=range(1, 5), default=4, help="Conexiones máximas del recorrido por zonas (1–4)")
 
     # Comando: categories

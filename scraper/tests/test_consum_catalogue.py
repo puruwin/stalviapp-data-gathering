@@ -112,3 +112,27 @@ def test_repeated_page_retries_with_separate_ordering_checkpoint(monkeypatch, tm
     assert report['status'] == 'ok'
     assert [c['orderById'] for c in calls] == [['3'], ['3'], ['1']]
     assert '-order1/' in report['pages'][0]
+
+
+def test_discover_province_keeps_only_that_province_and_anonymous_control(monkeypatch, tmp_path):
+    import consum_catalogue
+
+    def area(identity, postal):
+        return {'enabled': True, 'deliveryTypeId': 'D', 'shippingZoneId': f'{identity}D',
+                'zone': {'id': identity, 'name': f'Centro {identity}', 'address': {'zipCode': postal, 'city': 'X'}}}
+    groups = [{'groupName': 'ALICANTE', 'shippingAreas': [area(29, '03001'), area(31, '03700')]},
+              {'groupName': 'VALENCIA', 'shippingAreas': [area(660, '46001')]}]
+    monkeypatch.setattr(consum_catalogue.HttpClient, 'get', lambda self, url: groups)
+    zones = consum_catalogue.discover(tmp_path, province='03')
+    assert [z['zone_id'] for z in zones] == ['0', '29', '31']
+    assert json.loads((tmp_path / 'zones.json').read_text()) == zones
+    with pytest.raises(ValueError):
+        consum_catalogue.discover(tmp_path, province='28')
+
+
+def test_mercadona_province_postals():
+    from mercadona_catalogue import province_postals
+    postals = province_postals('03')
+    assert '03001' in postals and '03700' in postals and all(p.startswith('03') for p in postals)
+    with pytest.raises(ValueError):
+        province_postals('07')
