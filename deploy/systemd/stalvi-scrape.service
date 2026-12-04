@@ -11,6 +11,8 @@ User=@USER@
 WorkingDirectory=@REPO@
 # Caché del modelo de embeddings fuera de /tmp (PrivateTmp la vaciaría en cada run).
 Environment=FASTEMBED_CACHE_PATH=@REPO@/.cache/fastembed
+Environment=HF_HOME=@REPO@/.cache/huggingface
+Environment=HF_HUB_DISABLE_XET=1
 ExecStart=@REPO@/.venv/bin/python @REPO@/scraper/daily.py
 # Las cadenas van en serie con su propio tiempo máximo; esto es solo el tope global.
 TimeoutStartSec=12h

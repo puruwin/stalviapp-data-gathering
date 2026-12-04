@@ -50,6 +50,10 @@ COMPOSE_FILE=docker-compose.prod.yml bash db/migrate.sh
 .venv/bin/python scraper/daily.py --test-alert
 .venv/bin/python scraper/daily.py --chains consum --dry-run
 
+# 5b. Descargar una vez el modelo de embeddings (~470 MB; desde la VPS va lento)
+cd scraper && FASTEMBED_CACHE_PATH=../.cache/fastembed HF_HOME=../.cache/huggingface HF_HUB_DISABLE_XET=1 \
+  ../.venv/bin/python -c "from embeddings.model import get_model; get_model()" && cd ..
+
 # 6. Instalar el timer
 bash deploy/install-scrape-timer.sh
 sudo systemctl start --no-block stalvi-scrape.service   # primer run completo ahora

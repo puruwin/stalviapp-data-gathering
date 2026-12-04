@@ -239,8 +239,20 @@ def ping_healthcheck(failed: bool) -> None:
         logger.warning('Ping de healthcheck fallido')
 
 
+def model_cache_env() -> None:
+    """Cachés del modelo dentro del repo (único sitio escribible bajo systemd).
+
+    Con ProtectHome=read-only, ~/.cache no es escribible y la descarga de
+    Hugging Face falla. hf-xet se cuelga desde la VPS: se usa la descarga HTTP.
+    """
+    os.environ.setdefault('FASTEMBED_CACHE_PATH', str(REPO / '.cache' / 'fastembed'))
+    os.environ.setdefault('HF_HOME', str(REPO / '.cache' / 'huggingface'))
+    os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
+
+
 def main(argv=None) -> int:
     load_dotenv(REPO / '.env')
+    model_cache_env()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s',
                         datefmt='%H:%M:%S')
     parser = argparse.ArgumentParser(description='Recogida diaria de precios de Alicante')
