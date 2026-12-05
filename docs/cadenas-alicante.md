@@ -36,3 +36,23 @@ las cookies de Akamai. Un 403/429 persistente o una respuesta HTML en vez de JSO
 se trata como bloqueo: se aborta el recorrido entero, el informe lleva
 `blocked: true` y el orquestador diario (`scraper/daily.py`) emite la alerta.
 `curl_cffi` se importa solo al usar Dia: si falta, el resto de cadenas funciona.
+
+## Recoger solo donde viven los usuarios (`--postal-codes`)
+
+Las webs de Hiperber, Masymas y Consum devuelven, al pedir `shipping/area?zipCode=CP`,
+**solo la tienda que reparte en ese CP**; Mercadona asigna un almacén por CP. Con
+`--postal-codes 03530,03501,03502,03503` se recogen únicamente esas tiendas en lugar
+de toda la provincia (tiene prioridad sobre `--province`). Aldi y Dia tienen precio
+nacional: no cambia nada.
+
+```sh
+.venv/bin/python scraper/main.py scrape masymas --postal-codes 03530,03501,03502,03503
+.venv/bin/python scraper/main.py scrape consum --all-zones --postal-codes 03530,03501 \
+  --checkpoint-dir runs/consum/hoy
+# Orquestador diario: DAILY_POSTAL_CODES=03530,03501,03502,03503 en .env
+```
+
+Tiendas asignadas (comprobado 2026-12-05) para La Nucía (03530) y Benidorm (03501-03503):
+Hiperber 62 Alfaz del Pi · Masymas 189 La Nucía y 121 Benidorm · Consum 213 y 1025 ·
+Mercadona almacén `alc1`. En `catalogue_zone_provinces.postal_codes` se guardan los CP
+de usuario que sirve cada tienda.
