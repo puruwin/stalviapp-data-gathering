@@ -39,9 +39,11 @@ class DiaHttpClient:
 
     BASE_URL = "https://www.dia.es"
 
-    def __init__(self, base_delay: float = 1.5, timeout: int = 30, max_retries: int = 3,
-                 impersonate: str = "chrome", session=None):
+    # 1,5 s entre peticiones provocó el desafío de Akamai a los ~11 min (VPS, 05-dic).
+    def __init__(self, base_delay: float = 3.0, timeout: int = 30, max_retries: int = 4,
+                 impersonate: str = "chrome", session=None, challenge_wait: float = 15.0):
         self.base_delay = base_delay
+        self.challenge_wait = challenge_wait
         self.timeout = timeout
         self.max_retries = max_retries
         self.impersonate = impersonate
@@ -88,12 +90,7 @@ class DiaHttpClient:
             status = response.status_code
             if status in (403, 429):
                 last = f"HTTP {status}"
-                if attempt == self.max_retries - 1:
-                    raise DiaBlockedError(f"Dia: bloqueado ({last}) en {url}")
-                # Renovar cookies una vez antes de reintentar.
-                self._warmed = False
-                time.sleep(5 * (attempt + 1))
-                self.warm_up()
+                self._challenge(attempt, url, last)
                 continue
             if status >= 500:
                 last = f"HTTP {status}"
@@ -104,12 +101,28 @@ class DiaHttpClient:
             try:
                 data = response.json()
             except ValueError:
-                # Akamai a veces responde 200 con una página HTML de desafío.
-                raise DiaBlockedError(f"Dia: respuesta no JSON (posible desafío antibot) en {url}")
+                # Akamai a veces responde 200 con una página HTML de desafío:
+                # se trata igual que un 403 (cookies nuevas, pausa y reintento).
+                last = "respuesta no JSON (posible desafío antibot)"
+                self._challenge(attempt, url, last)
+                continue
             if use_cache:
                 self._cache[url] = data
             return data
         raise RuntimeError(f"Dia: fallo tras {self.max_retries} intentos ({last}) en {url}")
+
+    def _challenge(self, attempt: int, url: str, reason: str) -> None:
+        """Respuesta antibot: en el último intento se declara bloqueo; si no,
+        se descartan las cookies, se espera y se vuelve a pasar por la portada."""
+        if attempt == self.max_retries - 1:
+            raise DiaBlockedError(f"Dia: bloqueado ({reason}) en {url}")
+        logger.warning("Dia: %s en %s; renovando cookies (intento %d)", reason, url, attempt + 1)
+        cookies = getattr(self.session, "cookies", None)
+        if cookies is not None and hasattr(cookies, "clear"):
+            cookies.clear()
+        self._warmed = False
+        time.sleep(self.challenge_wait * (attempt + 1))
+        self.warm_up()
 
     def delay(self) -> None:
         time.sleep(self.base_delay)

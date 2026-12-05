@@ -295,17 +295,26 @@ def test_dia_client_raises_blocked_on_persistent_403(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
     ok = FakeResponse(200, {})
     session = FakeSession([ok, FakeResponse(403), ok, FakeResponse(403), ok, FakeResponse(403)])
-    client = DiaHttpClient(session=session)
+    client = DiaHttpClient(session=session, max_retries=3)
     with pytest.raises(DiaBlockedError):
         client.get("https://www.dia.es/api/v1/common-aggregator/menu-data")
     assert session.urls[0] == "https://www.dia.es/"
 
 
-def test_dia_client_treats_html_challenge_as_block(monkeypatch):
+def test_dia_client_retries_html_challenge_then_blocks(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
-    client = DiaHttpClient(session=FakeSession([FakeResponse(200, {}), FakeResponse(200)]))
-    with pytest.raises(DiaBlockedError):
+    home, html = FakeResponse(200, {}), FakeResponse(200)
+    client = DiaHttpClient(session=FakeSession([home, html, home, html]), max_retries=2)
+    with pytest.raises(DiaBlockedError, match="no JSON"):
         client.get("https://www.dia.es/api/v1/x")
+
+
+def test_dia_client_recovers_after_html_challenge(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    home = FakeResponse(200, {})
+    session = FakeSession([home, FakeResponse(200), home, FakeResponse(200, {"ok": True})])
+    assert DiaHttpClient(session=session).get("https://www.dia.es/api/v1/x") == {"ok": True}
+    assert session.urls.count("https://www.dia.es/") == 2
 
 
 def test_blocked_run_aborts_without_persisting(monkeypatch, tmp_path):
