@@ -87,7 +87,9 @@ less runs/daily/$(date +%F)/consum/run.log          # log de una cadena
 ```
 
 Repetir el mismo día reanuda las descargas de Mercadona y Consum desde sus
-checkpoints (`runs/daily/<fecha>/<cadena>/data`). Para activar cadenas nuevas,
+checkpoints (`runs/daily/<fecha>/<cadena>/data`), con las zonas y precios de la
+primera descarga. Para descargar de cero añade `--fresh` (aparta los checkpoints
+a `data-prev-<hora>`). Para activar cadenas nuevas,
 añádelas a `DAILY_CHAINS` en `.env`; no hace falta reinstalar el timer.
 
 El servicio tiene techo de memoria (`MemoryMax=3G`) y baja prioridad de CPU/IO para

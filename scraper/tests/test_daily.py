@@ -162,3 +162,12 @@ def test_partial_failure_reports_saved_data():
     assert text.startswith('⚠️')
     assert '❌ dia (15 min): 3 categorías fallidas (tolerado) · guardados 7600 productos (10 nuevos, 5 precios cambiados)' in text
     assert daily.persisted(summary['chains'][0]) and not daily.persisted({'persistence': 'skipped'})
+
+
+def test_fresh_archives_todays_checkpoints(tmp_path):
+    (tmp_path / 'consum' / 'data').mkdir(parents=True)
+    (tmp_path / 'consum' / 'data' / 'zones.json').write_text('[]')
+    moved = daily.archive_checkpoints(tmp_path, ['consum', 'aldi'], datetime(2026, 12, 5, 20, 55, 39))
+    assert moved == ['consum']
+    assert not (tmp_path / 'consum' / 'data').exists()
+    assert (tmp_path / 'consum' / 'data-prev-205539' / 'zones.json').exists()

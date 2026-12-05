@@ -146,6 +146,21 @@ def run_chain(chain: Chain, run_dir: Path, province: str, workers: int, dry_run:
     return result
 
 
+def archive_checkpoints(run_dir: Path, names: List[str], now: datetime) -> List[str]:
+    """Aparta los checkpoints de hoy para que un relanzamiento descargue de cero.
+
+    Sin esto, Mercadona y Consum reanudan la descarga previa del mismo día (con
+    sus zonas y precios de entonces). Se renombra, no se borra.
+    """
+    moved = []
+    for name in names:
+        data = run_dir / name / 'data'
+        if data.exists():
+            data.rename(data.with_name(f"data-prev-{now.strftime('%H%M%S')}"))
+            moved.append(name)
+    return moved
+
+
 def previous_counts(runs_root: Path, today: str) -> Dict[str, int]:
     """Productos del último run correcto de cada cadena, anterior a hoy."""
     counts: Dict[str, int] = {}
@@ -328,6 +343,8 @@ def main(argv=None) -> int:
     parser.add_argument('--workers', type=int, choices=range(1, 5), default=int(os.getenv('DAILY_WORKERS', '2')))
     parser.add_argument('--max-drop', type=float, default=0.10, help='Caída de cobertura que dispara alerta')
     parser.add_argument('--dry-run', action='store_true', help='No persistir ni calcular embeddings')
+    parser.add_argument('--fresh', action='store_true',
+                        help='Descargar de cero aunque ya haya checkpoints de hoy (por defecto se reanudan)')
     parser.add_argument('--test-alert', action='store_true', help='Enviar una alerta de prueba y salir')
     args = parser.parse_args(argv)
 
@@ -346,6 +363,8 @@ def main(argv=None) -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     previous = previous_counts(runs_root, today)
 
+    if args.fresh:
+        archive_checkpoints(run_dir, names, now)
     results = [run_chain(CHAINS[n], run_dir, args.province, args.workers, args.dry_run) for n in names]
     check_coverage(results, previous, args.max_drop)
 
