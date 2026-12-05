@@ -59,15 +59,22 @@ class Chain:
     timeout_min: float
 
 
+def _scope():
+    # DAILY_POSTAL_CODES (p. ej. "03530,03501") limita las cadenas con precio por
+    # zona a las tiendas que sirven esos CP; si no, toda la provincia.
+    codes = os.getenv('DAILY_POSTAL_CODES', '').strip()
+    return ['--postal-codes', codes] if codes else []
+
+
 def _regional(market):
     # Mercadona y Consum: zonas reales de la provincia, unificadas y reanudables.
-    return lambda d, prov, w: ['scrape', market, '--all-zones', '--province', prov,
+    return lambda d, prov, w: ['scrape', market, '--all-zones', '--province', prov, *_scope(),
                                '--checkpoint-dir', str(d / 'data'), '--workers', str(w)]
 
 
 def _zoned(market):
-    # Conectores con precio por zona (Hiperber/Masymas): limitan por provincia.
-    return lambda d, prov, w: ['scrape', market, '--province', prov]
+    # Conectores con precio por zona (Hiperber/Masymas): provincia o lista de CP.
+    return lambda d, prov, w: ['scrape', market, '--province', prov, *_scope()]
 
 
 def _national(market):

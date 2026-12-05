@@ -101,7 +101,9 @@ def import_consum(root):
         zones.append({'zone_id':z['zone_id'],'label':f"Consum · {z['city']}, {PROVINCES[code]}",
                       'observed_at':zone_report['finished_at']})
         provinces.append({'zone_id':z['zone_id'],'province_code':code,'province':PROVINCES[code],
-                          'postal_codes':[z['zip_code']],'evidence_kind':'centro_publicado_en_provincia'})
+                          'postal_codes':z.get('served_postal_codes') or [z['zip_code']],
+                          'evidence_kind':'centro_asignado_por_codigo_postal' if z.get('served_postal_codes')
+                                          else 'centro_publicado_en_provincia'})
     raw_observations = json.loads((root/'regional-observations.json').read_text())
     observations = ({**o,'product_id':'consum_'+sku} for sku,by_zone in raw_observations.items()
                     for zone,o in by_zone.items() if zone!='0')

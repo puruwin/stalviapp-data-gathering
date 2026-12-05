@@ -335,3 +335,63 @@ def test_market_imports_are_lazy():
     source = (Path(main.__file__)).read_text()
     header = source.split("def get_scraper")[0]
     assert "scrapers.dia" not in header and "scrapers.mercadona" not in header
+
+
+# ---------- Recogida por CP de usuarios ----------
+
+def test_postal_codes_select_only_serving_stores(monkeypatch):
+    by_cp = {"03530": [{"zone_id": "189", "shipping_zone_ids": ["189"], "name": "La Nucía", "zip_code": "03530", "city": "La Nucía"}],
+             "03501": [{"zone_id": "121", "shipping_zone_ids": ["T-121"], "name": "Benidorm", "zip_code": "03503", "city": "Benidorm"}],
+             "03502": [{"zone_id": "121", "shipping_zone_ids": ["T-121"], "name": "Benidorm", "zip_code": "03503", "city": "Benidorm"}],
+             "03581": []}
+
+    class Lister(MasymasScraper):
+        def __init__(self, *a, **kw):
+            super().__init__(FakeHTTP([]), *a, **kw)
+
+        def list_zones(self, postal_code=None, province=None):
+            assert province is None
+            return by_cp[postal_code]
+
+    zones = aktios_catalogue.zones_for_postal_codes(Lister(), ["03501", "03502", "03530", "03581"])
+    assert [(z["zone_id"], z["served_postal_codes"]) for z in zones] == [
+        ("121", ["03501", "03502"]), ("189", ["03530"])]
+
+
+def test_consum_discover_by_postal_code(tmp_path, monkeypatch):
+    import consum_catalogue
+
+    def area(zone_id, shipping, cp):
+        return [{"groupName": "ALICANTE", "shippingAreas": [{
+            "enabled": True, "deliveryTypeId": "D", "shippingZoneId": shipping,
+            "zone": {"id": zone_id, "name": f"Centro {zone_id}", "address": {"zipCode": cp, "city": "X"}}}]}]
+
+    answers = {"03530": area(213, "213D-2", "03580"), "03501": area(1025, "1025D", "03502"),
+               "03502": area(1025, "1025D", "03502")}
+    urls = []
+
+    class Http:
+        def __init__(self, **kw):
+            pass
+
+        def get(self, url):
+            urls.append(url)
+            return answers[parse_qs(urlsplit(url).query)["zipCode"][0]]
+
+        def delay(self):
+            pass
+
+    from urllib.parse import parse_qs, urlsplit
+    monkeypatch.setattr(consum_catalogue, "HttpClient", Http)
+    zones = consum_catalogue.discover(tmp_path, postal_codes=["03501", "03502", "03530"])
+    assert [(z["zone_id"], z.get("served_postal_codes")) for z in zones] == [
+        ("0", None), ("213", ["03530"]), ("1025", ["03501", "03502"])]
+    assert len(urls) == 3
+
+
+def test_postal_codes_argument_is_validated():
+    import subprocess
+    script = Path(main.__file__)
+    bad = subprocess.run([sys.executable, str(script), "scrape", "masymas", "--postal-codes", "3530"],
+                         capture_output=True, text=True)
+    assert bad.returncode == 2 and "CP de 5" in bad.stderr

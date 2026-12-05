@@ -69,14 +69,38 @@ def leaf_category(item, categories, market):
     return Category(str(raw.get("id", "unlisted")), raw.get("name", "Sin categoría publicada"), market.title(), "")
 
 
-def collect_province(market, province, dry_run=False, max_zones=None):
-    if province not in PROVINCES:
+def zones_for_postal_codes(lister, postal_codes):
+    """Tiendas que la propia web asigna a cada CP (shipping/area?zipCode= filtra).
+
+    Devuelve las tiendas únicas, cada una con los CP de usuario que sirve.
+    """
+    zones = {}
+    for postal in postal_codes:
+        served = lister.list_zones(postal_code=postal)
+        if not served:
+            logger.warning("%s: ninguna tienda reparte en el CP %s", lister.MARKET, postal)
+        for zone in served:
+            row = zones.setdefault(zone["zone_id"], {**zone, "served_postal_codes": []})
+            row["served_postal_codes"].append(postal)
+        lister.http.delay()
+    return sorted(zones.values(), key=lambda z: int(z["zone_id"]))
+
+
+def collect_province(market, province=None, dry_run=False, max_zones=None, postal_codes=None):
+    """Recorre las tiendas de una provincia o, con postal_codes, solo las que sirven esos CP."""
+    if not postal_codes and province not in PROVINCES:
         raise ValueError(f"Provincia inválida: {province}")
     cls = scraper_class(market)
     lister = cls()
-    zones = lister.list_zones(province=province)
+    if postal_codes:
+        zones = zones_for_postal_codes(lister, postal_codes)
+        scope = f"CP {', '.join(postal_codes)}"
+    else:
+        zones = lister.list_zones(province=province)
+        scope = f"provincia {province}"
+    zones = [z for z in zones if z["zip_code"][:2] in PROVINCES]
     if not zones:
-        raise RuntimeError(f"{market}: ninguna tienda publicada en la provincia {province}")
+        raise RuntimeError(f"{market}: ninguna tienda publicada para {scope}")
     if max_zones:
         zones = zones[:max_zones]
     categories = None
@@ -113,11 +137,14 @@ def collect_province(market, province, dry_run=False, max_zones=None):
             for product_id, product in zone_products.items():
                 chosen.setdefault(product_id, product)
             observations.extend(zone_observations)
+            code = zone["zip_code"][:2]
+            served = zone.get("served_postal_codes")
             zone_rows.append({"zone_id": zone["zone_id"], "observed_at": finished.isoformat(),
-                              "label": f"{market.title()} · {zone.get('city') or zone['name']}, {PROVINCES[province]}"})
-            province_rows.append({"zone_id": zone["zone_id"], "province_code": province,
-                                  "province": PROVINCES[province], "postal_codes": [zone["zip_code"]],
-                                  "evidence_kind": "centro_publicado_en_provincia"})
+                              "label": f"{market.title()} · {zone.get('city') or zone['name']}, {PROVINCES[code]}"})
+            province_rows.append({"zone_id": zone["zone_id"], "province_code": code,
+                                  "province": PROVINCES[code], "postal_codes": served or [zone["zip_code"]],
+                                  "evidence_kind": ("tienda_asignada_por_codigo_postal" if served
+                                                    else "centro_publicado_en_provincia")})
             results.append({"zone_id": zone["zone_id"], "name": zone["name"], "status": "ok",
                             "products": len(items), "rejected": rejected})
             logger.info("[%d/%d] %s zona %s (%s): %d productos", index, len(zones), market,
@@ -128,7 +155,7 @@ def collect_province(market, province, dry_run=False, max_zones=None):
         scraper.http.delay()
     failed = [r for r in results if r["status"] == "failed"]
     summary = {
-        "market": market, "province": province, "dry_run": dry_run,
+        "market": market, "province": province, "postal_codes": postal_codes, "dry_run": dry_run,
         "zones": len(zones), "completed_zones": len(zone_rows), "failed_zones": len(failed),
         "failed_categories": len(failed), "processed_categories": len(zone_rows),
         "unique_products": len(chosen), "zone_results": results,

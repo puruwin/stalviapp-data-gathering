@@ -143,3 +143,12 @@ def test_report_lists_changes_per_chain():
     assert '✅ mercadona (1 min): 4696 productos · 4 nuevos, 31 precios cambiados, 47 cambios por zona, 6 retirados' in text
     assert '✅ consum (26 min): 10588 productos · 0 nuevos, 0 precios cambiados, 0 cambios por zona' in text
     assert 'Informe' not in text
+
+
+def test_daily_postal_codes_limit_zoned_and_regional_chains(monkeypatch, tmp_path):
+    monkeypatch.setenv('DAILY_POSTAL_CODES', '03530,03501')
+    assert daily.CHAINS['masymas'].args(tmp_path, '03', 2)[-2:] == ['--postal-codes', '03530,03501']
+    assert '--postal-codes' in daily.CHAINS['consum'].args(tmp_path, '03', 2)
+    assert '--postal-codes' not in daily.CHAINS['aldi'].args(tmp_path, '03', 2)
+    monkeypatch.delenv('DAILY_POSTAL_CODES')
+    assert '--postal-codes' not in daily.CHAINS['masymas'].args(tmp_path, '03', 2)
