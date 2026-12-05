@@ -217,6 +217,11 @@ def format_alert(summary: dict) -> Optional[str]:
     return '\n'.join(lines)
 
 
+def persisted(row: dict) -> bool:
+    """La cadena guardó datos (también en un fallo parcial tolerado por el conector)."""
+    return isinstance(row.get('persistence'), dict)
+
+
 def _changes(row: dict) -> str:
     """Nuevos y cambios de precio de una cadena, con los campos que traiga su report."""
     parts = []
@@ -247,6 +252,12 @@ def format_report(summary: dict) -> str:
             detail = row.get('error', 'fallo')
             if row.get('blocked'):
                 detail = 'bloqueado (antibot) · ' + detail
+            if persisted(row):
+                # Fallo parcial tolerado por el conector: sí guardó lo demás.
+                detail += f" · guardados {row.get('unique_products') or 0} productos"
+                changes = _changes(row)
+                if changes:
+                    detail += f" ({changes})"
         else:
             detail = f"{row.get('unique_products') or 0} productos"
             changes = _changes(row)
@@ -340,7 +351,7 @@ def main(argv=None) -> int:
 
     summary = {'date': today, 'province': args.province, 'dry_run': args.dry_run,
                'started_at': now.isoformat(), 'run_dir': str(run_dir), 'chains': results}
-    if not args.dry_run and any(r['status'] != 'failed' for r in results):
+    if not args.dry_run and any(r['status'] != 'failed' or persisted(r) for r in results):
         try:
             summary['embeddings'] = embed_new_products()
         except subprocess.TimeoutExpired:
