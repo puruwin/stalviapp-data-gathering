@@ -454,7 +454,8 @@ class FakeHtmlResponse(FakeResponse):
 
 def test_dia_html_page_is_not_a_block_and_exposes_canonical_path(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
-    html = '<title>Comprar Tintes - Supermercados DIA</title>{"currentCategoryUrl":"/cabello-y-perfumeria/tintes/c/L2147"}'
+    # Fragmento real: las barras del estado embebido vienen escapadas.
+    html = r'<title>Comprar Tintes - Supermercados DIA</title>{"currentCategoryUrl":"\/cabello-y-perfumeria\/tintes\/c\/L2147"}'
     client = DiaHttpClient(session=FakeSession([FakeResponse(200, {}), FakeHtmlResponse(html)]))
     with pytest.raises(DiaHtmlPage) as info:
         client.get("https://www.dia.es/api/v1/plp-back/reduced/cabello-y-belleza/tintes/c/L2147?page=1")

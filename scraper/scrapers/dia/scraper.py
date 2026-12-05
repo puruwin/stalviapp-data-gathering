@@ -34,8 +34,9 @@ class DiaHtmlPage(RuntimeError):
 
     def __init__(self, url, html):
         super().__init__(f"Dia: página HTML en lugar de JSON en {url}")
-        match = re.search(r'"currentCategoryUrl"\s*:\s*"(/[^"]+)"', html or "")
-        self.canonical_path = match.group(1) if match else None
+        # En el estado embebido las barras vienen escapadas: "\/cabello-y-perfumeria\/...".
+        match = re.search(r'"currentCategoryUrl"\s*:\s*"((?:\\/|/)[^"]+)"', html or "")
+        self.canonical_path = match.group(1).replace("\\/", "/") if match else None
 
 
 class DiaBlockedError(RuntimeError):
