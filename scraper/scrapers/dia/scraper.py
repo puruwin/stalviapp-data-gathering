@@ -29,6 +29,15 @@ MEASURE_UNITS = {"KILO": "kg", "KG": "kg", "LITRO": "l", "L": "l", "LT": "l",
                  "METRO": "m", "LAVADO": "lavado", "DOSIS": "dosis"}
 
 
+class DiaHtmlPage(RuntimeError):
+    """La API devolvió la página HTML normal de Dia (p. ej. enlace de categoría viejo)."""
+
+    def __init__(self, url, html):
+        super().__init__(f"Dia: página HTML en lugar de JSON en {url}")
+        match = re.search(r'"currentCategoryUrl"\s*:\s*"(/[^"]+)"', html or "")
+        self.canonical_path = match.group(1) if match else None
+
+
 class DiaBlockedError(RuntimeError):
     """Akamai (u otro antibot) rechaza las peticiones: abortar todo el recorrido."""
     blocked = True
@@ -101,6 +110,10 @@ class DiaHttpClient:
             try:
                 data = response.json()
             except ValueError:
+                text = getattr(response, "text", "") or ""
+                if "Supermercados DIA" in text or "currentCategoryUrl" in text:
+                    # Página real de Dia, no un desafío: no tiene sentido reintentar.
+                    raise DiaHtmlPage(url, text)
                 # Akamai a veces responde 200 con una página HTML de desafío:
                 # se trata igual que un 403 (cookies nuevas, pausa y reintento).
                 last = "respuesta no JSON (posible desafío antibot)"
@@ -181,7 +194,17 @@ class DiaScraper(BaseScraper):
         products: Dict[str, RawProduct] = {}
         total_items = None
         for page in range(1, self.MAX_PAGES + 1):
-            data = self.http.get(f"{self.PLP_URL}{path}?page={page}", referer=category.link)
+            try:
+                data = self.http.get(f"{self.PLP_URL}{path}?page={page}", referer=category.link)
+            except DiaHtmlPage as page_error:
+                # El menú puede conservar la ruta antigua de una categoría renombrada
+                # (L2147: /cabello-y-belleza/ → /cabello-y-perfumeria/). Se usa la canónica.
+                new_path = page_error.canonical_path
+                if page != 1 or not new_path or new_path == path:
+                    raise RuntimeError(f"Dia {category.id}: {page_error}") from None
+                logger.warning("Dia %s: ruta del menú obsoleta %s → %s", category.id, path, new_path)
+                path = new_path
+                data = self.http.get(f"{self.PLP_URL}{path}?page={page}", referer=self.BASE_URL + path)
             if not isinstance(data, dict):
                 raise RuntimeError(f"Dia {category.id}: fallo al descargar page={page}")
             items, pagination = data.get("plp_items"), data.get("pagination") or {}

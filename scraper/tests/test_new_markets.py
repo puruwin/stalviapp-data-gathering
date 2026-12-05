@@ -17,7 +17,7 @@ import aktios_catalogue
 import main
 from scrapers.aktios import HiperberScraper, MasymasScraper, real_zones
 from scrapers.aldi import AldiScraper
-from scrapers.dia import DiaBlockedError, DiaHttpClient, DiaScraper
+from scrapers.dia import DiaBlockedError, DiaHtmlPage, DiaHttpClient, DiaScraper
 from scrapers.models import Category, RawProduct
 
 FIX = Path(__file__).parent / "fixtures"
@@ -442,3 +442,59 @@ def test_aldi_parent_page_without_algolia_is_empty():
     nd = {"props": {"pageProps": {"page": {}, "algoliaConfig": None, "algoliaState": None}}}
     html = '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(nd) + "</script>"
     assert AldiScraper.extract_hits(html, "verano/bebidas") == []
+
+
+# ---------- Dia: enlace de categoría obsoleto (VPS 2026-12-05, L2147) ----------
+
+class FakeHtmlResponse(FakeResponse):
+    def __init__(self, text):
+        super().__init__(200)
+        self.text = text
+
+
+def test_dia_html_page_is_not_a_block_and_exposes_canonical_path(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    html = '<title>Comprar Tintes - Supermercados DIA</title>{"currentCategoryUrl":"/cabello-y-perfumeria/tintes/c/L2147"}'
+    client = DiaHttpClient(session=FakeSession([FakeResponse(200, {}), FakeHtmlResponse(html)]))
+    with pytest.raises(DiaHtmlPage) as info:
+        client.get("https://www.dia.es/api/v1/plp-back/reduced/cabello-y-belleza/tintes/c/L2147?page=1")
+    assert info.value.canonical_path == "/cabello-y-perfumeria/tintes/c/L2147"
+
+
+def test_dia_follows_canonical_path_of_renamed_category():
+    page = load("dia/plp_page2.json")
+    page["pagination"].update(page_number=1, total_pages=1)
+    page["total_items"] = 1
+    error = DiaHtmlPage("u", '{"currentCategoryUrl":"/cabello-y-perfumeria/tintes/c/L2147"}')
+    http = FakeHTTP([error, page])
+    cat = Category("L2147", "Tintes", "Cabello", "https://www.dia.es/cabello-y-belleza/tintes/c/L2147")
+    assert [r.raw_id for r in DiaScraper(http).scrape_plp(cat)] == ["111"]
+    assert http.urls[1].endswith("/reduced/cabello-y-perfumeria/tintes/c/L2147?page=1")
+
+
+def test_one_broken_category_in_national_market_persists_the_rest(monkeypatch, tmp_path):
+    cats = [Category(f"L{i}", f"C{i}", "", f"https://www.dia.es/c/L{i}") for i in range(3)]
+    page = load("dia/plp_page2.json")
+
+    class Broken(DiaScraper):
+        def get_categories(self):
+            return cats
+
+        def scrape_category(self, category):
+            if category.id == "L1":
+                raise RuntimeError("Dia L1: enlace roto")
+            return [self.normalize(RawProduct("111", page["plp_items"][0]), category)]
+
+    saved = {}
+    import types
+    fake_db = types.SimpleNamespace(upsert_categories=lambda rows: len(rows),
+                                    upsert_products=lambda products: saved.setdefault("n", len(products)) and
+                                    {"new": len(products), "price_changed": 0, "unchanged": 0})
+    monkeypatch.setitem(sys.modules, "db", fake_db)
+    monkeypatch.setattr(main, "get_scraper", lambda market, max_products=None: Broken(FakeHTTP([])))
+    report = tmp_path / "r.json"
+    with pytest.raises(RuntimeError, match="el resto se ha persistido"):
+        main.run_scraper("dia", report=report)
+    summary = json.loads(report.read_text())
+    assert summary["status"] == "failed" and summary["failed_categories"] == 1
+    assert summary["persistence"]["new"] == 1 and saved["n"] == 1
