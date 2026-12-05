@@ -395,3 +395,41 @@ def test_postal_codes_argument_is_validated():
     bad = subprocess.run([sys.executable, str(script), "scrape", "masymas", "--postal-codes", "3530"],
                          capture_output=True, text=True)
     assert bad.returncode == 2 and "CP de 5" in bad.stderr
+
+
+# ---------- Aldi: frescos y categorías retiradas (VPS 2026-12-05) ----------
+
+def _aldi_hit(**extra):
+    hit = {"objectID": "952300", "name": "Secreto de cerdo blanco", "productSlug": "secreto-de-cerdo-blanco-952300",
+           "salesUnit": "700 g  aprox. / unidad", "isAvailable": True, "isComingSoon": False, "isRecall": False,
+           "mainCategoryID": "cerdo", "categoryIDs": ["cerdo"]}
+    hit.update(extra)
+    return hit
+
+
+CERDO = Category("carne/cerdo", "Cerdo", "Carne", "https://www.aldi.es/productos/carne/cerdo.html")
+
+
+def test_aldi_fresh_without_online_price_is_skipped_not_failed():
+    scraper = AldiScraper(FakeHTTP([]))
+    assert scraper.normalize(RawProduct("601879400", _aldi_hit(objectID="601879400")), CERDO, observed_at=NOW) is None
+
+
+def test_aldi_uses_published_base_price():
+    hit = _aldi_hit(currentPrice={"priceValue": 4.19, "validFrom": 1700000000,
+                                  "basePrice": [{"basePriceValue": 5.99, "basePriceScale": "kg"}]})
+    product = AldiScraper(FakeHTTP([])).normalize(RawProduct("952300", hit), CERDO, observed_at=NOW)
+    assert (product.price, product.price_per_unit, product.unit) == (4.19, 5.99, "kg")
+    assert AldiScraper.base_price({"basePrice": [{"basePriceValue": 1.0, "basePriceScale": "100 g"}]}) == ("kg", 10.0)
+
+
+def test_aldi_future_offer_is_not_taken_as_current_price():
+    future = NOW.timestamp() + 3 * 86400
+    hit = _aldi_hit(currentPrice={"priceValue": 4.19, "validFrom": future})
+    assert AldiScraper(FakeHTTP([])).normalize(RawProduct("952300", hit), CERDO, observed_at=NOW) is None
+
+
+def test_aldi_parent_page_without_algolia_is_empty():
+    nd = {"props": {"pageProps": {"page": {}, "algoliaConfig": None, "algoliaState": None}}}
+    html = '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(nd) + "</script>"
+    assert AldiScraper.extract_hits(html, "verano/bebidas") == []

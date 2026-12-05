@@ -106,6 +106,10 @@ class AldiScraper(BaseScraper):
         if not match:
             raise RuntimeError(f"Aldi {category_id}: página sin __NEXT_DATA__")
         props = json.loads(match.group(1)).get("props", {}).get("pageProps", {})
+        if not props.get("algoliaState"):
+            # Página que solo lista subcategorías, o categoría retirada que redirige
+            # a su padre (p. ej. verano/bebidas fuera de temporada): sin productos.
+            return []
         index = (props.get("algoliaConfig") or {}).get("indexName")
         initial = (props.get("algoliaState") or {}).get("initialResults") or {}
         if index not in initial:
@@ -159,6 +163,23 @@ class AldiScraper(BaseScraper):
             return None, None
         return unit, round(price / quantity, 4)
 
+    @staticmethod
+    def base_price(current):
+        """Precio de referencia publicado por Aldi (basePrice), p. ej. 5,99 €/kg."""
+        for entry in current.get("basePrice") or []:
+            try:
+                value = float(entry.get("basePriceValue"))
+            except (TypeError, ValueError):
+                continue
+            scale = (entry.get("basePriceScale") or "").strip().lower()
+            match = re.fullmatch(r"(\d+(?:[.,]\d+)?)?\s*(kg|g|l|ml|cl)", scale)
+            if not match or value <= 0:
+                continue
+            quantity = float((match[1] or "1").replace(",", "."))
+            unit, divisor = UNITS[match[2]]
+            return unit, round(value * divisor / quantity, 4)
+        return None
+
     def normalize(self, raw_product, category, observed_at=None):
         hit = raw_product.raw_data
         name = (hit.get("name") or "").strip()
@@ -166,15 +187,21 @@ class AldiScraper(BaseScraper):
             raise ValueError(f"Aldi {raw_product.raw_id}: producto sin nombre")
         if hit.get("isComingSoon") or hit.get("isRecall"):
             return None  # Sin precio vigente o retirado: no es comparable.
-        current = hit.get("currentPrice") or {}
+        current = hit.get("currentPrice")
+        if not current or current.get("priceValue") is None:
+            return None  # Aldi no publica online el precio de algunos frescos al peso.
         try:
-            price = float(current.get("priceValue"))
+            price = float(current["priceValue"])
         except (TypeError, ValueError):
-            raise ValueError(f"Aldi {raw_product.raw_id}: precio ausente") from None
+            raise ValueError(f"Aldi {raw_product.raw_id}: precio ilegible") from None
         if not price > 0:
             raise ValueError(f"Aldi {raw_product.raw_id}: precio inválido")
         now = observed_at or datetime.now(timezone.utc)
-        unit, ppu = self.unit_price(hit.get("salesUnit"), price)
+        valid_from = current.get("validFrom")
+        if isinstance(valid_from, (int, float)) and valid_from > now.timestamp():
+            # Oferta anunciada que aún no está en vigor y sin precio normal publicado.
+            return None
+        unit, ppu = self.base_price(current) or self.unit_price(hit.get("salesUnit"), price)
         images = [a.get("url") for a in hit.get("assets") or [] if a.get("type") == "primary" and a.get("url")]
         brand = (hit.get("brandName") or "").replace("®", "").replace("™", "").strip() or None
         article = next((r.get("value") for r in hit.get("productReferences") or []
