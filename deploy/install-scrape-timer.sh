@@ -25,12 +25,17 @@ if [ ! -f "$REPO/.env" ]; then
     exit 1
 fi
 
-for unit in stalvi-scrape.service stalvi-scrape.timer; do
+for unit in stalvi-scrape.service stalvi-scrape.timer stalvi-backup.service stalvi-backup.timer; do
     sed -e "s|@USER@|$RUN_USER|g" -e "s|@REPO@|$REPO|g" "$REPO/deploy/systemd/$unit" \
         | $SUDO tee "/etc/systemd/system/$unit" > /dev/null
 done
 $SUDO systemctl daemon-reload
 $SUDO systemctl enable --now stalvi-scrape.timer
-systemctl list-timers stalvi-scrape.timer --no-pager
+if [ -f "$REPO/.config/rclone.conf" ]; then
+    $SUDO systemctl enable --now stalvi-backup.timer
+else
+    echo "Backup: falta $REPO/.config/rclone.conf (ver deploy/README.md); el timer de backup queda sin activar."
+fi
+systemctl list-timers 'stalvi-*' --no-pager
 echo "Instalado. Lanzar ahora: sudo systemctl start --no-block stalvi-scrape.service"
 echo "Ver el progreso:        journalctl -u stalvi-scrape.service -f"

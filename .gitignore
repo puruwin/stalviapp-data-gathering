@@ -10,3 +10,7 @@ __pycache__
 
 # Caché del modelo de embeddings en la VPS
 /.cache/
+
+# Backups locales y config de rclone (contiene el token de Google)
+/backups/
+/.config/

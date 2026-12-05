@@ -95,3 +95,57 @@ añádelas a `DAILY_CHAINS` en `.env`; no hace falta reinstalar el timer.
 El servicio tiene techo de memoria (`MemoryMax=3G`) y baja prioridad de CPU/IO para
 no ahogar Postgres. Si se mata por memoria, `journalctl` lo indica y llega la alerta
 del siguiente fallo o del healthcheck.
+
+## Backup diario a Google Drive
+
+`stalvi-backup.timer` (06:30 Europe/Madrid, después del scrape) lanza
+`scraper/backup.py`: `pg_dump` comprimido, comprobación de que se puede leer,
+subida a Drive con rclone, retención de 14 días en Drive y 2 en la VPS, y aviso
+por Telegram (si falla siempre; si va bien, con `DAILY_REPORT≠0`).
+
+### Instalación (una vez)
+
+```bash
+# 1. Como root: cliente de Postgres y rclone
+apt install -y postgresql-client rclone
+
+# 2. Como stalvi: crear el remoto "gdrive" (la VPS no tiene navegador)
+sudo -iu stalvi
+cd ~/stalviapp-data-gathering && mkdir -p .config
+RCLONE_CONFIG=.config/rclone.conf rclone config
+#   n (new remote) → name: gdrive → storage: drive
+#   client_id / client_secret: vacío (Enter)
+#   scope: 3  (drive.file: solo ve los ficheros que crea rclone)
+#   service_account_file: vacío → Edit advanced config: n
+#   Use web browser to automatically authenticate?: n
+#   → te muestra un comando "rclone authorize "drive" "…"".
+
+# 3. En TU ordenador (con navegador), con rclone instalado (https://rclone.org/downloads/):
+rclone authorize "drive" "<lo que te mostró la VPS>"
+#   Se abre el navegador, entras con tu cuenta de Google y aceptas.
+#   La terminal imprime un token: cópialo entero y pégalo en la VPS (config_token>).
+#   Configure as Shared Drive: n → y (keep) → q (quit)
+chmod 600 .config/rclone.conf
+
+# 4. Probar
+RCLONE_CONFIG=.config/rclone.conf rclone mkdir gdrive:stalvi-backups
+.venv/bin/python scraper/backup.py                 # primer backup (llega aviso a Telegram)
+.venv/bin/python scraper/backup.py --restore-test  # restaura en una BD temporal y la borra
+exit
+
+# 5. Como root: activar el timer (reinstala también el del scrape, sin cambios)
+cd /home/stalvi/stalviapp-data-gathering && STALVI_USER=stalvi bash deploy/install-scrape-timer.sh
+```
+
+Restaurar de verdad (p. ej. en otra máquina):
+
+```bash
+rclone copy gdrive:stalvi-backups/stalvi-<fecha>.dump .
+# El cliente de Ubuntu 26.04 es Postgres 18 y el servidor 16: hay que quitar los SET
+# que 16 no conoce (scraper/backup.py hace lo mismo en --restore-test).
+pg_restore --no-owner --clean --if-exists -f - stalvi-<fecha>.dump \
+  | grep -v '^SET transaction_timeout' | psql -v ON_ERROR_STOP=1 "$DATABASE_URL"
+```
+
+El dump incluye emails y hashes de contraseña de los usuarios: la carpeta de Drive
+no debe compartirse.
