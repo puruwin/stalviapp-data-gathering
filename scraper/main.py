@@ -39,6 +39,11 @@ logger = logging.getLogger(__name__)
 MARKETS = ["mercadona", "consum", "hiperber", "masymas", "aldi", "dia"]
 # Cadenas en las que una categoría fallida invalida el run completo (no se persiste).
 STRICT_MARKETS = {"consum", "hiperber", "masymas", "aldi", "dia"}
+# Precio nacional y upsert sin borrado: unas pocas categorías rotas (sin bloqueo)
+# no deben tirar el día entero. Se persiste lo recogido y el run queda "failed"
+# (el orquestador alerta igual).
+TOLERANT_MARKETS = {"aldi", "dia"}
+MAX_TOLERATED_FAILURES = 0.02
 
 
 def get_scraper(market: str, max_products=None):
@@ -182,7 +187,11 @@ def run_scraper(
         summary["error"] = blocked
     write_json(output, [p.to_dict() for p in valid_products])
     write_json(report, summary)
-    if market in STRICT_MARKETS and failed:
+    tolerated = (market in TOLERANT_MARKETS and failed and not blocked
+                 and failed <= max(1, int(total * MAX_TOLERATED_FAILURES)))
+    if tolerated:
+        summary["error"] = f"{failed} categorías fallidas (tolerado: se persiste el resto)"
+    if market in STRICT_MARKETS and failed and not tolerated:
         summary["persistence"] = "skipped"
         write_json(report, summary)
         raise RuntimeError(f"{market}: {failed} categorías fallidas; no se persiste una ejecución incompleta. Ver informe.")
@@ -243,6 +252,8 @@ def run_scraper(
             logger.info("Nuevos baselines por cambio de zona: %d", pstats["context_changed"])
 
     write_json(report, summary)
+    if tolerated:
+        raise RuntimeError(f"{market}: {failed} categorías fallidas; el resto se ha persistido. Ver informe.")
     return valid_products
 
 

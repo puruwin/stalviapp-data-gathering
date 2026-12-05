@@ -17,7 +17,7 @@ import aktios_catalogue
 import main
 from scrapers.aktios import HiperberScraper, MasymasScraper, real_zones
 from scrapers.aldi import AldiScraper
-from scrapers.dia import DiaBlockedError, DiaHttpClient, DiaScraper
+from scrapers.dia import DiaBlockedError, DiaHtmlPage, DiaHttpClient, DiaScraper
 from scrapers.models import Category, RawProduct
 
 FIX = Path(__file__).parent / "fixtures"
@@ -295,17 +295,26 @@ def test_dia_client_raises_blocked_on_persistent_403(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
     ok = FakeResponse(200, {})
     session = FakeSession([ok, FakeResponse(403), ok, FakeResponse(403), ok, FakeResponse(403)])
-    client = DiaHttpClient(session=session)
+    client = DiaHttpClient(session=session, max_retries=3)
     with pytest.raises(DiaBlockedError):
         client.get("https://www.dia.es/api/v1/common-aggregator/menu-data")
     assert session.urls[0] == "https://www.dia.es/"
 
 
-def test_dia_client_treats_html_challenge_as_block(monkeypatch):
+def test_dia_client_retries_html_challenge_then_blocks(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
-    client = DiaHttpClient(session=FakeSession([FakeResponse(200, {}), FakeResponse(200)]))
-    with pytest.raises(DiaBlockedError):
+    home, html = FakeResponse(200, {}), FakeResponse(200)
+    client = DiaHttpClient(session=FakeSession([home, html, home, html]), max_retries=2)
+    with pytest.raises(DiaBlockedError, match="no JSON"):
         client.get("https://www.dia.es/api/v1/x")
+
+
+def test_dia_client_recovers_after_html_challenge(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    home = FakeResponse(200, {})
+    session = FakeSession([home, FakeResponse(200), home, FakeResponse(200, {"ok": True})])
+    assert DiaHttpClient(session=session).get("https://www.dia.es/api/v1/x") == {"ok": True}
+    assert session.urls.count("https://www.dia.es/") == 2
 
 
 def test_blocked_run_aborts_without_persisting(monkeypatch, tmp_path):
@@ -395,3 +404,98 @@ def test_postal_codes_argument_is_validated():
     bad = subprocess.run([sys.executable, str(script), "scrape", "masymas", "--postal-codes", "3530"],
                          capture_output=True, text=True)
     assert bad.returncode == 2 and "CP de 5" in bad.stderr
+
+
+# ---------- Aldi: frescos y categorías retiradas (VPS 2026-12-05) ----------
+
+def _aldi_hit(**extra):
+    hit = {"objectID": "952300", "name": "Secreto de cerdo blanco", "productSlug": "secreto-de-cerdo-blanco-952300",
+           "salesUnit": "700 g  aprox. / unidad", "isAvailable": True, "isComingSoon": False, "isRecall": False,
+           "mainCategoryID": "cerdo", "categoryIDs": ["cerdo"]}
+    hit.update(extra)
+    return hit
+
+
+CERDO = Category("carne/cerdo", "Cerdo", "Carne", "https://www.aldi.es/productos/carne/cerdo.html")
+
+
+def test_aldi_fresh_without_online_price_is_skipped_not_failed():
+    scraper = AldiScraper(FakeHTTP([]))
+    assert scraper.normalize(RawProduct("601879400", _aldi_hit(objectID="601879400")), CERDO, observed_at=NOW) is None
+
+
+def test_aldi_uses_published_base_price():
+    hit = _aldi_hit(currentPrice={"priceValue": 4.19, "validFrom": 1700000000,
+                                  "basePrice": [{"basePriceValue": 5.99, "basePriceScale": "kg"}]})
+    product = AldiScraper(FakeHTTP([])).normalize(RawProduct("952300", hit), CERDO, observed_at=NOW)
+    assert (product.price, product.price_per_unit, product.unit) == (4.19, 5.99, "kg")
+    assert AldiScraper.base_price({"basePrice": [{"basePriceValue": 1.0, "basePriceScale": "100 g"}]}) == ("kg", 10.0)
+
+
+def test_aldi_future_offer_is_not_taken_as_current_price():
+    future = NOW.timestamp() + 3 * 86400
+    hit = _aldi_hit(currentPrice={"priceValue": 4.19, "validFrom": future})
+    assert AldiScraper(FakeHTTP([])).normalize(RawProduct("952300", hit), CERDO, observed_at=NOW) is None
+
+
+def test_aldi_parent_page_without_algolia_is_empty():
+    nd = {"props": {"pageProps": {"page": {}, "algoliaConfig": None, "algoliaState": None}}}
+    html = '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(nd) + "</script>"
+    assert AldiScraper.extract_hits(html, "verano/bebidas") == []
+
+
+# ---------- Dia: enlace de categoría obsoleto (VPS 2026-12-05, L2147) ----------
+
+class FakeHtmlResponse(FakeResponse):
+    def __init__(self, text):
+        super().__init__(200)
+        self.text = text
+
+
+def test_dia_html_page_is_not_a_block_and_exposes_canonical_path(monkeypatch):
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    # Fragmento real: las barras del estado embebido vienen escapadas.
+    html = r'<title>Comprar Tintes - Supermercados DIA</title>{"currentCategoryUrl":"\/cabello-y-perfumeria\/tintes\/c\/L2147"}'
+    client = DiaHttpClient(session=FakeSession([FakeResponse(200, {}), FakeHtmlResponse(html)]))
+    with pytest.raises(DiaHtmlPage) as info:
+        client.get("https://www.dia.es/api/v1/plp-back/reduced/cabello-y-belleza/tintes/c/L2147?page=1")
+    assert info.value.canonical_path == "/cabello-y-perfumeria/tintes/c/L2147"
+
+
+def test_dia_follows_canonical_path_of_renamed_category():
+    page = load("dia/plp_page2.json")
+    page["pagination"].update(page_number=1, total_pages=1)
+    page["total_items"] = 1
+    error = DiaHtmlPage("u", '{"currentCategoryUrl":"/cabello-y-perfumeria/tintes/c/L2147"}')
+    http = FakeHTTP([error, page])
+    cat = Category("L2147", "Tintes", "Cabello", "https://www.dia.es/cabello-y-belleza/tintes/c/L2147")
+    assert [r.raw_id for r in DiaScraper(http).scrape_plp(cat)] == ["111"]
+    assert http.urls[1].endswith("/reduced/cabello-y-perfumeria/tintes/c/L2147?page=1")
+
+
+def test_one_broken_category_in_national_market_persists_the_rest(monkeypatch, tmp_path):
+    cats = [Category(f"L{i}", f"C{i}", "", f"https://www.dia.es/c/L{i}") for i in range(3)]
+    page = load("dia/plp_page2.json")
+
+    class Broken(DiaScraper):
+        def get_categories(self):
+            return cats
+
+        def scrape_category(self, category):
+            if category.id == "L1":
+                raise RuntimeError("Dia L1: enlace roto")
+            return [self.normalize(RawProduct("111", page["plp_items"][0]), category)]
+
+    saved = {}
+    import types
+    fake_db = types.SimpleNamespace(upsert_categories=lambda rows: len(rows),
+                                    upsert_products=lambda products: saved.setdefault("n", len(products)) and
+                                    {"new": len(products), "price_changed": 0, "unchanged": 0})
+    monkeypatch.setitem(sys.modules, "db", fake_db)
+    monkeypatch.setattr(main, "get_scraper", lambda market, max_products=None: Broken(FakeHTTP([])))
+    report = tmp_path / "r.json"
+    with pytest.raises(RuntimeError, match="el resto se ha persistido"):
+        main.run_scraper("dia", report=report)
+    summary = json.loads(report.read_text())
+    assert summary["status"] == "failed" and summary["failed_categories"] == 1
+    assert summary["persistence"]["new"] == 1 and saved["n"] == 1

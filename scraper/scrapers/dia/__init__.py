@@ -1,3 +1,3 @@
-from .scraper import DiaBlockedError, DiaHttpClient, DiaScraper
+from .scraper import DiaBlockedError, DiaHtmlPage, DiaHttpClient, DiaScraper
 
-__all__ = ["DiaBlockedError", "DiaHttpClient", "DiaScraper"]
+__all__ = ["DiaBlockedError", "DiaHtmlPage", "DiaHttpClient", "DiaScraper"]

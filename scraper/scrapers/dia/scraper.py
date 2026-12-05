@@ -29,6 +29,16 @@ MEASURE_UNITS = {"KILO": "kg", "KG": "kg", "LITRO": "l", "L": "l", "LT": "l",
                  "METRO": "m", "LAVADO": "lavado", "DOSIS": "dosis"}
 
 
+class DiaHtmlPage(RuntimeError):
+    """La API devolvió la página HTML normal de Dia (p. ej. enlace de categoría viejo)."""
+
+    def __init__(self, url, html):
+        super().__init__(f"Dia: página HTML en lugar de JSON en {url}")
+        # En el estado embebido las barras vienen escapadas: "\/cabello-y-perfumeria\/...".
+        match = re.search(r'"currentCategoryUrl"\s*:\s*"((?:\\/|/)[^"]+)"', html or "")
+        self.canonical_path = match.group(1).replace("\\/", "/") if match else None
+
+
 class DiaBlockedError(RuntimeError):
     """Akamai (u otro antibot) rechaza las peticiones: abortar todo el recorrido."""
     blocked = True
@@ -39,9 +49,11 @@ class DiaHttpClient:
 
     BASE_URL = "https://www.dia.es"
 
-    def __init__(self, base_delay: float = 1.5, timeout: int = 30, max_retries: int = 3,
-                 impersonate: str = "chrome", session=None):
+    # 1,5 s entre peticiones provocó el desafío de Akamai a los ~11 min (VPS, 05-dic).
+    def __init__(self, base_delay: float = 3.0, timeout: int = 30, max_retries: int = 4,
+                 impersonate: str = "chrome", session=None, challenge_wait: float = 15.0):
         self.base_delay = base_delay
+        self.challenge_wait = challenge_wait
         self.timeout = timeout
         self.max_retries = max_retries
         self.impersonate = impersonate
@@ -88,12 +100,7 @@ class DiaHttpClient:
             status = response.status_code
             if status in (403, 429):
                 last = f"HTTP {status}"
-                if attempt == self.max_retries - 1:
-                    raise DiaBlockedError(f"Dia: bloqueado ({last}) en {url}")
-                # Renovar cookies una vez antes de reintentar.
-                self._warmed = False
-                time.sleep(5 * (attempt + 1))
-                self.warm_up()
+                self._challenge(attempt, url, last)
                 continue
             if status >= 500:
                 last = f"HTTP {status}"
@@ -104,12 +111,32 @@ class DiaHttpClient:
             try:
                 data = response.json()
             except ValueError:
-                # Akamai a veces responde 200 con una página HTML de desafío.
-                raise DiaBlockedError(f"Dia: respuesta no JSON (posible desafío antibot) en {url}")
+                text = getattr(response, "text", "") or ""
+                if "Supermercados DIA" in text or "currentCategoryUrl" in text:
+                    # Página real de Dia, no un desafío: no tiene sentido reintentar.
+                    raise DiaHtmlPage(url, text)
+                # Akamai a veces responde 200 con una página HTML de desafío:
+                # se trata igual que un 403 (cookies nuevas, pausa y reintento).
+                last = "respuesta no JSON (posible desafío antibot)"
+                self._challenge(attempt, url, last)
+                continue
             if use_cache:
                 self._cache[url] = data
             return data
         raise RuntimeError(f"Dia: fallo tras {self.max_retries} intentos ({last}) en {url}")
+
+    def _challenge(self, attempt: int, url: str, reason: str) -> None:
+        """Respuesta antibot: en el último intento se declara bloqueo; si no,
+        se descartan las cookies, se espera y se vuelve a pasar por la portada."""
+        if attempt == self.max_retries - 1:
+            raise DiaBlockedError(f"Dia: bloqueado ({reason}) en {url}")
+        logger.warning("Dia: %s en %s; renovando cookies (intento %d)", reason, url, attempt + 1)
+        cookies = getattr(self.session, "cookies", None)
+        if cookies is not None and hasattr(cookies, "clear"):
+            cookies.clear()
+        self._warmed = False
+        time.sleep(self.challenge_wait * (attempt + 1))
+        self.warm_up()
 
     def delay(self) -> None:
         time.sleep(self.base_delay)
@@ -168,7 +195,17 @@ class DiaScraper(BaseScraper):
         products: Dict[str, RawProduct] = {}
         total_items = None
         for page in range(1, self.MAX_PAGES + 1):
-            data = self.http.get(f"{self.PLP_URL}{path}?page={page}", referer=category.link)
+            try:
+                data = self.http.get(f"{self.PLP_URL}{path}?page={page}", referer=category.link)
+            except DiaHtmlPage as page_error:
+                # El menú puede conservar la ruta antigua de una categoría renombrada
+                # (L2147: /cabello-y-belleza/ → /cabello-y-perfumeria/). Se usa la canónica.
+                new_path = page_error.canonical_path
+                if page != 1 or not new_path or new_path == path:
+                    raise RuntimeError(f"Dia {category.id}: {page_error}") from None
+                logger.warning("Dia %s: ruta del menú obsoleta %s → %s", category.id, path, new_path)
+                path = new_path
+                data = self.http.get(f"{self.PLP_URL}{path}?page={page}", referer=self.BASE_URL + path)
             if not isinstance(data, dict):
                 raise RuntimeError(f"Dia {category.id}: fallo al descargar page={page}")
             items, pagination = data.get("plp_items"), data.get("pagination") or {}
