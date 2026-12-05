@@ -120,3 +120,12 @@ def test_main_runs_every_chain_and_fails_on_any_failure(tmp_path, fake, monkeypa
 def test_main_rejects_unknown_chain(tmp_path):
     with pytest.raises(SystemExit):
         daily.main(['--chains', 'carrefour', '--runs-dir', str(tmp_path)])
+
+
+def test_second_run_same_day_keeps_previous_summary(tmp_path, fake, monkeypatch):
+    monkeypatch.setattr(daily.run_chain, '__defaults__', (fake,))
+    monkeypatch.setattr(daily, 'CHAINS', {'ok': chain('ok')})
+    for _ in range(2):
+        assert daily.main(['--chains', 'ok', '--runs-dir', str(tmp_path), '--dry-run']) == 0
+    files = sorted(p.name for p in next(tmp_path.iterdir()).glob('summary*.json'))
+    assert len(files) == 2 and 'summary.json' in files

@@ -295,7 +295,11 @@ def main(argv=None) -> int:
             summary['embeddings'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
     summary['finished_at'] = datetime.now(TZ).isoformat()
     summary['pruned'] = prune_runs(runs_root, args.retention_days, now)
-    (run_dir / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+    target = run_dir / 'summary.json'
+    if target.exists():
+        # Un segundo run el mismo día no borra el informe del anterior.
+        target.replace(run_dir / f"summary-{now.strftime('%H%M%S')}-prev.json")
+    target.write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
 
     alert = format_alert(summary)
     if alert:
