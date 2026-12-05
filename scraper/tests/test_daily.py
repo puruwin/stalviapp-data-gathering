@@ -152,3 +152,13 @@ def test_daily_postal_codes_limit_zoned_and_regional_chains(monkeypatch, tmp_pat
     assert '--postal-codes' not in daily.CHAINS['aldi'].args(tmp_path, '03', 2)
     monkeypatch.delenv('DAILY_POSTAL_CODES')
     assert '--postal-codes' not in daily.CHAINS['masymas'].args(tmp_path, '03', 2)
+
+
+def test_partial_failure_reports_saved_data():
+    summary = {'date': '2026-12-06', 'province': '03', 'run_dir': '/r', 'chains': [
+        {'chain': 'dia', 'status': 'failed', 'duration_s': 900, 'unique_products': 7600,
+         'error': '3 categorías fallidas (tolerado)', 'persistence': {'new': 10, 'price_changed': 5}}]}
+    text = daily.format_report(summary)
+    assert text.startswith('⚠️')
+    assert '❌ dia (15 min): 3 categorías fallidas (tolerado) · guardados 7600 productos (10 nuevos, 5 precios cambiados)' in text
+    assert daily.persisted(summary['chains'][0]) and not daily.persisted({'persistence': 'skipped'})
