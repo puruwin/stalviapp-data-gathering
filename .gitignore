@@ -7,3 +7,6 @@ __pycache__
 
 # Evidencias de ejecuciones del scraper (voluminosas y reanudables)
 /runs/
+
+# Caché del modelo de embeddings en la VPS
+/.cache/

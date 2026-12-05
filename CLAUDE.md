@@ -25,7 +25,8 @@ APIs de catálogo → Scraper (Python) → normaliza → upsert → Postgres + p
 ## Estructura
 ```
 scraper/          # Python: scrapers Mercadona/Consum, taxonomía y catalogación (ex scripts/)
-  main.py         # CLI: scrape / categories (Consum admite --all-zones)
+  main.py         # CLI: scrape / categories (Mercadona y Consum admiten --all-zones --province)
+  daily.py        # Orquestador diario (scrape-alicante): una cadena por proceso, alertas, retención
   consum_catalogue.py # Descubrimiento, descarga reanudable, unión y fotos por zona
   embed.py        # CLI: embeddings / prototipos / classify / eval / search
   db.py           # persistencia a Postgres (psycopg3)
@@ -36,7 +37,9 @@ db/               # Esquema Postgres: init/ (extensiones) + migrations/ (F1+)
 docs/roadmap/     # Hoja de ruta por fases (00-reset … 05-calidad)
 app/              # (F4) App Expo — aún no creada
 supabase/         # (F3) Config Supabase — aún no creada
+deploy/           # systemd (servicio + timer del scrape diario) y guía de despliegue en la VPS
 docker-compose.yml
+docker-compose.prod.yml  # VPS: Postgres solo en 127.0.0.1
 requirements.txt
 ```
 
@@ -56,6 +59,10 @@ bash db/migrate.sh                                         # aplica db/migration
 python scraper/main.py scrape mercadona --test --dry-run   # prueba rápida
 python scraper/main.py scrape mercadona                    # completo (persiste en Postgres)
 python scraper/main.py categories stats mercadona          # estado de mapeos
+
+# Scrape diario de Alicante (F6), el mismo que lanza el timer de systemd
+python scraper/daily.py --dry-run                          # todas las cadenas de DAILY_CHAINS
+python scraper/daily.py --chains consum                    # solo una
 
 # Embeddings y catalogación (F2)
 python scraper/embed.py all                                # embeddings + prototipos + kNN

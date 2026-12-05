@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Recogida diaria de precios de Alicante (F6): `scrape-alicante`.
+
+Ejecuta cada cadena en un proceso propio, en serie y con tiempo máximo, para que
+un bloqueo o un fallo de una cadena nunca impida las demás. Al terminar:
+
+1. calcula los embeddings de los productos nuevos (si alguna cadena persistió);
+2. compara la cobertura de cada cadena con su último run correcto;
+3. escribe `runs/daily/<fecha>/summary.json` y alerta por Telegram si algo falla
+   o la cobertura cae más del umbral;
+4. borra las carpetas de runs más antiguas que la retención.
+
+Contrato con los conectores: `python scraper/main.py scrape <market> ... --report R`.
+Una cadena es correcta si sale con código 0 **y** su report trae `status: ok`.
+Del report se leen `unique_products`, `failed_categories`, `persistence`, `error`
+y `blocked` (opcional, p. ej. Dia ante Akamai).
+
+Uso (desde la raíz del repo):
+    python scraper/daily.py                       # cadenas de DAILY_CHAINS
+    python scraper/daily.py --chains consum       # solo algunas
+    python scraper/daily.py --dry-run             # sin persistir ni embeddings
+    python scraper/daily.py --test-alert          # prueba el canal de alertas
+
+Variables de entorno (en `.env`): DAILY_CHAINS, DAILY_PROVINCE, DAILY_RUNS_DIR,
+DAILY_RETENTION_DAYS, DAILY_WORKERS, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
+HEALTHCHECK_URL (opcional: ping a healthchecks.io o similar al terminar).
+"""
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+import json
+import logging
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from typing import Callable, Dict, List, Optional
+from zoneinfo import ZoneInfo
+
+import requests
+from dotenv import load_dotenv
+
+REPO = Path(__file__).resolve().parent.parent
+SCRAPER = REPO / 'scraper'
+TZ = ZoneInfo('Europe/Madrid')
+
+logger = logging.getLogger('daily')
+
+
+@dataclass(frozen=True)
+class Chain:
+    """Cómo invocar una cadena. `args` recibe (carpeta del run, provincia, workers)."""
+    name: str
+    args: Callable[[Path, str, int], List[str]]
+    timeout_min: float
+
+
+def _regional(market):
+    # Mercadona y Consum: zonas reales de la provincia, unificadas y reanudables.
+    return lambda d, prov, w: ['scrape', market, '--all-zones', '--province', prov,
+                               '--checkpoint-dir', str(d / 'data'), '--workers', str(w)]
+
+
+def _zoned(market):
+    # Conectores con precio por zona (Hiperber/Masymas): limitan por provincia.
+    return lambda d, prov, w: ['scrape', market, '--province', prov]
+
+
+def _national(market):
+    # Precio único peninsular (Aldi, Dia): sin provincia.
+    return lambda d, prov, w: ['scrape', market]
+
+
+CHAINS: Dict[str, Chain] = {c.name: c for c in [
+    Chain('mercadona', _regional('mercadona'), 120),
+    Chain('consum', _regional('consum'), 180),
+    Chain('hiperber', _zoned('hiperber'), 90),
+    Chain('masymas', _zoned('masymas'), 90),
+    Chain('aldi', _national('aldi'), 45),
+    Chain('dia', _national('dia'), 90),
+]}
+# Las cadenas nuevas se activan en DAILY_CHAINS cuando su conector esté en master.
+DEFAULT_CHAINS = 'mercadona,consum'
+
+
+MAIN = [sys.executable, str(SCRAPER / 'main.py')]
+
+
+def run_chain(chain: Chain, run_dir: Path, province: str, workers: int, dry_run: bool,
+              base_cmd: List[str] = MAIN) -> dict:
+    """Ejecuta una cadena en un subproceso y devuelve su resultado normalizado."""
+    folder = run_dir / chain.name
+    folder.mkdir(parents=True, exist_ok=True)
+    report_path = folder / 'report.json'
+    report_path.unlink(missing_ok=True)  # un report viejo no debe pasar por uno nuevo
+    cmd = [*base_cmd, *chain.args(folder, province, workers),
+           '--report', str(report_path)]
+    if dry_run:
+        cmd.append('--dry-run')
+    logger.info('[%s] %s', chain.name, ' '.join(cmd[len(base_cmd):]))
+    started = time.monotonic()
+    result = {'chain': chain.name, 'started_at': datetime.now(TZ).isoformat()}
+    with open(folder / 'run.log', 'ab') as log:
+        try:
+            proc = subprocess.run(cmd, cwd=REPO, stdout=log, stderr=subprocess.STDOUT,
+                                  timeout=chain.timeout_min * 60)
+            result['exit_code'] = proc.returncode
+        except subprocess.TimeoutExpired:
+            result['exit_code'] = None
+            result['error'] = f'superó el tiempo máximo de {chain.timeout_min} min'
+        except OSError as error:
+            result['exit_code'] = None
+            result['error'] = f'no se pudo lanzar: {error}'
+    result['duration_s'] = round(time.monotonic() - started)
+    report = {}
+    if report_path.exists():
+        try:
+            report = json.loads(report_path.read_text())
+        except ValueError:
+            result.setdefault('error', 'report ilegible')
+    result['unique_products'] = report.get('unique_products')
+    for key in ('failed_categories', 'persistence', 'availability', 'blocked'):
+        if key in report:
+            result[key] = report[key]
+    if report.get('error'):
+        result.setdefault('error', report['error'])
+    ok = result['exit_code'] == 0 and report.get('status') == 'ok'
+    result['status'] = 'ok' if ok else 'failed'
+    if not ok and 'error' not in result:
+        result['error'] = (f"código de salida {result['exit_code']}" if result['exit_code'] != 0
+                           else f"report con status={report.get('status')!r}")
+        result['error'] += f'; ver {folder / "run.log"}'
+    logger.info('[%s] %s en %ss, %s productos%s', chain.name, result['status'], result['duration_s'],
+                result['unique_products'], f" ({result['error']})" if not ok else '')
+    return result
+
+
+def previous_counts(runs_root: Path, today: str) -> Dict[str, int]:
+    """Productos del último run correcto de cada cadena, anterior a hoy."""
+    counts: Dict[str, int] = {}
+    for day in sorted((p for p in runs_root.iterdir() if p.is_dir() and p.name < today), reverse=True):
+        try:
+            summary = json.loads((day / 'summary.json').read_text())
+        except (OSError, ValueError):
+            continue
+        for row in summary.get('chains', []):
+            if (row['chain'] not in counts and row.get('status') == 'ok'
+                    and isinstance(row.get('unique_products'), int) and not summary.get('dry_run')):
+                counts[row['chain']] = row['unique_products']
+    return counts
+
+
+def check_coverage(results: List[dict], previous: Dict[str, int], max_drop: float) -> None:
+    """Marca como degradada una cadena correcta que pierde más de `max_drop` productos."""
+    for row in results:
+        before, now = previous.get(row['chain']), row.get('unique_products')
+        if row['status'] != 'ok' or not before or not isinstance(now, int):
+            continue
+        row['previous_products'] = before
+        drop = (before - now) / before
+        if drop > max_drop:
+            row['status'] = 'degraded'
+            row['error'] = f'cobertura {now} vs {before} el último run correcto (-{drop:.0%})'
+
+
+def embed_new_products() -> dict:
+    """Embeddings incrementales de los productos nuevos (no recalcula los existentes)."""
+    started = time.monotonic()
+    proc = subprocess.run([sys.executable, str(SCRAPER / 'embed.py'), 'products'], cwd=REPO,
+                          capture_output=True, text=True, timeout=3600)
+    tail = (proc.stdout + proc.stderr).strip().splitlines()[-5:]
+    return {'status': 'ok' if proc.returncode == 0 else 'failed', 'exit_code': proc.returncode,
+            'duration_s': round(time.monotonic() - started), 'log_tail': tail}
+
+
+def prune_runs(runs_root: Path, keep_days: int, today: datetime) -> List[str]:
+    """Borra carpetas de días (YYYY-MM-DD) fuera de la retención."""
+    # Se conservan `keep_days` días contando hoy.
+    limit = (today - timedelta(days=keep_days - 1)).date().isoformat()
+    removed = []
+    for day in runs_root.iterdir():
+        if day.is_dir() and len(day.name) == 10 and day.name[4] == '-' and day.name < limit:
+            shutil.rmtree(day)
+            removed.append(day.name)
+    return sorted(removed)
+
+
+def format_alert(summary: dict) -> Optional[str]:
+    """Texto de la alerta, o None si todo fue bien."""
+    bad = [r for r in summary['chains'] if r['status'] != 'ok']
+    embed = summary.get('embeddings', {})
+    if not bad and embed.get('status') != 'failed':
+        return None
+    lines = [f"⚠️ Stalvi · scrape {summary['date']} ({summary['province']})"]
+    for row in summary['chains']:
+        icon = {'ok': '✅', 'degraded': '🟠'}.get(row['status'], '❌')
+        detail = f"{row.get('unique_products') or 0} productos"
+        if row['status'] != 'ok':
+            detail = row.get('error', 'fallo')
+            if row.get('blocked'):
+                detail = 'bloqueado (antibot) · ' + detail
+        lines.append(f"{icon} {row['chain']}: {detail}")
+    if embed.get('status') == 'failed':
+        lines.append(f"❌ embeddings: código {embed.get('exit_code')}")
+    lines.append(f"Informe: {summary['run_dir']}/summary.json")
+    return '\n'.join(lines)
+
+
+def send_alert(text: str) -> bool:
+    """Envía por Telegram si está configurado. Siempre queda en el log/journal."""
+    logger.warning('ALERTA\n%s', text)
+    token, chat = os.getenv('TELEGRAM_BOT_TOKEN'), os.getenv('TELEGRAM_CHAT_ID')
+    if not (token and chat):
+        logger.warning('Sin TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID: la alerta solo queda en el journal')
+        return False
+    try:
+        response = requests.post(f'https://api.telegram.org/bot{token}/sendMessage',
+                                 json={'chat_id': chat, 'text': text}, timeout=20)
+        response.raise_for_status()
+        return True
+    except requests.RequestException as error:
+        # No registrar la URL: contiene el token.
+        logger.error('No se pudo enviar la alerta por Telegram: %s', type(error).__name__)
+        return False
+
+
+def ping_healthcheck(failed: bool) -> None:
+    """Avisa a un monitor externo; si el timer deja de ejecutarse, el monitor alerta solo."""
+    url = os.getenv('HEALTHCHECK_URL')
+    if not url:
+        return
+    try:
+        requests.get(url.rstrip('/') + ('/fail' if failed else ''), timeout=10)
+    except requests.RequestException:
+        logger.warning('Ping de healthcheck fallido')
+
+
+def model_cache_env() -> None:
+    """Cachés del modelo dentro del repo (único sitio escribible bajo systemd).
+
+    Con ProtectHome=read-only, ~/.cache no es escribible y la descarga de
+    Hugging Face falla. hf-xet se cuelga desde la VPS: se usa la descarga HTTP.
+    """
+    os.environ.setdefault('FASTEMBED_CACHE_PATH', str(REPO / '.cache' / 'fastembed'))
+    os.environ.setdefault('HF_HOME', str(REPO / '.cache' / 'huggingface'))
+    os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
+
+
+def main(argv=None) -> int:
+    load_dotenv(REPO / '.env')
+    model_cache_env()
+    logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s',
+                        datefmt='%H:%M:%S')
+    parser = argparse.ArgumentParser(description='Recogida diaria de precios de Alicante')
+    parser.add_argument('--chains', default=os.getenv('DAILY_CHAINS', DEFAULT_CHAINS),
+                        help='Cadenas separadas por comas (orden de ejecución)')
+    parser.add_argument('--province', default=os.getenv('DAILY_PROVINCE', '03'))
+    parser.add_argument('--runs-dir', type=Path,
+                        default=Path(os.getenv('DAILY_RUNS_DIR', REPO / 'runs' / 'daily')))
+    parser.add_argument('--retention-days', type=int, default=int(os.getenv('DAILY_RETENTION_DAYS', '7')))
+    parser.add_argument('--workers', type=int, choices=range(1, 5), default=int(os.getenv('DAILY_WORKERS', '2')))
+    parser.add_argument('--max-drop', type=float, default=0.10, help='Caída de cobertura que dispara alerta')
+    parser.add_argument('--dry-run', action='store_true', help='No persistir ni calcular embeddings')
+    parser.add_argument('--test-alert', action='store_true', help='Enviar una alerta de prueba y salir')
+    args = parser.parse_args(argv)
+
+    if args.test_alert:
+        return 0 if send_alert('🔔 Stalvi: alerta de prueba del scrape diario') else 1
+
+    names = [c.strip() for c in args.chains.split(',') if c.strip()]
+    unknown = [n for n in names if n not in CHAINS]
+    if unknown or not names:
+        parser.error(f"Cadenas desconocidas: {', '.join(unknown) or '(ninguna)'}. Válidas: {', '.join(CHAINS)}")
+
+    now = datetime.now(TZ)
+    today = now.date().isoformat()
+    runs_root = args.runs_dir.resolve()
+    run_dir = runs_root / today
+    run_dir.mkdir(parents=True, exist_ok=True)
+    previous = previous_counts(runs_root, today)
+
+    results = [run_chain(CHAINS[n], run_dir, args.province, args.workers, args.dry_run) for n in names]
+    check_coverage(results, previous, args.max_drop)
+
+    summary = {'date': today, 'province': args.province, 'dry_run': args.dry_run,
+               'started_at': now.isoformat(), 'run_dir': str(run_dir), 'chains': results}
+    if not args.dry_run and any(r['status'] != 'failed' for r in results):
+        try:
+            summary['embeddings'] = embed_new_products()
+        except subprocess.TimeoutExpired:
+            summary['embeddings'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
+    summary['finished_at'] = datetime.now(TZ).isoformat()
+    summary['pruned'] = prune_runs(runs_root, args.retention_days, now)
+    (run_dir / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+
+    alert = format_alert(summary)
+    if alert:
+        send_alert(alert)
+    ping_healthcheck(failed=bool(alert))
+    ok = sum(r['status'] == 'ok' for r in results)
+    logger.info('Run %s: %d/%d cadenas correctas', today, ok, len(results))
+    # Código ≠ 0 si algo falló, para que systemd lo marque (las demás cadenas ya corrieron).
+    return 1 if alert else 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception as error:  # fallo del propio orquestador: avisar igualmente
+        logger.exception('El orquestador ha fallado')
+        send_alert(f'❌ Stalvi · el scrape diario ha fallado antes de terminar: {type(error).__name__}: {error}')
+        ping_healthcheck(failed=True)
+        sys.exit(2)

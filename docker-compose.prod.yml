@@ -1,0 +1,27 @@
+# Producción en la VPS (F6). Por ahora solo Postgres; API y Caddy se añaden en F9.
+# Postgres escucha únicamente en 127.0.0.1: no es accesible desde internet.
+#   docker compose -f docker-compose.prod.yml up -d
+#   COMPOSE_FILE=docker-compose.prod.yml bash db/migrate.sh
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: stalvi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stalvi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: stalvi
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - stalvi-pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stalvi -d stalvi"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  stalvi-pgdata:
