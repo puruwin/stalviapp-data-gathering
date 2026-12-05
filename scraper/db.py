@@ -8,6 +8,7 @@ por cada cambio de precio detectado.
 
 from __future__ import annotations
 
+from decimal import ROUND_HALF_UP, Decimal
 import logging
 import os
 from typing import TYPE_CHECKING, Dict, List, Optional
@@ -40,7 +41,16 @@ def _price_eq(a: Optional[float], b: Optional[float]) -> bool:
         return True
     if a is None or b is None:
         return False
-    return round(float(a), 2) == round(float(b), 2)
+    return _cents(a) == _cents(b)
+
+
+def _cents(value) -> Decimal:
+    """Redondea a céntimos como Postgres en NUMERIC(…,2): mitad hacia arriba.
+
+    round(3.695, 2) da 3.69 en Python (el float es 3.69499…), mientras que la BD
+    guarda 3.70; comparar así marcaba cambios de precio falsos cada día.
+    """
+    return Decimal(str(value)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
 
 _UPSERT_PRODUCT = """
