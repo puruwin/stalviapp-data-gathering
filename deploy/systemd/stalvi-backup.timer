@@ -1,0 +1,11 @@
+[Unit]
+Description=Stalvi: backup diario después del scrape
+
+[Timer]
+# El scrape empieza a las 04:30 y tarda ~45 min; el backup va después.
+OnCalendar=*-*-* 06:30:00 Europe/Madrid
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
