@@ -49,10 +49,18 @@ nacional: no cambia nada.
 .venv/bin/python scraper/main.py scrape masymas --postal-codes 03530,03501,03502,03503
 .venv/bin/python scraper/main.py scrape consum --all-zones --postal-codes 03530,03501 \
   --checkpoint-dir runs/consum/hoy
-# Orquestador diario: DAILY_POSTAL_CODES=03530,03501,03502,03503 en .env
+# Orquestador diario: en .env
+# DAILY_POSTAL_CODES=03501,03502,03503,03510,03520,03530,03590,03599
 ```
 
-Tiendas asignadas (comprobado 2026-12-05) para La Nucía (03530) y Benidorm (03501-03503):
-Hiperber 62 Alfaz del Pi · Masymas 189 La Nucía y 121 Benidorm · Consum 213 y 1025 ·
-Mercadona almacén `alc1`. En `catalogue_zone_provinces.postal_codes` se guardan los CP
+Tiendas asignadas (comprobado 2026-12-05) para Benidorm (03501-03503), Callosa d'en
+Sarrià (03510), Polop (03520), La Nucía (03530) y Altea (03590, Altea la Vella 03599):
+
+| Cadena | Tiendas |
+|---|---|
+| Hiperber | 62 Alfaz del Pi (todos; 03599 sin reparto) |
+| Masymas | 121 Benidorm, 189 La Nucía (+Polop), 42 Callosa, 24 Altea (03599 sin reparto) |
+| Consum | 1025 (Benidorm), 213 (resto) |
+| Mercadona | almacén `alc1` (todos) |
+ En `catalogue_zone_provinces.postal_codes` se guardan los CP
 de usuario que sirve cada tienda.
