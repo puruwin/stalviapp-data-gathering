@@ -86,6 +86,31 @@ def counts(dsn: str) -> dict:
     return result
 
 
+# Parámetros que emite pg_restore ≥17 y que un servidor 16 no reconoce.
+NEWER_SETTINGS = ('SET transaction_timeout',)
+
+
+def restore(dump_path: Path, target_dsn: str) -> None:
+    """Restaura un dump en target_dsn aunque el cliente sea más nuevo que el servidor.
+
+    La VPS tiene pg_dump/pg_restore 18 (Ubuntu) y el servidor es Postgres 16 (Docker):
+    pg_restore directo falla con «unrecognized configuration parameter
+    transaction_timeout». Se genera el SQL, se quitan esas líneas y se aplica con psql.
+    """
+    sql = subprocess.Popen(['pg_restore', '--no-owner', '--file', '-', str(dump_path)],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    psql = subprocess.Popen(['psql', '--quiet', '--no-psqlrc', '-v', 'ON_ERROR_STOP=1', '--dbname', target_dsn],
+                            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    for line in sql.stdout:
+        if not line.startswith(NEWER_SETTINGS):
+            psql.stdin.write(line)
+    psql.stdin.close()
+    psql_err, sql_err = psql.stderr.read(), sql.stderr.read()
+    if sql.wait() != 0 or psql.wait() != 0:
+        detail = (psql_err or sql_err).strip().splitlines()[-3:]
+        raise RuntimeError(f"Restauración fallida: {' | '.join(detail)}")
+
+
 def restore_test(dsn: str) -> dict:
     """Restaura el último dump en `stalvi_restore_test` y compara conteos con producción."""
     dumps = sorted(BACKUPS.glob('stalvi-*.dump'))
@@ -100,7 +125,7 @@ def restore_test(dsn: str) -> dict:
         conn.execute(f'CREATE DATABASE {scratch}')
     try:
         target = make_conninfo(**{**params, 'dbname': scratch})
-        run(['pg_restore', '--no-owner', '--exit-on-error', '--dbname', target, str(latest)], timeout=3600)
+        restore(latest, target)
         restored, live = counts(target), counts(dsn)
     finally:
         with psycopg.connect(admin, autocommit=True) as conn:

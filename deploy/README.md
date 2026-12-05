@@ -138,7 +138,14 @@ cd /home/stalvi/stalviapp-data-gathering && STALVI_USER=stalvi bash deploy/insta
 ```
 
 Restaurar de verdad (p. ej. en otra máquina):
-`rclone copy gdrive:stalvi-backups/stalvi-<fecha>.dump . && pg_restore --no-owner --clean --if-exists -d "$DATABASE_URL" stalvi-<fecha>.dump`.
+
+```bash
+rclone copy gdrive:stalvi-backups/stalvi-<fecha>.dump .
+# El cliente de Ubuntu 26.04 es Postgres 18 y el servidor 16: hay que quitar los SET
+# que 16 no conoce (scraper/backup.py hace lo mismo en --restore-test).
+pg_restore --no-owner --clean --if-exists -f - stalvi-<fecha>.dump \
+  | grep -v '^SET transaction_timeout' | psql -v ON_ERROR_STOP=1 "$DATABASE_URL"
+```
 
 El dump incluye emails y hashes de contraseña de los usuarios: la carpeta de Drive
 no debe compartirse.
