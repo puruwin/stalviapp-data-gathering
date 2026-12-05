@@ -254,17 +254,19 @@ def write_report(path, data):
 
 def cmd_scrape(args):
     """Comando: scrape"""
-    if args.province and args.market in ("hiperber", "masymas"):
+    postal_codes = args.postal_codes
+    if (args.province or postal_codes) and args.market in ("hiperber", "masymas"):
         if args.all_zones or args.categories or args.products or args.category_ids:
             raise ValueError("--province no admite --all-zones ni límites de categorías/productos")
         from aktios_catalogue import collect_province
         started = datetime.now().astimezone().isoformat()
         summary, products = collect_province(args.market, args.province, dry_run=args.dry_run,
-                                             max_zones=1 if args.test else None)
+                                             max_zones=1 if args.test else None,
+                                             postal_codes=postal_codes)
         summary = {"started_at": started, "finished_at": datetime.now().astimezone().isoformat(), **summary}
         write_report(args.report, summary)
         write_report(args.output, [p.to_dict() for p in products])
-        logger.info("%s %s: %d/%d tiendas, %d productos", args.market, args.province,
+        logger.info("%s %s: %d/%d tiendas, %d productos", args.market, postal_codes or args.province,
                     summary["completed_zones"], summary["zones"], summary["unique_products"])
         if summary["status"] != "ok":
             raise RuntimeError(f"{args.market}: {summary['failed_zones']} tiendas fallidas. Ver informe.")
@@ -280,13 +282,13 @@ def cmd_scrape(args):
             from mercadona_catalogue import collect
             from regional_catalogue import import_mercadona
             from mercadona_catalogue import province_postals
-            postals = province_postals(args.province) if args.province else None
+            postals = postal_codes or (province_postals(args.province) if args.province else None)
             summary = collect(root, args.workers, postals)
             summary['persistence'] = 'skipped' if args.dry_run else import_mercadona(root)
         elif args.market == 'consum':
             from consum_catalogue import collect, prepare, audit_images, import_products
             from regional_catalogue import import_consum
-            collection = collect(root, args.workers, args.province)
+            collection = collect(root, args.workers, args.province, postal_codes)
             if collection['failed_zones']:
                 raise RuntimeError(f"Consum: {collection['failed_zones']} zonas fallidas; reanudar con el mismo --checkpoint-dir")
             summary = prepare(root)
@@ -296,7 +298,7 @@ def cmd_scrape(args):
                 summary['availability'] = import_consum(root)
         else:
             raise ValueError('--all-zones solo admite Mercadona y Consum')
-        summary.update(market=args.market, province=args.province, status='ok')
+        summary.update(market=args.market, province=args.province, postal_codes=postal_codes, status='ok')
         if args.report:
             Path(args.report).parent.mkdir(parents=True, exist_ok=True)
             Path(args.report).write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
@@ -409,6 +411,12 @@ def main():
             raise argparse.ArgumentTypeError("El límite debe ser mayor que cero")
         return number
 
+    def postal_list(value):
+        codes = sorted({c.strip() for c in value.split(",") if c.strip()})
+        if not codes or any(len(c) != 5 or not c.isdigit() for c in codes):
+            raise argparse.ArgumentTypeError("Lista de CP de 5 dígitos separados por comas")
+        return codes
+
     parser = argparse.ArgumentParser(
         description="Scraper de supermercados",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -457,6 +465,8 @@ def main():
     scrape_parser.add_argument("--all-zones", action="store_true", help="Unificar los catálogos regionales de Mercadona o Consum")
     scrape_parser.add_argument("--checkpoint-dir", help="Directorio propio de esta observación para reanudar sin repetir descargas")
     scrape_parser.add_argument("--province", metavar="CP2", help="Código de provincia de 2 dígitos (p. ej. 03): limita las zonas regionales")
+    scrape_parser.add_argument("--postal-codes", type=postal_list, metavar="CP,CP",
+                               help="CP de los usuarios (p. ej. 03530,03501): solo las tiendas/almacenes que los sirven; tiene prioridad sobre --province")
     scrape_parser.add_argument("--workers", type=int, choices=range(1, 5), default=4, help="Conexiones máximas del recorrido por zonas (1–4)")
 
     # Comando: categories

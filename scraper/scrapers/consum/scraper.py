@@ -152,7 +152,7 @@ class ConsumScraper(BaseScraper):
         pd, prices_data = item.get("productData") or {}, item.get("priceData") or {}
         name = pd.get("description") or pd.get("name")
         if not name:
-            raise ValueError(f"Consum {raw_product.raw_id}: producto sin nombre")
+            raise ValueError(f"{self.MARKET.title()} {raw_product.raw_id}: producto sin nombre")
         now = observed_at or datetime.now(timezone.utc)
         prices = {p["id"]: p for p in prices_data.get("prices", [])
                   if self._active(p, now, start="fromDate", end="toDate")}
@@ -173,7 +173,7 @@ class ConsumScraper(BaseScraper):
         price = self._amount(values.get("centAmount"))
         ppu = self._amount(values.get("centUnitAmount"))
         if price is None or price <= 0:
-            raise ValueError(f"Consum {raw_product.raw_id}: precio ausente o inválido")
+            raise ValueError(f"{self.MARKET.title()} {raw_product.raw_id}: precio ausente o inválido")
         unit, ppu = self._reference_unit(prices_data.get("unitPriceUnitType"), ppu)
         brand = pd.get("brand") or {}
         brand = brand.get("name") if isinstance(brand, dict) else str(brand)

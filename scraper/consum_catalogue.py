@@ -64,15 +64,41 @@ def real_zones(groups):
     return list(zones.values())
 
 
-def discover(root, province=None):
-    """Zonas reales; con province ('03') solo los centros con CP de esa provincia."""
+def discover(root, province=None, postal_codes=None):
+    """Zonas reales; con province ('03') solo los centros con CP de esa provincia;
+    con postal_codes, solo los centros que Consum asigna a esos CP."""
     http = HttpClient(headers={'User-Agent': 'Stalviapp/0.1 (catalogue scraper)'})
-    url = BASE + '/api/rest/V1.0/shipping/area?' + urlencode({
-        'shippingMethod': 'D,X,T,L', 'showDisableStore': 'false',
-    })
-    data = http.get(url)
-    zones = real_zones(data)
-    if province:
+
+    def areas(postal=None):
+        query = {'shippingMethod': 'D,X,T,L', 'showDisableStore': 'false'}
+        if postal:
+            query['zipCode'] = postal
+        return http.get(BASE + '/api/rest/V1.0/shipping/area?' + urlencode(query))
+
+    if postal_codes:
+        # La respuesta con zipCode ya viene filtrada a la tienda que reparte allí.
+        data, by_id = {}, {}
+        for postal in postal_codes:
+            data[postal] = areas(postal)
+            try:
+                served = real_zones(data[postal])
+            except ValueError:
+                print(f'Consum: ningún centro reparte en el CP {postal}', flush=True)
+                continue
+            for zone in served:
+                row = by_id.setdefault(zone['zone_id'], {**zone, 'served_postal_codes': []})
+                for shipping in zone['shipping_zone_ids']:
+                    if shipping not in row['shipping_zone_ids']:
+                        row['shipping_zone_ids'].append(shipping)
+                row['served_postal_codes'].append(postal)
+            http.delay()
+        zones = sorted(by_id.values(), key=lambda z: int(z['zone_id']))
+        if not zones:
+            raise ValueError('Consum: ningún centro reparte en los CP indicados')
+    else:
+        data = areas()
+        zones = real_zones(data)
+    if province and not postal_codes:
         zones = [z for z in zones if z['zip_code'].startswith(province)]
         if not zones:
             raise ValueError(f'Consum: ninguna zona real con CP de la provincia {province}')
@@ -177,10 +203,10 @@ def collect_zone(root, zone):
     raise RuntimeError('Zona sin rutas de reparto')
 
 
-def collect(root, workers=4, province=None):
+def collect(root, workers=4, province=None, postal_codes=None):
     # El filtro de provincia se fija al descubrir; una carpeta reanudada conserva sus zonas.
     zones_path = root / 'zones.json'
-    zones = json.loads(zones_path.read_text()) if zones_path.exists() else discover(root, province)
+    zones = json.loads(zones_path.read_text()) if zones_path.exists() else discover(root, province, postal_codes)
     results = []
     started = datetime.now(timezone.utc).isoformat()
     with ThreadPoolExecutor(max_workers=workers) as executor:
