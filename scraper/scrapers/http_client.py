@@ -80,7 +80,29 @@ class HttpClient:
             logger.debug(f"Cache hit: {key}")
             return self._cache[key]
 
-        # Intentar con retry
+        response = self._send(url)
+        if response is None:
+            return None
+        try:
+            data = response.json()
+        except ValueError:
+            logger.error(f"Respuesta no JSON en {url}")
+            return None
+
+        # Guardar en cache si corresponde
+        if use_cache:
+            self._cache[key] = data
+            logger.debug(f"Cache guardado: {key}")
+
+        return data
+
+    def get_text(self, url: str) -> Optional[str]:
+        """GET con el mismo retry/backoff, devolviendo el cuerpo como texto."""
+        response = self._send(url)
+        return response.text if response is not None else None
+
+    def _send(self, url: str) -> Optional[requests.Response]:
+        """Petición con retry; devuelve la respuesta 2xx o None si falla."""
         for attempt in range(self.max_retries):
             try:
                 logger.debug(f"GET {url} (intento {attempt + 1}/{self.max_retries})")
@@ -104,14 +126,7 @@ class HttpClient:
                     continue
 
                 response.raise_for_status()
-                data = response.json()
-
-                # Guardar en cache si corresponde
-                if use_cache:
-                    self._cache[key] = data
-                    logger.debug(f"Cache guardado: {key}")
-
-                return data
+                return response
 
             except requests.Timeout:
                 logger.warning(f"Timeout en {url} (intento {attempt + 1})")

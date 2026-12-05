@@ -8,3 +8,4 @@ psycopg[binary]>=3.1      # persistencia a Postgres (F1)
 fastembed>=0.4            # embeddings ONNX multilingües (sin PyTorch)
 pgvector>=0.3             # adaptador psycopg <-> vector
 numpy>=1.26               # centroides y evaluación
+curl_cffi>=0.7             # Dia: huella TLS de navegador (Akamai); solo la usa Dia

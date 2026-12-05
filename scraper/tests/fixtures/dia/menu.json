@@ -1,0 +1,5 @@
+{"categories":[
+ {"children":[{"id":"L104","level":0,"link":"/verduras/c/L104","name":"Todo verduras"},{"id":"L2027","level":0,"link":"/verduras/lechugas-y-hojas-verdes/c/L2027","name":"Lechugas y hojas verdes"}],"icon":"/category_images/L104/L104_icon.png","id":"L104","level":0,"link":"/verduras/c/L104","name":"Verduras"},
+ {"children":[{"id":"L105","level":0,"link":"/huevos-leche-y-mantequilla/c/L105","name":"Todo huevos, leche y mantequilla"},{"id":"L2051","level":0,"link":"/huevos-leche-y-mantequilla/leche/c/L2051","name":"Leche"}],"id":"L105","level":0,"link":"/huevos-leche-y-mantequilla/c/L105","name":"Huevos, leche y mantequilla"},
+ {"id":"L999","level":0,"link":"/sin-hijos/c/L999","name":"Sin hijos","children":[]}],
+ "offer_category":{"id":"L1","level":0,"link":"/ofertas/c/L1","name":"Ofertas"}}
