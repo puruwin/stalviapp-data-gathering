@@ -123,7 +123,7 @@ def run_chain(chain: Chain, run_dir: Path, province: str, workers: int, dry_run:
         except ValueError:
             result.setdefault('error', 'report ilegible')
     result['unique_products'] = report.get('unique_products')
-    for key in ('failed_categories', 'persistence', 'blocked'):
+    for key in ('failed_categories', 'persistence', 'availability', 'blocked'):
         if key in report:
             result[key] = report[key]
     if report.get('error'):
