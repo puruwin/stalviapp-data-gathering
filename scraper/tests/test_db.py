@@ -24,3 +24,12 @@ def test_price_eq_equal_within_cents():
 
 def test_price_eq_different():
     assert _price_eq(1.20, 1.25) is False
+
+
+def test_price_eq_half_cent_matches_postgres_rounding():
+    # Masymas: 7.39 €/kg × 0,5 kg = 3.695 → la BD guarda 3.70.
+    from decimal import Decimal
+    assert _price_eq(Decimal('3.70'), 7.39 * 0.5) is True
+    assert _price_eq(Decimal('0.72'), 7.15 * 0.1) is True
+    assert _price_eq(Decimal('16.13'), 10.75 * 1.5) is True
+    assert _price_eq(Decimal('3.70'), 3.69) is False
