@@ -114,9 +114,32 @@ def test_main_runs_every_chain_and_fails_on_any_failure(tmp_path, fake, monkeypa
     code = daily.main(['--chains', 'blocked,ok', '--runs-dir', str(tmp_path), '--dry-run'])
     summary = json.loads(next(tmp_path.glob('*/summary.json')).read_text())
     assert code == 1 and [r['status'] for r in summary['chains']] == ['failed', 'ok']
-    assert 'embeddings' not in summary and len(sent) == 1
+    assert 'embeddings' not in summary and len(sent) == 1 and sent[0].startswith('⚠️')
 
 
 def test_main_rejects_unknown_chain(tmp_path):
     with pytest.raises(SystemExit):
         daily.main(['--chains', 'carrefour', '--runs-dir', str(tmp_path)])
+
+
+def test_second_run_same_day_keeps_previous_summary(tmp_path, fake, monkeypatch):
+    monkeypatch.setattr(daily.run_chain, '__defaults__', (fake,))
+    monkeypatch.setattr(daily, 'CHAINS', {'ok': chain('ok')})
+    runs = tmp_path / 'runs'
+    for _ in range(2):
+        assert daily.main(['--chains', 'ok', '--runs-dir', str(runs), '--dry-run']) == 0
+    files = sorted(p.name for p in next(runs.iterdir()).glob('summary*.json'))
+    assert len(files) == 2 and 'summary.json' in files
+
+
+def test_report_lists_changes_per_chain():
+    summary = {'date': '2026-12-05', 'province': '03', 'run_dir': '/r', 'chains': [
+        {'chain': 'mercadona', 'status': 'ok', 'unique_products': 4696, 'duration_s': 62,
+         'persistence': {'new': 4, 'price_changed': 31, 'history_added': 47, 'no_longer_available': 6}},
+        {'chain': 'consum', 'status': 'ok', 'unique_products': 10588, 'duration_s': 1563,
+         'persistence': {'new': 0, 'price_changed': 0}, 'availability': {'history_added': 0}}]}
+    text = daily.format_report(summary)
+    assert text.startswith('🛒')
+    assert '✅ mercadona (1 min): 4696 productos · 4 nuevos, 31 precios cambiados, 47 cambios por zona, 6 retirados' in text
+    assert '✅ consum (26 min): 10588 productos · 0 nuevos, 0 precios cambiados, 0 cambios por zona' in text
+    assert 'Informe' not in text

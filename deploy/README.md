@@ -1,7 +1,7 @@
 # Despliegue del scrape diario en la VPS (F6)
 
 Recoge cada madrugada los precios de Alicante (provincia 03) de cada cadena, los
-guarda en Postgres y avisa por Telegram si una cadena falla o pierde más de un 10 %
+guarda en Postgres envía por Telegram un resumen de cada run (productos, nuevos y cambios de precio por cadena) y avisa si una cadena falla o pierde más de un 10 %
 de productos respecto a su último run correcto. Cada cadena corre en su propio
 proceso, en serie y con tiempo máximo: el fallo de una no impide las demás.
 

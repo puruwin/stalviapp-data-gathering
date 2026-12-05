@@ -210,9 +210,54 @@ def format_alert(summary: dict) -> Optional[str]:
     return '\n'.join(lines)
 
 
+def _changes(row: dict) -> str:
+    """Nuevos y cambios de precio de una cadena, con los campos que traiga su report."""
+    parts = []
+    persistence = row.get('persistence') if isinstance(row.get('persistence'), dict) else {}
+    if 'new' in persistence:
+        parts.append(f"{persistence['new']} nuevos")
+    if 'price_changed' in persistence:
+        parts.append(f"{persistence['price_changed']} precios cambiados")
+    regional = row.get('availability') if isinstance(row.get('availability'), dict) else persistence
+    if 'history_added' in regional:
+        parts.append(f"{regional['history_added']} cambios por zona")
+    if regional.get('no_longer_available'):
+        parts.append(f"{regional['no_longer_available']} retirados")
+    return ', '.join(parts)
+
+
+def format_report(summary: dict) -> str:
+    """Resumen diario de cada run, haya fallos o no."""
+    bad = any(r['status'] != 'ok' for r in summary['chains'])
+    embed = summary.get('embeddings', {})
+    head = '⚠️' if bad or embed.get('status') == 'failed' else '🛒'
+    lines = [f"{head} Stalvi · scrape {summary['date']} ({summary['province']})"
+             + (' · prueba sin persistir' if summary.get('dry_run') else '')]
+    for row in summary['chains']:
+        icon = {'ok': '✅', 'degraded': '🟠'}.get(row['status'], '❌')
+        minutes = f"{round((row.get('duration_s') or 0) / 60)} min"
+        if row['status'] == 'failed':
+            detail = row.get('error', 'fallo')
+            if row.get('blocked'):
+                detail = 'bloqueado (antibot) · ' + detail
+        else:
+            detail = f"{row.get('unique_products') or 0} productos"
+            changes = _changes(row)
+            if changes:
+                detail += f" · {changes}"
+            if row['status'] == 'degraded':
+                detail += f" · {row.get('error')}"
+        lines.append(f"{icon} {row['chain']} ({minutes}): {detail}")
+    if embed.get('status') == 'failed':
+        lines.append(f"❌ embeddings: código {embed.get('exit_code')}")
+    if bad:
+        lines.append(f"Informe: {summary['run_dir']}/summary.json")
+    return '\n'.join(lines)
+
+
 def send_alert(text: str) -> bool:
     """Envía por Telegram si está configurado. Siempre queda en el log/journal."""
-    logger.warning('ALERTA\n%s', text)
+    logger.warning('Telegram\n%s', text)
     token, chat = os.getenv('TELEGRAM_BOT_TOKEN'), os.getenv('TELEGRAM_CHAT_ID')
     if not (token and chat):
         logger.warning('Sin TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID: la alerta solo queda en el journal')
@@ -295,10 +340,17 @@ def main(argv=None) -> int:
             summary['embeddings'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
     summary['finished_at'] = datetime.now(TZ).isoformat()
     summary['pruned'] = prune_runs(runs_root, args.retention_days, now)
-    (run_dir / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+    target = run_dir / 'summary.json'
+    if target.exists():
+        # Un segundo run el mismo día no borra el informe del anterior.
+        target.replace(run_dir / f"summary-{now.strftime('%H%M%S')}-prev.json")
+    target.write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
 
     alert = format_alert(summary)
-    if alert:
+    # Siempre se envía el resumen; si algo falló, el mismo mensaje hace de alerta.
+    if os.getenv('DAILY_REPORT', '1') != '0':
+        send_alert(format_report(summary))
+    elif alert:
         send_alert(alert)
     ping_healthcheck(failed=bool(alert))
     ok = sum(r['status'] == 'ok' for r in results)
