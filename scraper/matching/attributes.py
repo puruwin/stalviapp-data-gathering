@@ -74,6 +74,9 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? (en )?sal\b|\bmenos sal\b": "baja"},
     "cascara": {r"\bsin cascara\b|\bpelad[oa]s?\b": "sin", r"\bcon cascara\b": "con"},
     "fiambre": {r"\bfiambre\b": "si"},
+    "cebolla": {r"\bsin cebolla\b": "sin", r"\bcon cebolla\b": "con"},
+    "pastilla": {r"\bpastillas?\b|\bcubitos?\b|\btabletas?\b": "si"},
+    "filete": {r"\bfiletes?\b": "si"},
     "liquido": {r"\bliquid[oa]s?\b|\bpara beber\b": "si"},
     "oliva_variedad": {r"\barbequina\b": "arbequina", r"\bpicual\b": "picual", r"\bhojiblanca\b": "hojiblanca",
                        r"\bcornicabra\b": "cornicabra"},
@@ -126,7 +129,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"cero", "liquido", "oliva_variedad", "casero", "crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"pastilla", "filete", "cero", "liquido", "oliva_variedad", "casero", "crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
@@ -286,6 +289,15 @@ def variants(name: str) -> Dict[str, str]:
     if (re.search(r"(?<![\d.,])\b0{1,2} ?%(?! ?(m\.? ?g|materia grasa))", text)
             and "azucar" not in text and "grasa" not in found):
         found["cero"] = "si"
+    # Talla (pañales, compresas): T4 ≠ T5.
+    size = re.search(r"\btalla ?(\d)\b|\bt ?(\d)\b(?! ?(?:ud|u)\b)", text)
+    if size:
+        found["talla"] = size[1] or size[2]
+    # "Sabor fresa" (aroma) frente a "con fresa" (trozos): otro producto.
+    if re.search(r"\bsabor\b", text):
+        found["forma_sabor"] = "sabor"
+    elif re.search(r"\bcon (trozos|" + _FLAVOUR.pattern[3:-3] + r")\b", text):
+        found["forma_sabor"] = "con"
     # Edad en cosmética: Expert 45+ ≠ 55+.
     age = re.search(r"\b([2-7]\d) ?\+", text)
     if age:

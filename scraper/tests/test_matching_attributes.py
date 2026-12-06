@@ -219,3 +219,11 @@ def test_variantes_ronda_17():
     assert variants("Leche 0% MG")["grasa"] == "desnatada"
     assert "cero" not in variants("Leche 0% MG")
     assert variant_conflicts(variants("Cerveza Artesana IPA"), variants("Cerveza Artesana"))
+
+
+def test_variantes_ronda_18():
+    from matching.attributes import variant_conflicts, variants
+    assert variant_conflicts(variants("Yogur griego sabor fresa"), variants("Yogur griego con fresa"))
+    assert variant_conflicts(variants("Pañal talla 4"), variants("Pañales T5"))
+    assert variant_conflicts(variants("Tortilla mini con cebolla"), variants("Tortilla mini sin cebolla"))
+    assert variant_conflicts(variants("Caldo de pescado 12 pastillas"), variants("Caldo de pescado brik 1 L"))
