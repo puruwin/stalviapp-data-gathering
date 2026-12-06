@@ -71,13 +71,16 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
         r"\blight\b": "sin", r"\blibre\b(?! de)": "sin",
     },
     "cafeina": {r"\bdescafein(ad[ao]|\.)|\bdescaffeinato\b|\bzero zero\b|\bzero cafeina\b": "sin", r"\bsin cafeina\b": "sin"},
-    "sal": {r"\bsin sal\b": "sin", r"\bbajo en sal\b": "baja", r"\bbaja en sal\b": "baja"},
+    "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? en sal\b|\bmenos sal\b": "baja"},
+    "corteza": {r"\bsin corteza\b": "sin"},
+    "braseado": {r"\bbrasead[oa]s?\b|\basad[oa]s?\b": "si"},
+    "avena": {r"\bavena\b": "si"},
     "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
     "integral": {r"\bintegral(es)?\b": "si"},
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
-    "recambio": {r"\baparato\b": "aparato", r"\brecambios?\b|\bcuchillas\b|\bhojas de afeitar\b": "si"},
+    "recambio": {r"\baparat?o\b|\baparto\b|\brecipiente\b": "aparato", r"\brecambios?\b|\bcuchillas\b|\bhojas de afeitar\b": "si"},
     "picante": {r"\bpicantes?\b": "si"},
-    "proteina": {r"protein(a|as|e)?\b|\bprot\b|\byopro\b|\boptipro\b": "si"},
+    "proteina": {r"protein(a|as|e)?\b|\bproteic[oa]s?\b|\bprot\b|\byopro\b|\boptipro\b": "si"},
     "atun_tipo": {r"\bventresca\b(?!.*merluza)": "ventresca", r"bonito del norte": "bonito"},
     "cerdo_tipo": {r"\biberic[oa]\b": "iberico", r"\bduroc\b": "duroc"},
     "calcio": {r"\bcon calcio\b|\b\+ ?calcio\b": "si"},
@@ -85,15 +88,15 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
                   r"chocolate con leche": "leche"},
     "ligero": {r"\b(ligera?|light|lite)\b": "si"},
     "vino_color": {r"\btint[oa]s?\b": "tinto", r"\bblanc[oa]s?\b": "blanco", r"\brosad[oa]s?\b": "rosado"},
-    "vino_estilo": {r"\baguja\b|\bfrizzante\b": "aguja", r"\bespumos[oa]\b": "espumoso",
+    "vino_estilo": {r"\baguja\b|\bfrizzante\b|\bespumos[oa]\b": "burbuja",
                     r"\bsemi ?(dulce|seco)\b": "semi", r"\bbrut\b": "brut"},
     # Líneas y versiones que la marca vende como otro producto.
     "linea": {r"\bthins\b": "thins", r"\bdoble crema\b": "doble crema",
-              r"\bblanqueante\b": "blanqueante"},
+              r"\bblanqueante\b": "blanqueante", r"\bradler\b": "radler", r"\bbicapa\b": "bicapa"},
     "mini": {r"\bmini": "si"},
     "relleno": {r"\brellen[oa]s?\b": "si"},
-    "alcohol": {r"\b0[.,]0\b|\bsin alcohol\b|\btostada 0\b": "sin"},
-    "hueso": {r"\bsin hueso\b|\bdeshuesad[ao]s?\b": "sin", r"\bcon hueso\b": "con"},
+    "alcohol": {r"\b0[.,]0([.,]0)?\b|\b000\b|\bsin alcohol\b|\bcero alcohol\b|\btostada 0\b": "sin"},
+    "hueso": {r"\b(sin|s/) ?hueso\b|\bdeshuesad[ao]s?\b": "sin", r"\b(con|c/) ?hueso\b": "con"},
     "crianza": {r"\bgran reserva\b": "gran reserva", r"\breserva\b": "reserva", r"\bcrianza\b": "crianza",
                 r"\broble\b": "roble", r"\bbarrica\b": "barrica", r"\bjoven\b": "joven"},
     "uva": {r"\bverdejo\b": "verdejo", r"\bsauvignon\b": "sauvignon", r"\btempranillo\b": "tempranillo",
@@ -115,7 +118,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
@@ -260,6 +263,10 @@ def variants(name: str) -> Dict[str, str]:
     flavours = sorted({_FLAVOUR_KEY.get(m, m) for m in _FLAVOUR.findall(text)})
     if flavours:
         found["sabor"] = "+".join(flavours)
+    # Años de crianza (ron 3 años ≠ ron añejo; whisky 12 años ≠ 18).
+    years = re.search(r"\b(\d{1,2}) anos\b", text)
+    if years:
+        found["anos"] = years[1]
     # % de cacao: 55 % y 85 % no se sustituyen. Grupo de valor: si un lado no
     # lo dice, no consta.
     if "cacao" in text or "chocolate" in text or "negro" in text:
@@ -286,6 +293,7 @@ STOPWORDS = frozenset("""
 de del la las el los y con sin en al a para por e o u x
 brik brick botella botellin lata latas pack paquete bote tarro bolsa caja bandeja malla
 unidad unidades ud uds u g gr kg ml cl l lt litro litros aprox granel formato
+refresco bebida lactea
 """.split())
 
 
@@ -307,7 +315,10 @@ def core_tokens(name: str, brand: Optional[str] = None) -> FrozenSet[str]:
 
 
 def token_jaccard(a: FrozenSet[str], b: FrozenSet[str]) -> float:
-    """Jaccard: penaliza las palabras que solo tiene un lado (sabor, variedad)."""
+    """Jaccard: penaliza las palabras que solo tiene un lado (sabor, variedad).
+    Dos nombres que son solo la marca ("Refresco Coca-Cola") son iguales."""
+    if not a and not b:
+        return 1.0
     if not a or not b:
         return 0.0
     return len(a & b) / len(a | b)
@@ -315,6 +326,8 @@ def token_jaccard(a: FrozenSet[str], b: FrozenSet[str]) -> float:
 
 def token_overlap(a: FrozenSet[str], b: FrozenSet[str]) -> float:
     """Solapamiento sobre el conjunto menor (1.0 si uno contiene al otro)."""
+    if not a and not b:
+        return 1.0
     if not a or not b:
         return 0.0
     return len(a & b) / min(len(a), len(b))

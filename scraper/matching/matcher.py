@@ -77,7 +77,7 @@ class Verdict:
     reason: str
 
 
-EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "cafeina", "linea", "alcohol"})
+EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "cafeina", "linea"})
 # Con EAN, estos grupos se comparan por inclusión: "Piña y uva" frente a
 # "Piña, manzana y uva" es el mismo zumo con el nombre abreviado.
 EAN_SUBSET_GROUPS = frozenset({"sabor"})
@@ -319,7 +319,7 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
     for pid in sorted(items):
         it = items[pid]
         key = (it.brand, family(it.master_category or ""), it.attrs.tokens,
-               tuple(sorted(it.attrs.variants.items())), it.attrs.tones) if it.brand and it.attrs.tokens else pid
+               tuple(sorted(it.attrs.variants.items())), it.attrs.tones) if it.brand else pid
         first = bundle.setdefault(key, [])
         first.append(pid)
         rep[pid] = first[0]

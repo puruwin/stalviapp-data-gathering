@@ -187,3 +187,14 @@ def test_tono_pegado_al_nombre():
     from matching.attributes import tones
     assert tones("Lifter129 Plump&Glow") == {"129"}
     assert tones("Lifter Plump&Glow 110") == {"110"}
+
+
+def test_variantes_ronda_12():
+    from matching.attributes import variant_conflicts, variants
+    assert variant_conflicts(variants("Cerveza Radler sin alcohol 33 cl"), variants("Cerveza 0,0% lata 330 ml"))
+    assert variant_conflicts(variants("Ron añejo cubano 3 años"), variants("Ron añejo cubano 7 años"))
+    assert variants("Cerveza Tostada 0,0,0")["alcohol"] == "sin"
+    assert variants("Postre proteico natillas")["proteina"] == "si"
+    assert variants("Ambientador recipiente + recambio")["recambio"] == "aparato"
+    assert not variant_conflicts(variants("Vino rosado aguja espumoso"), variants("Vino rosado espumoso"))
+    assert variant_conflicts(variants("Aceitunas negras c/hueso"), variants("Aceitunas negras s/hueso"))
