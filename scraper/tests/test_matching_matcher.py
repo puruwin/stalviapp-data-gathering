@@ -119,3 +119,27 @@ def test_sabor_o_variedad_distinta_no_es_equivalente():
     a = item("v1", "consum", "Vino blanco de mesa 1 L", "CONSUM", 1.9, 1.9, "l", cat="alcohol.vino_blanco")
     b = item("v2", "masymas", "Vino blanco Albariño 750 ml", "Alteza", 7.4, 9.87, "l", cat="alcohol.vino_blanco")
     assert judge(a, b, 0.9).tier is None
+
+
+def test_ean_contradictorio_no_es_identico():
+    a = item("e1", "consum", "Gel Sanex Zero Hidratante 600 ml", "SANEX", 3.5, 5.83, "l", ean="8718951000000")
+    b = item("e2", "hiperber", "Gel Sanex Dermoprotector 550ML", "SANEX", 3.3, 6.0, "l", ean="8718951000000")
+    assert judge(a, b, 0.9).reason == "ean contradictorio"
+    c = item("e3", "masymas", "Ambientador Recambio Ropa Limpia 250 ml", "Atmosphere", ean="8400000000001")
+    d = item("e4", "consum", "Ambientador Recambio Ropa Limpia 250 ml", "Fraganzza", ean="8400000000001")
+    assert judge(c, d, 0.99).tier is None
+
+
+def test_misma_marca_otra_variante_no_es_identico():
+    a = item("w1", "consum", "Champú Elvive Dream Long 370 ml", "ELVIVE", 3.5, 9.46, "l", cat="higiene.champu")
+    b = item("w2", "dia", "Champú Elvive Dream Liso 370 ml", "Elvive", 3.5, 9.46, "l", cat="higiene.champu")
+    assert judge(a, b, 0.95).tier is None
+    tinto = item("w3", "consum", "Vino Campo Viejo tinto 750 ml", "CAMPO VIEJO", cat="alcohol.vino_tinto")
+    blanco = item("w4", "dia", "Vino Campo Viejo blanco semidulce 75 cl", "Campo Viejo", cat="alcohol.vino_tinto")
+    assert judge(tinto, blanco, 0.95).tier is None
+
+
+def test_mismo_sabor_con_otro_extra_no_es_equivalente():
+    a = item("k1", "consum", "Chocolate Milka con leche 250 g", "MILKA", 3.5, 14, "kg", cat="dulces.chocolates")
+    b = item("k2", "dia", "Chocolate Milka con leche y almendras 100 g", "Milka", 1.5, 15, "kg", cat="dulces.chocolates")
+    assert judge(a, b, 0.95).tier is None

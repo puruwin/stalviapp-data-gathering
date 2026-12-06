@@ -47,6 +47,10 @@ _CONTEXT_RULES: List[Tuple[str, str]] = [
     (r"galleta", "galletas.galletas"),
     (r"chocolat|bombon", "dulces.chocolates"),
     (r"especias > hierbas", "aceites.especias"),
+    (r"bebidas frias|cafes? (frios|refrigerados)", "cafe.frio"),
+    (r"pan (de |para )?hamburguesa", "panaderia.pan_hamburguesa"),
+    (r"> fruta seca$|> frutos secos$", "aperitivos.frutos_secos"),
+    (r"cosmetica decorativa", "maquillaje.bases"),
     (r"salsas,? dips", "preparados.hummus"),
     (r"refrescos y sodas", "bebidas.otras"),
     (r"cuidado personal > cosmetica$", "maquillaje.bases"),
@@ -329,6 +333,7 @@ _DOMAINS = [
                 r"|parafarmacia|\bsalud\b"), {"higiene", "maquillaje", "bebe"}),
     (re.compile(r"limpieza|drogueria|hogar"), {"limpieza"}),
     (re.compile(r"mascota"), {"mascotas"}),
+    (re.compile(r"platos preparados|pizzas y platos"), {"preparados", "congelados"}),
     (re.compile(r"\bbebe\b|infantil"), {"bebe", "higiene"}),
     (re.compile(r"bebidas|bodega|agua y refrescos|cervezas|zumos"), {"bebidas", "alcohol", "lacteos"}),
 ]

@@ -72,6 +72,10 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
     "integral": {r"\bintegral(es)?\b": "si"},
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
+    "ligero": {r"\b(ligera?|light|lite)\b": "si"},
+    "vino_color": {r"\btint[oa]s?\b": "tinto", r"\bblanc[oa]s?\b": "blanco", r"\brosad[oa]s?\b": "rosado"},
+    "vino_estilo": {r"\baguja\b": "aguja", r"\bespumos[oa]\b|\bfrizzante\b": "espumoso",
+                    r"\bsemi ?(dulce|seco)\b": "semi", r"\bbrut\b": "brut"},
     "aceite_oliva": {
         r"\bvirgen extra\b": "virgen_extra",
         r"\bvirgen\b": "virgen",

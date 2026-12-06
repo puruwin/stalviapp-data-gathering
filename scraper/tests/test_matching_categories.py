@@ -92,6 +92,12 @@ CASOS = [
     ("Congelados > Platos preparados y pizzas > Pizzas", "congelados.pizzas"),
     ("Despensa > Aceites, condimentos, salsas y azúcares > Especias > Hierbas", "aceites.especias"),
     ("Bebé > Alimentacion infantil > Pouches y yogures", "bebe.snacks"),
+    ("Despensa > Lácteos y mantequilla > Bebidas frías", "cafe.frio"),
+    ("Despensa > Panes y tostadas > Pan hamburguesa y wrap", "panaderia.pan_hamburguesa"),
+    ("Despensa > Aperitivos y frutos secos > Fruta seca", "aperitivos.frutos_secos"),
+    ("Platos preparados > Refrigerados > Pasta", "preparados.listos"),
+    ("Platos preparados > Preparados refrigerados > Pizzas  ", "preparados.pizza_refri"),
+    ("Cuidado personal > Cosmética decorativa > Facial", "maquillaje.bases"),
     ("Bebidas &gt; Refrescos &gt; Cola &gt; Cola light", "bebidas.cola"),
 ]
 

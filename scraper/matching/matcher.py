@@ -37,7 +37,10 @@ MIN_TOKEN_OVERLAP = 0.5
 # Sustitutos sin el mismo artículo detrás: el nombre debe coincidir más
 # ("vino blanco de mesa" frente a "vino blanco albariño": 0,5, fuera; "chocolate
 # a la taza caramelo" frente a "… biscuit": 0,5, fuera).
-MIN_TOKEN_JACCARD_EQUIVALENTE = 0.6
+MIN_TOKEN_JACCARD_EQUIVALENTE = 0.7
+# Mismo artículo sin EAN: nombres de cadenas distintas varían más en la
+# redacción, pero "Dream Long" frente a "Dream Liso" (0,5) no es lo mismo.
+MIN_TOKEN_JACCARD_IDENTICO = 0.6
 
 
 def family(category: str) -> str:
@@ -88,8 +91,17 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
     """Decide si dos productos de cadenas distintas son idénticos, equivalentes o nada."""
     if a.market == b.market:
         return Verdict(None, "misma cadena")
-    if a.attrs.ean and a.attrs.ean.lstrip("0") == (b.attrs.ean or "").lstrip("0"):
-        return Verdict(IDENTICO, "ean")
+    same_ean = bool(a.attrs.ean) and a.attrs.ean.lstrip("0") == (b.attrs.ean or "").lstrip("0")
+    if same_ean:
+        # El EAN manda, salvo que los datos se contradigan: hay EAN repetidos
+        # entre artículos distintos (Fraganzza/Atmosphere, Sanex 600/550 ml).
+        brands_clash = a.brand and b.brand and a.brand != b.brand
+        fa, fb = a.attrs.format, b.attrs.format
+        size_clash = (fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
+                      and not fa.close_to(fb, FORMAT_TOLERANCE))
+        if not brands_clash and not size_clash and token_overlap(a.attrs.tokens, b.attrs.tokens) >= 0.34:
+            return Verdict(IDENTICO, "ean")
+        return Verdict(None, "ean contradictorio")
     if not a.master_category or not b.master_category:
         return Verdict(None, "sin categoria")
     if family(a.master_category) != family(b.master_category):
@@ -109,7 +121,8 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
         return Verdict(None, "formato")
     same_brand = bool(a.brand) and a.brand == b.brand
     jaccard = token_jaccard(a.attrs.tokens, b.attrs.tokens)
-    if same_brand and not a.own_label and same_size and cosine >= MIN_COSINE_IDENTICO:
+    if (same_brand and not a.own_label and same_size and cosine >= MIN_COSINE_IDENTICO
+            and jaccard >= MIN_TOKEN_JACCARD_IDENTICO):
         return Verdict(IDENTICO, "marca+formato")
     if jaccard < MIN_TOKEN_JACCARD_EQUIVALENTE:
         return Verdict(None, "nombre (equivalente)")
