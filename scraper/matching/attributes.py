@@ -74,6 +74,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? (en )?sal\b|\bmenos sal\b": "baja"},
     "cascara": {r"\bsin cascara\b|\bpelad[oa]s?\b": "sin", r"\bcon cascara\b": "con"},
     "fiambre": {r"\bfiambre\b": "si"},
+    "antical": {r"\bantical\b": "si"},
     "dulzor": {r"\bsemi ?(dulce|seco)\b": "semi"},
     "corteza": {r"\bsin corteza\b": "sin"},
     "braseado": {r"\bbrasead[oa]s?\b|\basad[oa]s?\b": "si"},
@@ -120,7 +121,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 

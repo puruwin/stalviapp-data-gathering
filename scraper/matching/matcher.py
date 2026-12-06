@@ -163,7 +163,7 @@ def _name_sizes_match(a: Item, b: Item) -> bool:
 
 
 # Palabras que ya cuenta la variante: "Zero azúcar" frente a "Zero" no es otro nombre.
-VARIANT_WORDS = frozenset({"azucar", "anadido", "cafeina", "lactosa", "gluten"})
+VARIANT_WORDS = frozenset({"azucar", "anadido", "cafeina", "lactosa", "gluten", "mg", "m", "grasa", "materia"})
 
 
 def _tokens_without_brands(a: Item, b: Item):
@@ -252,10 +252,11 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
     # frente a "Barrica", "Chorizo" frente a "Salchichón", "Multiusos" frente a
     # "Baño". Para el mismo artículo, un nombre debe contener al otro.
     nested = ta <= tb or tb <= ta or jaccard >= MIN_TOKEN_JACCARD_NESTED
-    # Mismo nombre, marca y tamaño fiable: el embedding no hace falta (Danacol
-    # de Consum y de Dia: coseno 0,6 con los mismos datos).
-    if brand_ok and ta and ta == tb and _same_size(a, b):
-        return Verdict(IDENTICO, "marca+nombre+formato")
+    # Mismo nombre y marca (y variante, ya comprobada): el embedding no hace
+    # falta. Danacol de Consum y de Dia, o Coca-Cola Zero de lata y de 2 L,
+    # dan coseno 0,6-0,7 con los mismos datos. El tamaño no separa.
+    if brand_ok and ta and ta == tb:
+        return Verdict(IDENTICO, "marca+nombre")
     if brand_ok and nested and cosine >= MIN_COSINE_IDENTICO and jaccard >= MIN_TOKEN_JACCARD_IDENTICO:
         if _same_size(a, b):
             return Verdict(IDENTICO, "marca+formato")
