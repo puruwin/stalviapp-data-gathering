@@ -68,14 +68,14 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "gluten": {r"\bsin gluten\b": "sin"},
     "azucar": {
         r"\bsin azucar(es)?( anadidos?)?\b": "sin", r"\bzero\b": "sin", r"\b0 ?% azucar": "sin",
-        r"\blight\b": "sin",
+        r"\blight\b": "sin", r"\blibre\b(?! de)": "sin",
     },
-    "cafeina": {r"\bdescafein(ad[ao]|\.)|\bdescaffeinato\b|\bzero zero\b": "sin", r"\bsin cafeina\b": "sin"},
+    "cafeina": {r"\bdescafein(ad[ao]|\.)|\bdescaffeinato\b|\bzero zero\b|\bzero cafeina\b": "sin", r"\bsin cafeina\b": "sin"},
     "sal": {r"\bsin sal\b": "sin", r"\bbajo en sal\b": "baja", r"\bbaja en sal\b": "baja"},
     "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
     "integral": {r"\bintegral(es)?\b": "si"},
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
-    "recambio": {r"\brecambios?\b|\bcuchillas\b|\bhojas de afeitar\b": "si"},
+    "recambio": {r"\baparato\b": "aparato", r"\brecambios?\b|\bcuchillas\b|\bhojas de afeitar\b": "si"},
     "picante": {r"\bpicantes?\b": "si"},
     "proteina": {r"protein(a|as|e)?\b|\bprot\b|\byopro\b|\boptipro\b": "si"},
     "atun_tipo": {r"\bventresca\b(?!.*merluza)": "ventresca", r"bonito del norte": "bonito"},
@@ -85,11 +85,22 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
                   r"chocolate con leche": "leche"},
     "ligero": {r"\b(ligera?|light|lite)\b": "si"},
     "vino_color": {r"\btint[oa]s?\b": "tinto", r"\bblanc[oa]s?\b": "blanco", r"\brosad[oa]s?\b": "rosado"},
-    "vino_estilo": {r"\baguja\b": "aguja", r"\bespumos[oa]\b|\bfrizzante\b": "espumoso",
+    "vino_estilo": {r"\baguja\b|\bfrizzante\b": "aguja", r"\bespumos[oa]\b": "espumoso",
                     r"\bsemi ?(dulce|seco)\b": "semi", r"\bbrut\b": "brut"},
     # Líneas y versiones que la marca vende como otro producto.
-    "linea": {r"\bthins\b": "thins", r"\bmini\b": "mini", r"\bdoble crema\b": "doble crema",
+    "linea": {r"\bthins\b": "thins", r"\bdoble crema\b": "doble crema",
               r"\bblanqueante\b": "blanqueante"},
+    "mini": {r"\bmini": "si"},
+    "relleno": {r"\brellen[oa]s?\b": "si"},
+    "alcohol": {r"\b0[.,]0\b|\bsin alcohol\b|\btostada 0\b": "sin"},
+    "hueso": {r"\bsin hueso\b|\bdeshuesad[ao]s?\b": "sin", r"\bcon hueso\b": "con"},
+    "crianza": {r"\bgran reserva\b": "gran reserva", r"\breserva\b": "reserva", r"\bcrianza\b": "crianza",
+                r"\broble\b": "roble", r"\bbarrica\b": "barrica", r"\bjoven\b": "joven"},
+    "uva": {r"\bverdejo\b": "verdejo", r"\bsauvignon\b": "sauvignon", r"\btempranillo\b": "tempranillo",
+            r"\bgarnacha\b": "garnacha", r"\balbarino\b": "albarino", r"\bgodello\b": "godello",
+            r"\bmacabeo\b": "macabeo", r"\bmonastrell\b": "monastrell", r"\bbobal\b": "bobal",
+            r"\bchardonnay\b": "chardonnay", r"\bmoscatel\b": "moscatel", r"\bcabernet\b": "cabernet",
+            r"\bmerlot\b": "merlot", r"\bsyrah\b": "syrah"},
     "ahumado": {r"\bahumad[oa]s?\b": "si"},
     "alinado": {r"\balinad[oa]s?\b": "si"},
     "pulpa": {r"\bsin pulpa\b": "sin", r"\bcon (mucha )?pulpa\b": "con"},
@@ -104,7 +115,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
@@ -224,11 +235,12 @@ def tones(name: str) -> FrozenSet[str]:
 
 _FLAVOUR = re.compile(r"\b(fresas?|platanos?|arandanos?|naranjas?|limon|limones|manzanas?|melocoton|frambuesas?"
                       r"|mango|pina|coco|avellanas?|almendras?|vainilla|pistachos?|cerezas?|uvas?|peras?|kiwi"
-                      r"|maracuya|caramelo|menta|frutos rojos|frutos del bosque|tropical|multifrutas?)\b")
+                      r"|maracuya|caramelo|menta|frutos rojos|frutos del bosque|tropical|multifrutas?|sandia|melon|lima"
+                      r"|mandarina|pomelo|granada|cherry|strawberry)\b")
 _FLAVOUR_KEY = {"fresas": "fresa", "platanos": "platano", "arandanos": "arandano", "naranjas": "naranja",
                 "limones": "limon", "manzanas": "manzana", "frambuesas": "frambuesa", "avellanas": "avellana",
                 "almendras": "almendra", "pistachos": "pistacho", "cerezas": "cereza", "uvas": "uva",
-                "peras": "pera", "multifruta": "multifrutas", "frutos del bosque": "frutos rojos"}
+                "peras": "pera", "cherry": "cereza", "strawberry": "fresa", "multifruta": "multifrutas", "frutos del bosque": "frutos rojos"}
 
 
 def variants(name: str) -> Dict[str, str]:
@@ -279,7 +291,7 @@ unidad unidades ud uds u g gr kg ml cl l lt litro litros aprox granel formato
 
 def core_tokens(name: str, brand: Optional[str] = None) -> FrozenSet[str]:
     """Palabras que describen el producto, sin marca, envase ni cantidades."""
-    text = re.sub(r"[^a-z0-9 ]+", " ", plain(name))
+    text = re.sub(r"[^a-z0-9 ]+", " ", plain(name)).replace("zero azucar zero cafeina", "zero zero")
     brand_words = set(plain(brand).split()) if brand else set()
     words = set()
     for word in text.split():

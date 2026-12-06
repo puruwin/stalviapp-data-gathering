@@ -248,3 +248,18 @@ def test_sabores_distintos_no_son_identicos():
     c = item("s3", "consum", "Chocolate negro 72% naranja 100 g", "CONSUM", cat="dulces.chocolates")
     d = item("s4", "mercadona", "Chocolate negro 72% Hacendado", None, cat="dulces.chocolates")
     assert judge(c, d, 0.95).tier is None
+
+
+def test_nombres_que_cambian_una_palabra_no_son_el_mismo_articulo():
+    a = item("w1", "consum", "Chorizo Pimienta Corte Fresco 200 g", "SERRANO", cat="charcuteria.embutidos")
+    b = item("w2", "masymas", "Salchichón Pimienta Corte Fresco 200 g", "Serrano", cat="charcuteria.embutidos")
+    assert judge(a, b, 0.9).tier is None
+    c = item("w3", "consum", "Cerveza Amstel Lata 33 cl", "AMSTEL", cat="bebidas.cervezas")
+    d = item("w4", "consum", "Cerveza Amstel 0,0 Lata 33 cl", "AMSTEL", cat="bebidas.cervezas")
+    assert judge(c, d, 0.95).tier is None
+
+
+def test_sabores_abreviados_con_el_mismo_ean():
+    a = item("w5", "consum", "Zumo Piña y Uva 1 L", "DON SIMON", ean="8410000000077", cat="bebidas.zumos")
+    b = item("w6", "hiperber", "Zumo Piña Manzana Uva 1L", "Don Simon", ean="8410000000077", cat="bebidas.zumos")
+    assert judge(a, b, 0.9).tier == IDENTICO

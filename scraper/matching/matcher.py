@@ -46,6 +46,8 @@ MIN_TOKEN_JACCARD_EQUIVALENTE = 0.7
 # Mismo artículo sin EAN: nombres de cadenas distintas varían más en la
 # redacción, pero "Dream Long" frente a "Dream Liso" (0,5) no es lo mismo.
 MIN_TOKEN_JACCARD_IDENTICO = 0.6
+# Sin un nombre contenido en el otro, solo nombres casi iguales.
+MIN_TOKEN_JACCARD_NESTED = 0.8
 
 
 def family(category: str) -> str:
@@ -75,7 +77,10 @@ class Verdict:
     reason: str
 
 
-EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "cafeina", "vino_estilo", "linea"})
+EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "cafeina", "linea", "alcohol"})
+# Con EAN, estos grupos se comparan por inclusión: "Piña y uva" frente a
+# "Piña, manzana y uva" es el mismo zumo con el nombre abreviado.
+EAN_SUBSET_GROUPS = frozenset({"sabor"})
 _PROMO = re.compile(r"\+|gratis|regalo|\bmin\b|aprox|€/kg|e/kg|granel")
 
 
@@ -103,8 +108,13 @@ def _ean_clash(a: Item, b: Item, cosine: float) -> str:
     # producto (con calcio, con proteína, sin lactosa…). Las alegaciones que
     # una cadena omite ("0 % azúcares", "eco", "sin gluten") no.
     va, vb = a.attrs.variants, b.attrs.variants
-    if any(va[g] != vb[g] for g in set(va) & set(vb)):
-        return "variante"
+    for g in set(va) & set(vb):
+        if g in EAN_SUBSET_GROUPS:
+            sa, sb = set(va[g].split("+")), set(vb[g].split("+"))
+            if not (sa <= sb or sb <= sa):
+                return "variante"
+        elif va[g] != vb[g]:
+            return "variante"
     if (set(va) ^ set(vb)) & EAN_STRICT_PRESENCE:
         return "variante"
     if _tone_clash(a, b):
@@ -234,7 +244,11 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
     # Hacendado, Alteza en Hiperber y Masymas).
     brand_ok = same_brand(a.brand, b.brand) and (
         not (a.own_label or b.own_label) or chain_group(a.market) == chain_group(b.market))
-    if brand_ok and cosine >= MIN_COSINE_IDENTICO and jaccard >= MIN_TOKEN_JACCARD_IDENTICO:
+    # Las cadenas añaden palabras al nombre, pero no las cambian: "Verdejo"
+    # frente a "Barrica", "Chorizo" frente a "Salchichón", "Multiusos" frente a
+    # "Baño". Para el mismo artículo, un nombre debe contener al otro.
+    nested = ta <= tb or tb <= ta or jaccard >= MIN_TOKEN_JACCARD_NESTED
+    if brand_ok and nested and cosine >= MIN_COSINE_IDENTICO and jaccard >= MIN_TOKEN_JACCARD_IDENTICO:
         if _same_size(a, b):
             return Verdict(IDENTICO, "marca+formato")
         # En otro tamaño el nombre pesa más: "Milka con leche" frente a "con
