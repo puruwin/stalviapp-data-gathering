@@ -29,6 +29,8 @@ _NUM = r"(\d+(?:[.,]\d+)?)"
 _PACK_SIZE = re.compile(rf"\b{_NUM}\s*x\s*{_NUM}\s*{_UNIT}\b")
 # "1,5 L", "500g", "75 cl"
 _SIZE = re.compile(rf"\b{_NUM}\s*{_UNIT}\b")
+# "18+11 ud" (promoción con unidades de regalo) = 29 ud
+_SUM = re.compile(rf"\b(\d+) ?\+ ?(\d+)(?=\s*{_UNIT}\b)")
 # "pack 6", "pack de 4", "6 uds" ya lo recoge _SIZE como ud
 _PACK = re.compile(r"\bpack\s*(?:de\s*)?(\d+)\b|\b(\d+)\s*(?:latas|botellas|briks?|bricks?|botes|tarros|sobres|bolsas)\b")
 
@@ -75,7 +77,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
     "recambio": {r"\brecambios?\b|\bcuchillas\b|\bhojas de afeitar\b": "si"},
     "picante": {r"\bpicantes?\b": "si"},
-    "proteina": {r"protein(a|as|e)?\b": "si"},
+    "proteina": {r"protein(a|as|e)?\b|\bprot\b|\byopro\b|\boptipro\b": "si"},
     "atun_tipo": {r"\bventresca\b(?!.*merluza)": "ventresca", r"bonito del norte": "bonito"},
     "cerdo_tipo": {r"\biberic[oa]\b": "iberico", r"\bduroc\b": "duroc"},
     "calcio": {r"\bcon calcio\b|\b\+ ?calcio\b": "si"},
@@ -132,7 +134,7 @@ def _name_candidates(name: str) -> List[Format]:
     "3 latas 156 g" es ambiguo (156 g por lata o en total); se devuelven las
     dos y decide el precio ÷ €/ud en resolve_format.
     """
-    text = plain(name)
+    text = _SUM.sub(lambda m: str(int(m[1]) + int(m[2])), plain(name))
     match = _PACK_SIZE.search(text)
     if match:
         count, size, unit = int(_num(match[1])), _num(match[2]), match[3]
@@ -218,10 +220,18 @@ def variants(name: str) -> Dict[str, str]:
     text = plain(name)
     found: Dict[str, str] = {}
     for group, patterns in VARIANT_GROUPS.items():
+        if group == "aceite_oliva" and "oliva" not in text:
+            continue  # "virgen extra" de coco o de alcachofa no es una categoría de aceite
         for pattern, value in patterns.items():
             if re.search(pattern, text):
                 found[group] = value
                 break
+    # % de cacao: 55 % y 85 % no se sustituyen. Grupo de valor: si un lado no
+    # lo dice, no consta.
+    if "cacao" in text or "chocolate" in text or "negro" in text:
+        cacao = re.search(r"\b(\d{2}) ?%(?! ?(?:mg|materia grasa|menos|mas|azucar|gratis))", text)
+        if cacao:
+            found["cacao"] = cacao[1]
     return found
 
 

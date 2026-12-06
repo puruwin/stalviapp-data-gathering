@@ -32,7 +32,8 @@ OWN_LABELS = {
     "dia": {"imaqe", "gran dia", "seleccion de dia", "el molino de dia", "dia"},
     "aktios": {"alteza", "selex"},
 }
-ALIASES = {"g blanca": "gallina blanca", "centra line": "centraline pharma"}
+ALIASES = {"g blanca": "gallina blanca", "centra line": "centraline pharma", "j walker": "johnnie walker",
+           "alambra": "alhambra"}
 # Fabricante → marcas comerciales. Hiperber suele poner el fabricante y Consum
 # o Masymas la marca del producto (revisado con EAN compartidos, 2026-12-06).
 MAKERS = {
@@ -130,6 +131,14 @@ def same_maker(a: Optional[str], b: Optional[str]) -> bool:
     if not a or not b:
         return False
     return _MAKER_OF.get(a, a) == _MAKER_OF.get(b, b)
+
+
+def same_brand(a: Optional[str], b: Optional[str]) -> bool:
+    """La misma marca, o marca y su fabricante ("danacol"/"danone"); no dos
+    marcas hermanas (Activia y Danet no son el mismo producto)."""
+    if not a or not b:
+        return False
+    return a == b or _MAKER_OF.get(a) == b or _MAKER_OF.get(b) == a
 
 
 def initials_match(a: Optional[str], b: Optional[str]) -> bool:

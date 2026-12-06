@@ -43,8 +43,9 @@ def test_misma_marca_y_formato_es_identico():
     assert judge(ASTURIANA_MERCA, ASTURIANA_DIA, 0.9).tier == IDENTICO
 
 
-def test_misma_marca_otro_formato_es_equivalente():
-    assert judge(ASTURIANA_MERCA, ASTURIANA_DIA_6, 0.9).tier == EQUIVALENTE
+def test_misma_marca_otro_formato_es_identico():
+    # David (2026-12-06): el tamaño no separa; se compara por €/kg-l.
+    assert judge(ASTURIANA_MERCA, ASTURIANA_DIA_6, 0.9).tier == IDENTICO
 
 
 def test_marcas_blancas_son_equivalentes():
@@ -73,10 +74,11 @@ def test_otra_categoria_no_empareja():
     assert judge(MILSANI_ENTERA, otro, 0.9).tier is None
 
 
-def test_grupo_identico_uno_por_cadena():
-    items = {i.id: i for i in (ASTURIANA_MERCA, ASTURIANA_DIA, ASTURIANA_DIA_6)}
-    groups = build_groups(items, [("m1", "d1", 0.95), ("m1", "d2", 0.94)], IDENTICO)
-    assert [g.members for g in groups] == [["d1", "m1"]]
+def test_grupo_identico_junta_los_formatos_de_una_cadena():
+    items = {i.id: i for i in (ASTURIANA_MERCA, ASTURIANA_DIA, ASTURIANA_DIA_6, MILSANI)}
+    edges = [("m1", "d1", 0.95), ("m1", "d2", 0.94), ("d1", "d2", 0.96), ("m1", "a1", 0.93)]
+    groups = build_groups(items, edges, IDENTICO)
+    assert [sorted(g.members) for g in groups] == [["d1", "d2", "m1"]]
 
 
 def test_grupo_equivalente_enlace_completo():
@@ -220,3 +222,10 @@ def test_recambio_no_es_maquinilla():
     a = item("q3", "consum", "Maquinilla Gillette Labs 1 U", "GILLETTE", cat="higiene.afeitado")
     b = item("q4", "masymas", "Maquinilla Gillette Labs Recambio 4 U", "Gillette", cat="higiene.afeitado")
     assert judge(a, b, 0.95).tier is None
+
+
+def test_mismo_ean_con_tamanos_distintos_en_el_nombre():
+    # Hiperber pone €/ud sin unidad: el formato no es fiable, pero el nombre sí.
+    a = item("r1", "consum", "Mayonesa Chili 250 ml", "HELLMANN'S", 2.0, 8.0, "l", ean="8720182000009")
+    b = item("r2", "hiperber", "Mayonesa Vegana 280ML", "HELLMANN'S", 2.45, 9.8, "", ean="8720182000009")
+    assert judge(a, b, 0.9).tier is None

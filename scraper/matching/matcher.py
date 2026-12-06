@@ -20,8 +20,8 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
-from .attributes import Attributes, plain, token_jaccard, token_overlap, variant_conflicts
-from .brands import chain_group, initials_match, same_maker
+from .attributes import Attributes, _name_candidates, plain, token_jaccard, token_overlap, variant_conflicts
+from .brands import chain_group, initials_match, same_brand, same_maker
 
 IDENTICO = "identico"
 EQUIVALENTE = "equivalente"
@@ -29,11 +29,13 @@ EQUIVALENTE = "equivalente"
 # Umbrales provisionales: se fijan con el conjunto de evaluación.
 MIN_COSINE_IDENTICO = 0.80
 MIN_COSINE_EQUIVALENTE = 0.85
-FORMAT_TOLERANCE = 0.03   # 250 g frente a 262 g ya es otro formato
+SAME_SIZE_TOLERANCE = 0.03  # 250 g frente a 262 g ya es otro formato
 EAN_FORMAT_TOLERANCE = 0.08  # mismo EAN: catálogo desfasado (380/400 ml) sí; 640/700 g no
-# En equivalentes se admite otro tamaño, pero no saltos absurdos (un sobre
-# frente a un saco): como mucho este factor entre formatos.
+# Se admite otro tamaño, pero no saltos absurdos (un sobre frente a un saco):
+# como mucho este factor entre formatos. Idéntico admite packs grandes
+# (leche 1 L frente a 6 x 2,2 L).
 MAX_FORMAT_RATIO = 6.0
+MAX_FORMAT_RATIO_IDENTICO = 24.0
 # Parte del nombre (sin marca ni envase) que deben compartir: corta los
 # falsos positivos del embedding ("Batido al cacao" frente a "Leche desnatada").
 MIN_TOKEN_OVERLAP = 0.5
@@ -95,6 +97,8 @@ def _ean_clash(a: Item, b: Item, cosine: float) -> str:
             and not _PROMO.search(plain(a.name)) and not _PROMO.search(plain(b.name))
             and not fa.close_to(fb, EAN_FORMAT_TOLERANCE)):
         return "formato"
+    if _name_sizes_differ(a, b):
+        return "formato"
     # Con EAN, una variante declarada en un solo lado solo veta si cambia el
     # producto (con calcio, con proteína, sin lactosa…). Las alegaciones que
     # una cadena omite ("0 % azúcares", "eco", "sin gluten") no.
@@ -110,9 +114,8 @@ def _ean_clash(a: Item, b: Item, cosine: float) -> str:
     # Pero misma marca y mismo tamaño fiable con otro nombre es lo normal
     # (Spray Airfryer / Freidora de aire, Colorvive / Color Vive).
     if cosine < 0.85 and token_jaccard(a.attrs.tokens, b.attrs.tokens) < 0.3:
-        same_size = (fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
-                     and fa.base == fb.base and fa.close_to(fb, EAN_FORMAT_TOLERANCE))
-        if not (a.brand and a.brand == b.brand and same_size):
+        # (la marca ya es compatible: se ha comprobado arriba)
+        if not _name_sizes_match(a, b):
             return "nombre"
     return ""
 
@@ -129,27 +132,55 @@ def _tone_clash(a: Item, b: Item) -> bool:
     return bool(a.attrs.tones and b.attrs.tones and not (a.attrs.tones & b.attrs.tones))
 
 
+def _name_sizes(item: Item):
+    return [] if _PROMO.search(plain(item.name)) else _name_candidates(item.name)
+
+
+def _name_sizes_differ(a: Item, b: Item) -> bool:
+    """Ambos nombres dan tamaño en la misma base y ninguna lectura cuadra
+    (Hellmann's chili 250 ml y vegana 280 ml comparten EAN). El nombre es más
+    fiable que el €/ud: Hiperber publica €/ud sin unidad."""
+    ca, cb = _name_sizes(a), _name_sizes(b)
+    pairs = [(x, y) for x in ca for y in cb if x.base == y.base]
+    return bool(pairs) and not any(x.close_to(y, EAN_FORMAT_TOLERANCE) for x, y in pairs)
+
+
+def _name_sizes_match(a: Item, b: Item) -> bool:
+    """Mismo tamaño declarado en los dos nombres ("1 U" no cuenta: no dice nada)."""
+    return any(x.base == y.base and x.close_to(y, EAN_FORMAT_TOLERANCE)
+               and not (x.base == "ud" and x.total <= 1)
+               for x in _name_sizes(a) for y in _name_sizes(b))
+
+
+def _same_size(a: Item, b: Item) -> bool:
+    fa, fb = a.attrs.format, b.attrs.format
+    return bool(fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
+                and fa.close_to(fb, SAME_SIZE_TOLERANCE))
+
+
 def _generic(item: Item) -> bool:
     """Marca blanca de su cadena o sin marca."""
     return item.own_label or not item.brand
 
 
-def _formats_compatible(a: Item, b: Item) -> Tuple[bool, bool]:
-    """(misma base o desconocida, mismo tamaño)."""
+def _formats_compatible(a: Item, b: Item, max_ratio: float = MAX_FORMAT_RATIO) -> bool:
+    """Misma base (o desconocida) y sin saltos de tamaño absurdos."""
     fa, fb = a.attrs.format, b.attrs.format
     if not fa or not fb or not a.attrs.format_reliable or not b.attrs.format_reliable:
-        return True, False
+        return True
     if fa.base != fb.base:
-        return False, False
-    same = fa.close_to(fb, FORMAT_TOLERANCE)
+        return False
     ratio = max(fa.total, fb.total) / max(min(fa.total, fb.total), 1e-9)
-    return ratio <= MAX_FORMAT_RATIO, same
+    return ratio <= max_ratio
 
 
 def judge(a: Item, b: Item, cosine: float) -> Verdict:
-    """Decide si dos productos de cadenas distintas son idénticos, equivalentes o nada."""
-    if a.market == b.market:
-        return Verdict(None, "misma cadena")
+    """Decide si dos productos son idénticos, equivalentes o nada.
+
+    Idéntico = misma marca, producto y variante en cualquier tamaño o pack (se
+    compara por €/kg-l; David, 2026-12-06). Por eso también se juzgan pares de
+    la misma cadena: los formatos de un producto van al mismo grupo.
+    """
     same_ean = bool(a.attrs.ean) and a.attrs.ean.lstrip("0") == (b.attrs.ean or "").lstrip("0")
     if same_ean:
         # El EAN manda salvo contradicción clara: hay EAN repetidos entre
@@ -160,7 +191,9 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
         if not clash:
             return Verdict(IDENTICO, "ean")
         rest = _judge_without_ean(a, b, cosine)
-        if rest.tier == EQUIVALENTE:
+        # El tamaño ya no separa: un EAN compartido entre formatos (Alteza)
+        # puede ser idéntico si el nombre lo confirma.
+        if rest.tier == EQUIVALENTE or (clash == "formato" and rest.tier == IDENTICO):
             return rest
         # Si el EAN se contradice, como mucho son sustitutos: nunca "idéntico"
         # (Magnum Cookie frente a Bon Bon Cookies volvía a entrar por marca+formato).
@@ -186,19 +219,24 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
         return Verdict(None, "nombre")
     if _tone_clash(a, b):
         return Verdict(None, "tono")
-    compatible, same_size = _formats_compatible(a, b)
-    if not compatible:
+    if not _formats_compatible(a, b, MAX_FORMAT_RATIO_IDENTICO):
         return Verdict(None, "formato")
-    same_brand = bool(a.brand) and a.brand == b.brand
     jaccard = token_jaccard(a.attrs.tokens, b.attrs.tokens)
-    if (same_brand and not a.own_label and same_size and cosine >= MIN_COSINE_IDENTICO
-            and jaccard >= MIN_TOKEN_JACCARD_IDENTICO):
-        return Verdict(IDENTICO, "marca+formato")
+    # Una marca blanca solo es "la misma" dentro de su cadena (Hacendado con
+    # Hacendado, Alteza en Hiperber y Masymas).
+    brand_ok = same_brand(a.brand, b.brand) and (
+        not (a.own_label or b.own_label) or chain_group(a.market) == chain_group(b.market))
+    if brand_ok and cosine >= MIN_COSINE_IDENTICO and jaccard >= MIN_TOKEN_JACCARD_IDENTICO:
+        if _same_size(a, b):
+            return Verdict(IDENTICO, "marca+formato")
+        # En otro tamaño el nombre pesa más: "Milka con leche" frente a "con
+        # leche y almendras" (0,67) no es el mismo producto.
+        if cosine >= MIN_COSINE_EQUIVALENTE and jaccard >= MIN_TOKEN_JACCARD_EQUIVALENTE:
+            return Verdict(IDENTICO, "marca, otro formato")
+    if not _formats_compatible(a, b):
+        return Verdict(None, "formato")
     if jaccard < MIN_TOKEN_JACCARD_EQUIVALENTE:
         return Verdict(None, "nombre (equivalente)")
-    if same_brand and not a.own_label and cosine >= MIN_COSINE_EQUIVALENTE:
-        # Misma marca de fabricante en otro tamaño: comparable por €/ud.
-        return Verdict(EQUIVALENTE, "marca, otro formato")
     if not (_generic(a) and _generic(b)):
         # Equivalente = marca blanca o producto sin marca (fruta, carne al
         # corte) frente a otro igual. Una marca de fabricante (Puleva, Pascual)
@@ -222,9 +260,8 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
     edges: (id_a, id_b, coseno) candidatos, en cualquier orden. Los pares con
     el mismo EAN deben venir también como arista, con su coseno real (el veto
     por nombre lo usa). Se procesan de
-    mayor a menor coseno. En ``identico`` cada grupo tiene como mucho un
-    producto por cadena (Hiperber y Masymas cuentan aparte: son tiendas
-    distintas aunque compartan catálogo). ``vetoes``: pares marcados por los
+    mayor a menor coseno. Un grupo puede tener varios productos de la misma
+    cadena (los formatos de un mismo producto). ``vetoes``: pares marcados por los
     usuarios como "no es equivalente"; nunca acaban en el mismo grupo.
     """
     cosine: Dict[Tuple[str, str], float] = {}
@@ -260,10 +297,6 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
             continue
         left = groups[ga] if ga is not None else [a]
         right = groups[gb] if gb is not None else [b]
-        if tier == IDENTICO:
-            markets = [items[x].market for x in left + right]
-            if len(markets) != len(set(markets)):
-                continue
         if not all(accepted(x, y) for x in left for y in right):
             continue
         merged = left + right

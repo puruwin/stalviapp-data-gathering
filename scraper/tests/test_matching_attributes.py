@@ -168,3 +168,16 @@ def test_variantes_abreviadas():
     assert variants("Choco Chocoprotein 200 g")["proteina"] == "si"
     assert variants("Café Descafein. 250 g")["cafeina"] == "sin"
     assert variants("Coca-Cola Zero Zero 33 cl")["cafeina"] == "sin"
+
+
+def test_cacao_y_aceite_virgen():
+    from matching.attributes import variant_conflicts, variants
+    assert variant_conflicts(variants("Chocolate negro 55% 150 g"), variants("Chocolate negro 72% 100 g"))
+    assert not variant_conflicts(variants("Chocolate negro 72%"), variants("Chocolate negro extrafino"))
+    assert "aceite_oliva" not in variants("Aceite de coco virgen extra")
+    assert variants("Yogur Yopro fresa")["proteina"] == "si"
+
+
+def test_unidades_de_regalo_se_suman():
+    from matching.attributes import format_from_name
+    assert format_from_name("Fairy Cápsulas Lavavajillas 18+11UD").total == 29
