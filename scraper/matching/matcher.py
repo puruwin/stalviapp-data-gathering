@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from .attributes import Attributes, variant_conflicts
+from .attributes import Attributes, token_overlap, variant_conflicts
 from .brands import chain_group
 
 IDENTICO = "identico"
@@ -31,6 +31,14 @@ FORMAT_TOLERANCE = 0.05
 # En equivalentes se admite otro tamaño, pero no saltos absurdos (un sobre
 # frente a un saco): como mucho este factor entre formatos.
 MAX_FORMAT_RATIO = 6.0
+# Parte del nombre (sin marca ni envase) que deben compartir: corta los
+# falsos positivos del embedding ("Batido al cacao" frente a "Leche desnatada").
+MIN_TOKEN_OVERLAP = 0.5
+
+
+def family(category: str) -> str:
+    """Familia de la taxonomía: "lacteos.leche" → "lacteos"."""
+    return category.split(".", 1)[0]
 
 
 @dataclass
@@ -73,11 +81,20 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
         return Verdict(None, "misma cadena")
     if a.attrs.ean and a.attrs.ean.lstrip("0") == (b.attrs.ean or "").lstrip("0"):
         return Verdict(IDENTICO, "ean")
-    if a.master_category != b.master_category or not a.master_category:
+    if not a.master_category or not b.master_category:
+        return Verdict(None, "sin categoria")
+    if family(a.master_category) != family(b.master_category):
         return Verdict(None, "categoria")
+    # Hay cadenas que solo publican la familia ("Carnicería > Al corte") o
+    # mezclan hojas ("Leche y bebidas vegetales"): para el mismo artículo basta
+    # la familia, pero un sustituto de otra marca exige la misma hoja.
+    same_leaf = (a.master_category == b.master_category
+                 or "." not in a.master_category or "." not in b.master_category)
     conflicts = variant_conflicts(a.attrs.variants, b.attrs.variants)
     if conflicts:
         return Verdict(None, "variante:" + ",".join(sorted(conflicts)))
+    if token_overlap(a.attrs.tokens, b.attrs.tokens) < MIN_TOKEN_OVERLAP:
+        return Verdict(None, "nombre")
     compatible, same_size = _formats_compatible(a, b)
     if not compatible:
         return Verdict(None, "formato")
@@ -91,7 +108,7 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
         # Dos marcas de fabricante distintas (Pascual frente a Puleva) no son
         # sustitutos para el MVP: el usuario que pide una marca la quiere a ella.
         return Verdict(None, "marcas de fabricante distintas")
-    if cosine >= MIN_COSINE_EQUIVALENTE:
+    if same_leaf and cosine >= MIN_COSINE_EQUIVALENTE:
         return Verdict(EQUIVALENTE, "tipo+variante")
     return Verdict(None, "similitud")
 

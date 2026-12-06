@@ -20,7 +20,7 @@ CAT = "lacteos.leche"
 def item(pid, market, name, brand=None, price=None, ppu=None, unit=None, ean=None, cat=CAT):
     resolved = BRANDS.resolve(market, brand, name)
     return Item(pid, market, name, cat, resolved, BRANDS.is_own_label(resolved, market),
-                extract(name, price, ppu, unit, {"ean": ean}))
+                extract(name, price, ppu, unit, {"ean": ean}, resolved))
 
 
 ASTURIANA_MERCA = item("m1", "mercadona", "Leche desnatada Asturiana", None, 1.13, 1.13, "L")
@@ -79,3 +79,23 @@ def test_grupo_equivalente_enlace_completo():
              ("m2", "a3", 0.91), ("h1", "a3", 0.9)]
     groups = build_groups(items, edges, EQUIVALENTE)
     assert [g.members for g in groups] == [["a1", "h1", "m2"]]
+
+
+def test_misma_familia_basta_para_el_mismo_articulo_pero_no_para_sustituto():
+    batido = item("x1", "dia", "Batido al cacao Asturiana 1 L", "Asturiana", 1.5, 1.5, "l", cat="lacteos.batidos")
+    leche = item("x2", "consum", "Leche desnatada Asturiana 1 L", "ASTURIANA", 1.13, 1.13, "l")
+    # Misma familia y marca, coseno alto: el nombre no comparte el tipo.
+    assert judge(batido, leche, 0.9).reason == "nombre"
+    # Familia sola (cadena que no detalla): el mismo artículo sí empareja.
+    solo_familia = item("x3", "hiperber", "Leche desnatada Asturiana 1L", "ASTURIANA", 1.06, 1.06, "l", cat="lacteos")
+    assert judge(solo_familia, leche, 0.95).tier == IDENTICO
+    # Sustituto de marca blanca con hojas distintas: no.
+    milsani_batido = item("x4", "aldi", "Batido de cacao", "MILSANI", 0.9, 0.9, "l", cat="lacteos.batidos")
+    assert judge(milsani_batido, HACENDADO, 0.9).tier is None
+
+
+def test_tokens_de_nombre():
+    from matching.attributes import core_tokens
+    assert core_tokens("Leche Desnatada, Brick 1 L", "Alteza") == {"leche", "desnatada"}
+    assert core_tokens("Leche desnatada Hacendado", "hacendado") == {"leche", "desnatada"}
+    assert core_tokens("Aceitunas rellenas de anchoa 3 x 50 g") == {"aceituna", "rellena", "anchoa"}

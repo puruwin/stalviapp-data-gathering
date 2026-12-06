@@ -200,6 +200,38 @@ def variant_conflicts(a: Dict[str, str], b: Dict[str, str]) -> FrozenSet[str]:
     return frozenset(conflicts)
 
 
+# Palabras que no dicen qué es el producto: envase, conectores, cantidades.
+STOPWORDS = frozenset("""
+de del la las el los y con sin en al a para por e o u x
+brik brick botella botellin lata latas pack paquete bote tarro bolsa caja bandeja malla
+unidad unidades ud uds u g gr kg ml cl l lt litro litros aprox granel formato
+""".split())
+
+
+def core_tokens(name: str, brand: Optional[str] = None) -> FrozenSet[str]:
+    """Palabras que describen el producto, sin marca, envase ni cantidades."""
+    text = re.sub(r"[^a-z0-9 ]+", " ", plain(name))
+    brand_words = set(plain(brand).split()) if brand else set()
+    words = set()
+    for word in text.split():
+        if word in STOPWORDS or word in brand_words or any(c.isdigit() for c in word):
+            continue
+        # Plural simple: "aceitunas" ≈ "aceituna", "yogures" ≈ "yogur".
+        if len(word) > 4 and word.endswith("es") and word[-3] in "rlnd":
+            word = word[:-2]
+        elif len(word) > 3 and word.endswith("s"):
+            word = word[:-1]
+        words.add(word)
+    return frozenset(words)
+
+
+def token_overlap(a: FrozenSet[str], b: FrozenSet[str]) -> float:
+    """Solapamiento sobre el conjunto menor (1.0 si uno contiene al otro)."""
+    if not a or not b:
+        return 0.0
+    return len(a & b) / min(len(a), len(b))
+
+
 @dataclass(frozen=True)
 class Attributes:
     """Lo que el emparejado compara de cada producto."""
@@ -208,11 +240,12 @@ class Attributes:
     format_reliable: bool
     variants: Dict[str, str] = field(default_factory=dict)
     ean: Optional[str] = None
+    tokens: FrozenSet[str] = frozenset()
 
 
 def extract(name: str, price=None, price_per_unit=None, unit=None,
-            source_metadata: Optional[dict] = None) -> Attributes:
+            source_metadata: Optional[dict] = None, brand: Optional[str] = None) -> Attributes:
     fmt, reliable = resolve_format(name, price, price_per_unit, unit)
     ean = (source_metadata or {}).get("ean")
     ean = re.sub(r"\D", "", str(ean)) if ean else None
-    return Attributes(fmt, reliable, variants(name), ean or None)
+    return Attributes(fmt, reliable, variants(name), ean or None, core_tokens(name, brand))
