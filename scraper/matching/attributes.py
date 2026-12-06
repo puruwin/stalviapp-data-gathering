@@ -1,0 +1,218 @@
+"""Atributos comparables de un producto para el emparejado entre cadenas (F7).
+
+Saca del nombre (y de precio ÷ €/ud) el formato y la variante. La variante
+sirve de veto: dos productos con el mismo coseno pero distinta variante
+("entera" frente a "desnatada", "sin lactosa" frente a normal) no son el
+mismo producto ni equivalentes.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from typing import Dict, FrozenSet, List, Optional, Tuple
+
+# Unidad del nombre → (unidad base, factor a la base). Base: kg, l, ud.
+UNITS = {
+    "kg": ("kg", 1.0), "kilo": ("kg", 1.0), "kilos": ("kg", 1.0),
+    "g": ("kg", 0.001), "gr": ("kg", 0.001), "grs": ("kg", 0.001), "gramos": ("kg", 0.001),
+    "l": ("l", 1.0), "lt": ("l", 1.0), "litro": ("l", 1.0), "litros": ("l", 1.0),
+    "ml": ("l", 0.001), "cl": ("l", 0.01),
+    "ud": ("ud", 1.0), "uds": ("ud", 1.0), "u": ("ud", 1.0), "unidad": ("ud", 1.0),
+    "unidades": ("ud", 1.0),
+    "lv": ("lavado", 1.0), "lavado": ("lavado", 1.0), "lavados": ("lavado", 1.0),
+}
+_UNIT = r"(kg|kilos?|grs?|gramos|g|litros?|lt|l|ml|cl|uds?|unidades|unidad|u|lavados?|lv)"
+_NUM = r"(\d+(?:[.,]\d+)?)"
+# "6 x 1 L", "pack 6x200ml", "4 x 125 g"
+_PACK_SIZE = re.compile(rf"\b{_NUM}\s*x\s*{_NUM}\s*{_UNIT}\b")
+# "1,5 L", "500g", "75 cl"
+_SIZE = re.compile(rf"\b{_NUM}\s*{_UNIT}\b")
+# "pack 6", "pack de 4", "6 uds" ya lo recoge _SIZE como ud
+_PACK = re.compile(r"\bpack\s*(?:de\s*)?(\d+)\b|\b(\d+)\s*(?:latas|botellas|briks?|bricks?|botes|tarros|sobres|bolsas)\b")
+
+# Unidad de €/ud tal como la guardan los conectores ("L", "1 U", "100 ml.",
+# "100 Gr", "lv", "1 Dc"…) → (base, cantidad de base que cubre ese €/ud).
+REFERENCE_UNITS = {
+    "kg": ("kg", 1.0), "g": ("kg", 0.001), "gr": ("kg", 0.001),
+    "l": ("l", 1.0), "ml": ("l", 0.001), "cl": ("l", 0.01),
+    "u": ("ud", 1.0), "ud": ("ud", 1.0),
+    "docena": ("ud", 12.0), "dc": ("ud", 12.0), "do": ("ud", 12.0),
+    "lavado": ("lavado", 1.0), "lv": ("lavado", 1.0),
+}
+_REFERENCE = re.compile(r"(\d+(?:[.,]\d+)?)?\s*([a-z]+)\.?")
+
+
+def reference_unit(unit: Optional[str]) -> Optional[Tuple[str, float]]:
+    """Normaliza la unidad del €/ud de cualquier cadena: "100 Gr" → ("kg", 0.1)."""
+    match = _REFERENCE.fullmatch(plain(unit))
+    if not match or match[2] not in REFERENCE_UNITS:
+        return None
+    base, factor = REFERENCE_UNITS[match[2]]
+    return base, factor * (_num(match[1]) if match[1] else 1.0)
+
+# Grupos de variante. Cada grupo es excluyente: dos productos que declaran
+# valores distintos del mismo grupo no son equivalentes. Las claves son
+# expresiones sobre texto ya normalizado (sin tildes, minúsculas).
+VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
+    "grasa": {
+        r"\bsemi[ -]?desnatad[ao]s?\b": "semidesnatada",
+        r"\bdesnatad[ao]s?\b": "desnatada",
+        r"\bentera?s?\b": "entera",
+    },
+    "lactosa": {r"\bsin lactosa\b": "sin", r"\b0 ?% lactosa\b": "sin"},
+    "gluten": {r"\bsin gluten\b": "sin"},
+    "azucar": {
+        r"\bsin azucar(es)?( anadidos?)?\b": "sin", r"\bzero\b": "sin", r"\b0 ?% azucar": "sin",
+        r"\blight\b": "light",
+    },
+    "cafeina": {r"\bdescafeinad[ao]\b": "sin", r"\bsin cafeina\b": "sin"},
+    "sal": {r"\bsin sal\b": "sin", r"\bbajo en sal\b": "baja", r"\bbaja en sal\b": "baja"},
+    "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
+    "integral": {r"\bintegral(es)?\b": "si"},
+    "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
+    "aceite_oliva": {
+        r"\bvirgen extra\b": "virgen_extra",
+        r"\bvirgen\b": "virgen",
+        r"\borujo\b": "orujo",
+        r"\b0[.,]4 ?o\b|\bsuave\b": "suave",
+        r"\b1 ?o\b|\bintenso\b": "intenso",
+    },
+}
+# Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
+# ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
+PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal"})
+
+
+def plain(text: Optional[str]) -> str:
+    """Minúsculas, sin tildes y con espacios simples."""
+    text = unicodedata.normalize("NFKD", text or "")
+    text = "".join(c for c in text if not unicodedata.combining(c)).lower()
+    text = text.replace("º", "o").replace("ª", "a")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _num(value: str) -> float:
+    return float(value.replace(",", "."))
+
+
+@dataclass(frozen=True)
+class Format:
+    """Formato de venta: total en unidad base y número de envases."""
+
+    base: str            # "kg" | "l" | "ud"
+    total: float         # cantidad total en la unidad base
+    pack: int = 1        # envases en el pack (1 si es suelto)
+    source: str = "name"  # "name" | "price" (precio ÷ €/ud)
+
+    def close_to(self, other: "Format", tolerance: float = 0.05) -> bool:
+        if self.base != other.base or not self.total or not other.total:
+            return False
+        return abs(self.total - other.total) / max(self.total, other.total) <= tolerance
+
+
+def _name_candidates(name: str) -> List[Format]:
+    """Lecturas posibles del formato del nombre, la más probable primero.
+
+    "3 latas 156 g" es ambiguo (156 g por lata o en total); se devuelven las
+    dos y decide el precio ÷ €/ud en resolve_format.
+    """
+    text = plain(name)
+    match = _PACK_SIZE.search(text)
+    if match:
+        count, size, unit = int(_num(match[1])), _num(match[2]), match[3]
+        base, factor = UNITS[unit]
+        return [Format(base, round(count * size * factor, 6), count)]
+    sizes = [m for m in _SIZE.finditer(text) if UNITS[m[2]][0] in ("kg", "l")]
+    match = sizes[-1] if sizes else _SIZE.search(text)
+    pack = _PACK.search(text)
+    count = int(pack[1] or pack[2]) if pack else 1
+    if match:
+        base, factor = UNITS[match[2]]
+        size = _num(match[1]) * factor
+        if base in ("ud", "lavado"):
+            return [Format(base, size, int(size) if base == "ud" else 1)]
+        candidates = [Format(base, round(size * count, 6), count)]
+        if count > 1:
+            candidates.append(Format(base, round(size, 6), count))
+        return candidates
+    if pack:
+        return [Format("ud", float(count), count)]
+    return []
+
+
+def format_from_name(name: str) -> Optional[Format]:
+    """Formato declarado en el nombre ("pack 6 x 1 L", "1,5L", "500 g")."""
+    candidates = _name_candidates(name)
+    return candidates[0] if candidates else None
+
+
+def format_from_price(price: Optional[float], price_per_unit: Optional[float],
+                      unit: Optional[str]) -> Optional[Format]:
+    """Cantidad deducida de precio ÷ €/ud. Ruidosa por el redondeo a céntimos."""
+    reference = reference_unit(unit)
+    if not reference or not price or not price_per_unit or price_per_unit <= 0:
+        return None
+    base, factor = reference
+    return Format(base, round(price / price_per_unit * factor, 4), 1, "price")
+
+
+def resolve_format(name: str, price=None, price_per_unit=None, unit=None) -> Tuple[Optional[Format], bool]:
+    """Formato del producto y si es fiable (nombre y precio coinciden o solo hay uno)."""
+    candidates = _name_candidates(name)
+    by_price = format_from_price(price, price_per_unit, unit)
+    by_name = candidates[0] if candidates else None
+    if by_price:
+        for candidate in candidates:
+            if candidate.close_to(by_price, tolerance=0.08):
+                return candidate, True
+    if by_name and by_price:
+        if by_name.base == by_price.base:
+            # Tolerancia amplia: un €/ud redondeado a céntimos en envases pequeños
+            # desvía varios puntos. Si cuadran, gana el nombre (es exacto).
+            return by_name, by_name.close_to(by_price, tolerance=0.08)
+        return by_name, False
+    return (by_name or by_price), bool(by_name or by_price)
+
+
+def variants(name: str) -> Dict[str, str]:
+    """Variante declarada en el nombre, por grupo (el primer valor que case)."""
+    text = plain(name)
+    found: Dict[str, str] = {}
+    for group, patterns in VARIANT_GROUPS.items():
+        for pattern, value in patterns.items():
+            if re.search(pattern, text):
+                found[group] = value
+                break
+    return found
+
+
+def variant_conflicts(a: Dict[str, str], b: Dict[str, str]) -> FrozenSet[str]:
+    """Grupos en los que dos productos declaran variantes incompatibles."""
+    conflicts = set()
+    for group in set(a) | set(b):
+        if group in a and group in b:
+            if a[group] != b[group]:
+                conflicts.add(group)
+        elif group in PRESENCE_GROUPS:
+            conflicts.add(group)
+    return frozenset(conflicts)
+
+
+@dataclass(frozen=True)
+class Attributes:
+    """Lo que el emparejado compara de cada producto."""
+
+    format: Optional[Format]
+    format_reliable: bool
+    variants: Dict[str, str] = field(default_factory=dict)
+    ean: Optional[str] = None
+
+
+def extract(name: str, price=None, price_per_unit=None, unit=None,
+            source_metadata: Optional[dict] = None) -> Attributes:
+    fmt, reliable = resolve_format(name, price, price_per_unit, unit)
+    ean = (source_metadata or {}).get("ean")
+    ean = re.sub(r"\D", "", str(ean)) if ean else None
+    return Attributes(fmt, reliable, variants(name), ean or None)

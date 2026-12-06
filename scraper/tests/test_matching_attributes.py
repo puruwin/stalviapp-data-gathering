@@ -1,0 +1,126 @@
+"""Tests del parser de atributos para el emparejado (F7)."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from matching.attributes import (
+    extract, format_from_name, format_from_price, resolve_format, variant_conflicts, variants,
+)
+
+
+@pytest.mark.parametrize("name, base, total, pack", [
+    ("Leche semidesnatada Dia Láctea pack 6 x 1 L", "l", 6.0, 6),
+    ("Agua Mineral Natural Botella 1,5L", "l", 1.5, 1),
+    ("Yogur natural 4 x 125 g", "kg", 0.5, 4),
+    ("Cerveza lata 33 cl pack 12", "l", 3.96, 12),
+    ("Huevos camperos 12 uds", "ud", 12.0, 12),
+    ("Atún claro en aceite de oliva pack 3 x 80 g", "kg", 0.24, 3),
+    ("Arroz redondo 1 kg", "kg", 1.0, 1),
+    ("Pechuga de Pollo Loncha Fina 180G", "kg", 0.18, 1),
+    ("Vino Tinto Reserva Cariñena 750ML", "l", 0.75, 1),
+    ("Café Cápsula Espresso Colombia 20UD", "ud", 20.0, 20),
+    ("Detergente 42Lv", "lavado", 42.0, 1),
+    ("Suavizante concentrado 80 Lavados", "lavado", 80.0, 1),
+    ("Atún Claro Al Natural, 3 Latas 156 g", "kg", 0.468, 3),
+    ("Leche Desnatada Botella 1,50 L", "l", 1.5, 1),
+])
+def test_formato_desde_nombre(name, base, total, pack):
+    fmt = format_from_name(name)
+    assert (fmt.base, pack) == (base, fmt.pack)
+    assert fmt.total == pytest.approx(total)
+
+
+def test_sin_formato_en_nombre():
+    assert format_from_name("Leche entera Hacendado") is None
+
+
+def test_formato_desde_precio_y_docena():
+    assert format_from_price(5.34, 0.89, "L").total == pytest.approx(6.0)
+    assert format_from_price(2.4, 2.4, "docena").total == pytest.approx(12.0)
+    assert format_from_price(1.0, None, "kg") is None
+    # Unidades de €/ud tal como llegan de cada cadena.
+    assert format_from_price(3.65, 0.61, "100 ml.").total == pytest.approx(0.598, abs=0.01)
+    assert format_from_price(1.39, 0.556, "100 Gr").total == pytest.approx(0.25)
+    assert format_from_price(5.34, 0.89, "L").base == "l"
+    assert format_from_price(3.80, 3.80, "1 U").total == pytest.approx(1.0)
+    assert format_from_price(1.90, 0.02375, "lv").total == pytest.approx(80.0)
+    assert format_from_price(2.4, 2.4, "1 Dc").total == pytest.approx(12.0)
+    # Hiperber: sin unidad o €/ud a 0 → no se deduce nada.
+    assert format_from_price(13.95, 13.95, None) is None
+    assert format_from_price(1.5, 0.0, "l") is None
+
+
+def test_resolver_formato_marca_discrepancia():
+    fmt, fiable = resolve_format("Leche entera 1 L", 5.34, 0.89, "l")
+    assert fmt.total == 1.0 and not fiable
+    fmt, fiable = resolve_format("Leche entera pack 6 x 1 L", 5.34, 0.89, "l")
+    assert fiable
+    # "3 latas 156 g": el €/ud dice que 156 g es el total.
+    fmt, fiable = resolve_format("Atún Claro, 3 Latas 156 g", 3.49, 22.37, "kg")
+    assert fmt.total == pytest.approx(0.156) and fmt.pack == 3 and fiable
+    fmt, fiable = resolve_format("Leche entera Hacendado", 0.89, 0.89, "L")
+    assert fmt.source == "price" and fiable
+
+
+def test_variantes():
+    assert variants("Leche semidesnatada sin lactosa")["grasa"] == "semidesnatada"
+    assert variants("Leche Semi-desnatada")["grasa"] == "semidesnatada"
+    assert variants("Leche desnatada")["grasa"] == "desnatada"
+    assert variants("Aceite de oliva virgen extra")["aceite_oliva"] == "virgen_extra"
+    assert variants("Aceite Oliva 0,4º Suave")["aceite_oliva"] == "suave"
+    assert variants("Aceite de Oliva 1º Intenso")["aceite_oliva"] == "intenso"
+    assert "aceite_oliva" not in variants("Aceite de oliva 1 L")
+    assert variants("Café molido descafeinado")["cafeina"] == "sin"
+    assert variants("Coca-Cola Zero")["azucar"] == "sin"
+
+
+def test_conflictos_de_variante():
+    entera, desnatada = variants("Leche entera"), variants("Leche desnatada")
+    assert variant_conflicts(entera, desnatada) == {"grasa"}
+    # Presencia: "sin lactosa" frente a leche normal es otro producto.
+    assert "lactosa" in variant_conflicts(variants("Leche entera sin lactosa"), entera)
+    # Grupo no binario sin declarar en un lado: no consta, no veta.
+    assert variant_conflicts(variants("Leche Hacendado"), entera) == frozenset()
+
+
+def test_extract_ean():
+    attrs = extract("Agua 1,5L", 0.5, 0.33, "l", {"ean": " 8410128000011 "})
+    assert attrs.ean == "8410128000011"
+    assert extract("Agua 1,5L").ean is None
+
+
+# --- Marcas -------------------------------------------------------------------
+
+from matching.brands import BrandIndex, normalize_brand  # noqa: E402
+
+ROWS = [
+    ("consum", "ASTURIANA"), ("masymas", "Asturiana"), ("dia", "Asturiana"),
+    ("consum", "CONSUM"), ("hiperber", "ALTEZA"), ("masymas", "Alteza"),
+    ("aldi", "MILSANI"), ("dia", "Dia Láctea"), ("consum", "PULEVA"), ("dia", "Puleva"),
+    ("consum", "VARIOS"),
+]
+
+
+def test_marca_normalizada():
+    assert normalize_brand("L'OR") == "l'or"
+    assert normalize_brand("Varios") is None
+
+
+def test_marca_propia_por_datos():
+    index = BrandIndex.build(ROWS)
+    assert index.is_own_label("Milsani", "aldi")
+    assert index.is_own_label("ALTEZA", "hiperber")  # Hiperber y Masymas = un grupo
+    assert index.is_own_label("Hacendado", "mercadona")
+    assert not index.is_own_label("Asturiana", "consum")
+
+
+def test_marca_desde_nombre_mercadona():
+    index = BrandIndex.build(ROWS)
+    assert index.resolve("mercadona", None, "Leche semidesnatada Asturiana") == "asturiana"
+    assert index.resolve("mercadona", None, "Leche desnatada Hacendado") == "hacendado"
+    assert index.resolve("mercadona", None, "Coles de bruselas") is None
+    assert index.resolve("dia", "Dia Láctea", "Leche entera") == "dia lactea"
