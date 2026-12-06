@@ -263,3 +263,9 @@ def test_sabores_abreviados_con_el_mismo_ean():
     a = item("w5", "consum", "Zumo Piña y Uva 1 L", "DON SIMON", ean="8410000000077", cat="bebidas.zumos")
     b = item("w6", "hiperber", "Zumo Piña Manzana Uva 1L", "Don Simon", ean="8410000000077", cat="bebidas.zumos")
     assert judge(a, b, 0.9).tier == IDENTICO
+
+
+def test_mismo_nombre_marca_y_tamano_sin_coseno():
+    a = item("dn1", "consum", "Danacol natural sin azúcar añadido 12 x 100 g", "DANONE", cat="lacteos.yogures")
+    b = item("dn2", "dia", "Bebida láctea natural sin azúcar añadido Danacol 12 x 100 g", "Danacol", cat="lacteos.yogures")
+    assert judge(a, b, 0.6).tier == IDENTICO

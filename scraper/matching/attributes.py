@@ -71,7 +71,10 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
         r"\blight\b": "sin", r"\blibre\b(?! de)": "sin",
     },
     "cafeina": {r"\bdescafein(ad[ao]|\.)|\bdescaffeinato\b|\bzero zero\b|\bzero cafeina\b": "sin", r"\bsin cafeina\b": "sin"},
-    "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? en sal\b|\bmenos sal\b": "baja"},
+    "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? (en )?sal\b|\bmenos sal\b": "baja"},
+    "cascara": {r"\bsin cascara\b|\bpelad[oa]s?\b": "sin", r"\bcon cascara\b": "con"},
+    "fiambre": {r"\bfiambre\b": "si"},
+    "dulzor": {r"\bsemi ?(dulce|seco)\b": "semi"},
     "corteza": {r"\bsin corteza\b": "sin"},
     "braseado": {r"\bbrasead[oa]s?\b|\basad[oa]s?\b": "si"},
     "avena": {r"\bavena\b": "si"},
@@ -88,15 +91,14 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
                   r"chocolate con leche": "leche"},
     "ligero": {r"\b(ligera?|light|lite)\b": "si"},
     "vino_color": {r"\btint[oa]s?\b": "tinto", r"\bblanc[oa]s?\b": "blanco", r"\brosad[oa]s?\b": "rosado"},
-    "vino_estilo": {r"\baguja\b|\bfrizzante\b|\bespumos[oa]\b": "burbuja",
-                    r"\bsemi ?(dulce|seco)\b": "semi", r"\bbrut\b": "brut"},
+    "vino_estilo": {r"\baguja\b|\bfrizzante\b|\bespumos[oa]\b": "burbuja", r"\bbrut\b": "brut"},
     # Líneas y versiones que la marca vende como otro producto.
     "linea": {r"\bthins\b": "thins", r"\bdoble crema\b": "doble crema",
               r"\bblanqueante\b": "blanqueante", r"\bradler\b": "radler", r"\bbicapa\b": "bicapa"},
     "mini": {r"\bmini": "si"},
     "relleno": {r"\brellen[oa]s?\b": "si"},
     "alcohol": {r"\b0[.,]0([.,]0)?\b|\b000\b|\bsin alcohol\b|\bcero alcohol\b|\btostada 0\b": "sin"},
-    "hueso": {r"\b(sin|s/) ?hueso\b|\bdeshuesad[ao]s?\b": "sin", r"\b(con|c/) ?hueso\b": "con"},
+    "hueso": {r"\b(sin|s/) ?hueso\b|\bdeshuesad[ao]s?\b": "sin", r"\b(con|c/) ?hueso\b|\bhueso\b": "con"},
     "crianza": {r"\bgran reserva\b": "gran reserva", r"\breserva\b": "reserva", r"\bcrianza\b": "crianza",
                 r"\broble\b": "roble", r"\bbarrica\b": "barrica", r"\bjoven\b": "joven"},
     "uva": {r"\bverdejo\b": "verdejo", r"\bsauvignon\b": "sauvignon", r"\btempranillo\b": "tempranillo",
@@ -118,7 +120,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 

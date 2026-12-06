@@ -198,3 +198,12 @@ def test_variantes_ronda_12():
     assert variants("Ambientador recipiente + recambio")["recambio"] == "aparato"
     assert not variant_conflicts(variants("Vino rosado aguja espumoso"), variants("Vino rosado espumoso"))
     assert variant_conflicts(variants("Aceitunas negras c/hueso"), variants("Aceitunas negras s/hueso"))
+
+
+def test_variantes_ronda_13():
+    from matching.attributes import variant_conflicts, variants
+    assert variant_conflicts(variants("Pistachos tostados sin cáscara 100 g"), variants("Pistacho tostado con cáscara"))
+    assert variants("Jamón cocido extra reducido sal")["sal"] == "baja"
+    assert variant_conflicts(variants("Aceitunas negras hueso 185 g"), variants("Aceitunas negras sin hueso"))
+    assert variant_conflicts(variants("Vino blanco semi dulce Rioja"), variants("Vino blanco Rioja"))
+    assert variant_conflicts(variants("Fiambre pechuga de pavo"), variants("Pechuga de pavo lonchas"))
