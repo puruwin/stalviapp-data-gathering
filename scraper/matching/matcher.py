@@ -1,0 +1,162 @@
+"""Emparejado de productos entre cadenas (F7).
+
+Dos niveles (decisión de David, 2026-12-06):
+  - ``identico``: el mismo artículo (mismo EAN, o misma marca de fabricante,
+    mismo formato y misma variante). Como mucho uno por cadena y grupo.
+  - ``equivalente``: sustituto razonable, típicamente marca blanca frente a
+    marca blanca (Hacendado ↔ Milsani ↔ Alteza): misma categoría, mismo tipo y
+    misma variante. Se compara por €/kg-l-ud, así que el formato puede variar.
+
+Los candidatos vienen de fuera (kNN por embedding dentro de la misma
+categoría); aquí solo se decide qué pares valen y cómo se agrupan. El
+agrupado es de enlace completo: un producto entra en un grupo solo si encaja
+con TODOS sus miembros, para que A≈B y B≈C no arrastren C hasta A.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+from .attributes import Attributes, variant_conflicts
+from .brands import chain_group
+
+IDENTICO = "identico"
+EQUIVALENTE = "equivalente"
+
+# Umbrales provisionales: se fijan con el conjunto de evaluación.
+MIN_COSINE_IDENTICO = 0.80
+MIN_COSINE_EQUIVALENTE = 0.85
+FORMAT_TOLERANCE = 0.05
+# En equivalentes se admite otro tamaño, pero no saltos absurdos (un sobre
+# frente a un saco): como mucho este factor entre formatos.
+MAX_FORMAT_RATIO = 6.0
+
+
+@dataclass
+class Item:
+    id: str
+    market: str
+    name: str
+    master_category: Optional[str]
+    brand: Optional[str]          # normalizada (BrandIndex.resolve)
+    own_label: bool
+    attrs: Attributes
+    embedding: Optional[Sequence[float]] = None  # normalizado (coseno = producto escalar)
+
+    @property
+    def chain(self) -> str:
+        return chain_group(self.market)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    tier: Optional[str]           # IDENTICO | EQUIVALENTE | None
+    reason: str
+
+
+def _formats_compatible(a: Item, b: Item) -> Tuple[bool, bool]:
+    """(misma base o desconocida, mismo tamaño)."""
+    fa, fb = a.attrs.format, b.attrs.format
+    if not fa or not fb or not a.attrs.format_reliable or not b.attrs.format_reliable:
+        return True, False
+    if fa.base != fb.base:
+        return False, False
+    same = fa.close_to(fb, FORMAT_TOLERANCE)
+    ratio = max(fa.total, fb.total) / max(min(fa.total, fb.total), 1e-9)
+    return ratio <= MAX_FORMAT_RATIO, same
+
+
+def judge(a: Item, b: Item, cosine: float) -> Verdict:
+    """Decide si dos productos de cadenas distintas son idénticos, equivalentes o nada."""
+    if a.market == b.market:
+        return Verdict(None, "misma cadena")
+    if a.attrs.ean and a.attrs.ean.lstrip("0") == (b.attrs.ean or "").lstrip("0"):
+        return Verdict(IDENTICO, "ean")
+    if a.master_category != b.master_category or not a.master_category:
+        return Verdict(None, "categoria")
+    conflicts = variant_conflicts(a.attrs.variants, b.attrs.variants)
+    if conflicts:
+        return Verdict(None, "variante:" + ",".join(sorted(conflicts)))
+    compatible, same_size = _formats_compatible(a, b)
+    if not compatible:
+        return Verdict(None, "formato")
+    same_brand = bool(a.brand) and a.brand == b.brand
+    if same_brand and not a.own_label and same_size and cosine >= MIN_COSINE_IDENTICO:
+        return Verdict(IDENTICO, "marca+formato")
+    if same_brand and not a.own_label and cosine >= MIN_COSINE_EQUIVALENTE:
+        # Misma marca de fabricante en otro tamaño: comparable por €/ud.
+        return Verdict(EQUIVALENTE, "marca, otro formato")
+    if a.brand and b.brand and not same_brand and not (a.own_label or b.own_label):
+        # Dos marcas de fabricante distintas (Pascual frente a Puleva) no son
+        # sustitutos para el MVP: el usuario que pide una marca la quiere a ella.
+        return Verdict(None, "marcas de fabricante distintas")
+    if cosine >= MIN_COSINE_EQUIVALENTE:
+        return Verdict(EQUIVALENTE, "tipo+variante")
+    return Verdict(None, "similitud")
+
+
+@dataclass
+class Group:
+    tier: str
+    members: List[str] = field(default_factory=list)
+
+
+def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]],
+                 tier: str) -> List[Group]:
+    """Agrupa por enlace completo los pares que ``judge`` acepta en ``tier``.
+
+    edges: (id_a, id_b, coseno) candidatos, en cualquier orden. Los pares con
+    el mismo EAN deben venir también como arista (con coseno 1.0). Se procesan de
+    mayor a menor coseno. En ``identico`` cada grupo tiene como mucho un
+    producto por cadena (Hiperber y Masymas cuentan aparte: son tiendas
+    distintas aunque compartan catálogo).
+    """
+    cosine: Dict[Tuple[str, str], float] = {}
+    for a, b, c in edges:
+        if a in items and b in items and a != b:
+            key = (a, b) if a < b else (b, a)
+            cosine[key] = max(c, cosine.get(key, -1.0))
+
+    def accepted(a: str, b: str) -> bool:
+        key = (a, b) if a < b else (b, a)
+        c = cosine.get(key)
+        if c is None:
+            ea, eb = items[a].embedding, items[b].embedding
+            # Sin arista ni embeddings solo vale el EAN.
+            c = float(sum(x * y for x, y in zip(ea, eb))) if ea is not None and eb is not None else -1.0
+            cosine[key] = c
+        verdict = judge(items[a], items[b], c)
+        if tier == EQUIVALENTE:
+            return verdict.tier in (IDENTICO, EQUIVALENTE)
+        return verdict.tier == IDENTICO
+
+    group_of: Dict[str, int] = {}
+    groups: List[List[str]] = []
+    for (a, b), _ in sorted(cosine.items(), key=lambda kv: -kv[1]):
+        if not accepted(a, b):
+            continue
+        ga, gb = group_of.get(a), group_of.get(b)
+        if ga is not None and ga == gb:
+            continue
+        left = groups[ga] if ga is not None else [a]
+        right = groups[gb] if gb is not None else [b]
+        if tier == IDENTICO:
+            markets = [items[x].market for x in left + right]
+            if len(markets) != len(set(markets)):
+                continue
+        if not all(accepted(x, y) for x in left for y in right):
+            continue
+        merged = left + right
+        target = ga if ga is not None else gb
+        if target is None:
+            groups.append(merged)
+            target = len(groups) - 1
+        else:
+            groups[target] = merged
+        other = gb if target == ga else ga
+        if other is not None and other != target:
+            groups[other] = []
+        for x in merged:
+            group_of[x] = target
+    return [Group(tier, sorted(g)) for g in groups if len(g) > 1]
