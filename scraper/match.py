@@ -209,7 +209,12 @@ def cmd_emparejar(args) -> None:
     if args.salida:
         out = Path(args.salida)
         rng = random.Random(7)
+        identico_of = {m: n for n, g in enumerate(groups[IDENTICO]) for m in g.members}
         for tier, tier_groups in groups.items():
+            if tier == EQUIVALENTE:
+                # Solo los que añaden algo: no todos sus miembros en el mismo grupo idéntico.
+                tier_groups = [g for g in tier_groups
+                               if len({identico_of.get(m, m) for m in g.members}) > 1]
             sample = rng.sample(tier_groups, min(args.muestra, len(tier_groups)))
             rows = []
             for n, g in enumerate(sample):

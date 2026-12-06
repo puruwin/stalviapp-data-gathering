@@ -113,3 +113,9 @@ def test_veto_de_usuario_separa_el_par():
     items = {i.id: i for i in (HACENDADO, MILSANI)}
     assert build_groups(items, [("m2", "a1", 0.96)], EQUIVALENTE)
     assert build_groups(items, [("m2", "a1", 0.96)], EQUIVALENTE, {frozenset(("m2", "a1"))}) == []
+
+
+def test_sabor_o_variedad_distinta_no_es_equivalente():
+    a = item("v1", "consum", "Vino blanco de mesa 1 L", "CONSUM", 1.9, 1.9, "l", cat="alcohol.vino_blanco")
+    b = item("v2", "masymas", "Vino blanco Albariño 750 ml", "Alteza", 7.4, 9.87, "l", cat="alcohol.vino_blanco")
+    assert judge(a, b, 0.9).tier is None

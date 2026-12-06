@@ -29,9 +29,9 @@ _CONTEXT_RULES: List[Tuple[str, str]] = [
      r"|desechables|menaje|prepara la navidad|promocionales|papel horno", ""),
 
     # --- Congelados (antes que carne, pescado, verdura o pizza).
+    (r"congelad.*pizza|pizza.*congelad|congelad.*bases", "congelados.pizzas"),
     (r"pescad.*> congelado$", "congelados.pescado"),
     (r"congelad.*(plato|salteado|cocinas del mundo|oriental)", "preparados.precocinados"),
-    (r"congelad.*pizza|pizza.*congelad|congelad.*bases", "congelados.pizzas"),
     (r"congelad.*(croqueta|empanadilla|rebozad|snacks)", "congelados.croquetas"),
     (r"congelad.*(pescado|marisco|sepia|pulpo|calamar)|pescado.*congelad", "congelados.pescado"),
     (r"congelad.*carne|carne.*congelad", "congelados.carne"),
@@ -42,7 +42,11 @@ _CONTEXT_RULES: List[Tuple[str, str]] = [
     (r"congelad.*(churro|porra|\bpan\b|reposteria)", "congelados.postres"),
     (r"helado|polos|hielo\b|granizado|tarrinas|conos$|sandwich$", "congelados.helados"),
     (r"congelad.*(postre|tarta)", "congelados.postres"),
-    (r"crema(s)? de (avellana|cacao)|cacao y untables", "dulces.cremas_cacao"),
+    (r"crema(s)? de (avellana|cacao)|cacao y untables|cremas? para untar|cremas de desayuno", "dulces.cremas_cacao"),
+    (r"chocolate a la taza|cacao soluble|cereales solubles", "cafe.cacao"),
+    (r"galleta", "galletas.galletas"),
+    (r"chocolat|bombon", "dulces.chocolates"),
+    (r"especias > hierbas", "aceites.especias"),
     (r"salsas,? dips", "preparados.hummus"),
     (r"refrescos y sodas", "bebidas.otras"),
     (r"cuidado personal > cosmetica$", "maquillaje.bases"),
@@ -101,7 +105,7 @@ _RULES: List[Tuple[str, str]] = [
     (r"agua", "bebidas.agua"),
     (r"\bcola\b", "bebidas.cola"),
     (r"naranja.*refresco|refresco.*naranja|> naranja$", "bebidas.naranja"),
-    (r"lima|limon", "bebidas.limon"),
+    (r"\blima\b|limon", "bebidas.limon"),
     (r"tonica|bitter|ginger", "bebidas.tonica"),
     (r"gaseosa|soda", "bebidas.gaseosa"),
     (r"energetica", "bebidas.energeticas"),
@@ -176,7 +180,7 @@ _RULES: List[Tuple[str, str]] = [
     # --- Fruta y verdura.
     (r"patatas fritas", "aperitivos.patatas"),
     (r"platano|banana", "frutas.platanos"),
-    (r"manzana|pera", "frutas.manzanas_peras"),
+    (r"manzana|\bperas?\b", "frutas.manzanas_peras"),
     (r"citrico|naranja|mandarina|limones", "frutas.citricos"),
     (r"melon|sandia", "frutas.melon_sandia"),
     (r"tropical", "frutas.tropicales"),
@@ -187,9 +191,9 @@ _RULES: List[Tuple[str, str]] = [
     (r"ensaladas? preparada|guacamole|verduras microondas", "verduras.ensaladas_preparadas"),
     (r"conservas? (de )?verdura|conservas vegetales|alcachofa|esparrago|guisante|judia verde|pimiento$|maiz$|setas y champinones$", "verduras.conservas"),
     (r"lechuga|hojas verdes|ensaladas y brotes|endibia|ensalada", "verduras.lechugas"),
-    (r"ajo|cebolla|puerro", "verduras.ajos_cebollas"),
+    (r"\bajos?\b|cebolla|puerro", "verduras.ajos_cebollas"),
     (r"calabacin|calabaza|berenjena", "verduras.calabacin_berenjena"),
-    (r"patata|zanahoria|raices", "verduras.patatas_zanahorias"),
+    (r"patata|zanahoria|\braices\b", "verduras.patatas_zanahorias"),
     (r"brocoli|coliflor|\bcol\b|judias", "verduras.brocoli_coliflor"),
     (r"seta|champinon", "verduras.setas_champinones"),
     (r"aromatic|hierbas", "verduras.hierbas"),
@@ -201,7 +205,7 @@ _RULES: List[Tuple[str, str]] = [
     (r"snack|aperitivo", "aperitivos.patatas"),
 
     # --- Despensa.
-    (r"otras conservas", "conservas.vegetales"),
+    (r"otras conservas", "verduras.conservas"),
     (r"tomates y salsas", "aceites.tomate"),
     (r"^tomates|tomates,? pimiento|pepino|pimientos?$", "verduras.tomates_pimientos"),
     (r"aceite", "aceites.aceites"),
@@ -296,7 +300,7 @@ _RULES: List[Tuple[str, str]] = [
     (r"colonia|perfume", "higiene.colonias"),
     (r"facial|rostro", "higiene.facial"),
     (r"fitoterapia|complementos nutricionales", "higiene.fitoterapia"),
-    (r"parafarmacia|botiquin|preservativo|salud", "higiene.parafarmacia"),
+    (r"parafarmacia|botiquin|preservativo|\bsalud\b", "higiene.parafarmacia"),
     (r"corporal|hidratacion|body|manos|pies|crema", "higiene.hidratacion"),
     (r"accesorios y complementos|cuidado personal", "higiene.complementos"),
 
@@ -317,6 +321,41 @@ _RULES: List[Tuple[str, str]] = [
     (r"refrescos", "bebidas"),
 ]
 
+# Ámbito de la ruta según su primer nivel: una regla solo vale si su familia
+# es del ámbito. Así "Retoca raíces" (cuidado personal) no cae en verduras ni
+# "Acondicionadores y suavizantes" en ropa.
+_DOMAINS = [
+    (re.compile(r"cuidado personal|higiene|cabello|belleza|maquillaje|cuidado facial|perfumeria"
+                r"|parafarmacia|\bsalud\b"), {"higiene", "maquillaje", "bebe"}),
+    (re.compile(r"limpieza|drogueria|hogar"), {"limpieza"}),
+    (re.compile(r"mascota"), {"mascotas"}),
+    (re.compile(r"\bbebe\b|infantil"), {"bebe", "higiene"}),
+    (re.compile(r"bebidas|bodega|agua y refrescos|cervezas|zumos"), {"bebidas", "alcohol", "lacteos"}),
+]
+_NON_FOOD = {"higiene", "maquillaje", "limpieza", "mascotas"}
+_CHAIN_ROOTS = {"consum", "masymas", "hiperber", "dia", "aldi", "mercadona"}
+
+
+def _allowed(segments: List[str]):
+    """Familias permitidas para la ruta (None = todas)."""
+    root = segments[0]
+    if root in _CHAIN_ROOTS:
+        return None  # "Masymas > Labios": sin contexto, cualquier familia
+    for pattern, families in _DOMAINS:
+        if pattern.search(root):
+            return families
+    return "food"
+
+
+def _ok(leaf: str, allowed) -> bool:
+    if not leaf or allowed is None:
+        return True
+    fam = leaf.split(".", 1)[0]
+    if allowed == "food":
+        return fam not in _NON_FOOD
+    return fam in allowed
+
+
 _CONTEXT = [(re.compile(pattern), leaf) for pattern, leaf in _CONTEXT_RULES]
 _COMPILED = [(re.compile(pattern), leaf) for pattern, leaf in _RULES]
 
@@ -335,13 +374,14 @@ def map_category(path: str) -> Optional[str]:
     nivel más específico y "huevos" del padre no se come la leche.
     """
     full = normalize_path(path)
-    for pattern, leaf in _CONTEXT:
-        if pattern.search(full):
-            return leaf or None
     segments = full.split(" > ")
+    allowed = _allowed(segments)
+    for pattern, leaf in _CONTEXT:
+        if _ok(leaf, allowed) and pattern.search(full):
+            return leaf or None
     for start in range(len(segments) - 1, -1, -1):
         text = " > ".join(segments[start:])
         for pattern, leaf in _COMPILED:
-            if pattern.search(text):
+            if _ok(leaf, allowed) and pattern.search(text):
                 return leaf or None
     return None

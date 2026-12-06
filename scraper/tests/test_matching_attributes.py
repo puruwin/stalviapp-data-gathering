@@ -115,7 +115,10 @@ def test_marca_propia_por_datos():
     assert index.is_own_label("Milsani", "aldi")
     assert index.is_own_label("ALTEZA", "hiperber")  # Hiperber y Masymas = un grupo
     assert index.is_own_label("Hacendado", "mercadona")
+    assert index.is_own_label("Dia Láctea", "dia")
     assert not index.is_own_label("Asturiana", "consum")
+    # Marca que solo vende una cadena pero no es suya (bodega pequeña).
+    assert not BrandIndex.build(ROWS + [("consum", "Roixela")]).is_own_label("Roixela", "consum")
 
 
 def test_marca_desde_nombre_mercadona():

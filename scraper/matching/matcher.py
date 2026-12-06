@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
-from .attributes import Attributes, token_overlap, variant_conflicts
+from .attributes import Attributes, token_jaccard, token_overlap, variant_conflicts
 from .brands import chain_group
 
 IDENTICO = "identico"
@@ -34,6 +34,10 @@ MAX_FORMAT_RATIO = 6.0
 # Parte del nombre (sin marca ni envase) que deben compartir: corta los
 # falsos positivos del embedding ("Batido al cacao" frente a "Leche desnatada").
 MIN_TOKEN_OVERLAP = 0.5
+# Sustitutos sin el mismo artículo detrás: el nombre debe coincidir más
+# ("vino blanco de mesa" frente a "vino blanco albariño": 0,5, fuera; "chocolate
+# a la taza caramelo" frente a "… biscuit": 0,5, fuera).
+MIN_TOKEN_JACCARD_EQUIVALENTE = 0.6
 
 
 def family(category: str) -> str:
@@ -104,8 +108,11 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
     if not compatible:
         return Verdict(None, "formato")
     same_brand = bool(a.brand) and a.brand == b.brand
+    jaccard = token_jaccard(a.attrs.tokens, b.attrs.tokens)
     if same_brand and not a.own_label and same_size and cosine >= MIN_COSINE_IDENTICO:
         return Verdict(IDENTICO, "marca+formato")
+    if jaccard < MIN_TOKEN_JACCARD_EQUIVALENTE:
+        return Verdict(None, "nombre (equivalente)")
     if same_brand and not a.own_label and cosine >= MIN_COSINE_EQUIVALENTE:
         # Misma marca de fabricante en otro tamaño: comparable por €/ud.
         return Verdict(EQUIVALENTE, "marca, otro formato")

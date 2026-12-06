@@ -225,6 +225,13 @@ def core_tokens(name: str, brand: Optional[str] = None) -> FrozenSet[str]:
     return frozenset(words)
 
 
+def token_jaccard(a: FrozenSet[str], b: FrozenSet[str]) -> float:
+    """Jaccard: penaliza las palabras que solo tiene un lado (sabor, variedad)."""
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
 def token_overlap(a: FrozenSet[str], b: FrozenSet[str]) -> float:
     """Solapamiento sobre el conjunto menor (1.0 si uno contiene al otro)."""
     if not a or not b:

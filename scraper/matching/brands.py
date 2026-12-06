@@ -4,9 +4,11 @@ Mercadona no publica la marca (brand es NULL en todo su catálogo) y la lleva
 dentro del nombre: "Leche semidesnatada Asturiana". Se detecta buscando en el
 nombre las marcas conocidas del resto de cadenas más las propias de Mercadona.
 
-Marca blanca frente a marca de fabricante se decide con los datos: una marca
-que solo vende una cadena es marca propia de esa cadena (Hacendado, Milsani,
-Alteza en el grupo Aktios…). Las que venden dos cadenas o más son de fabricante.
+Marca blanca: lista explícita por cadena (Hacendado, Consum, Kyrey, Dia…,
+Alteza y Selex en el grupo Aktios). Deducirla de los datos ("solo la vende una
+cadena") falla: muchas bodegas y marcas pequeñas solo están en una cadena y no
+son marca blanca (Roixela frente a un Albariño). En Aldi casi todo es marca
+propia, así que allí sí vale "marca que solo vende Aldi".
 """
 
 from __future__ import annotations
@@ -22,6 +24,15 @@ from .attributes import plain
 # rellena brand. Hiperber y Masymas son el mismo grupo: cuentan como una cadena.
 MERCADONA_OWN = ("hacendado", "deliplus", "bosque verde", "compy", "solcare", "steinburg", "sisbela")
 CHAIN_GROUP = {"hiperber": "aktios", "masymas": "aktios"}
+# Marcas propias por grupo de cadenas (revisado con las 25 marcas más
+# frecuentes de cada cadena, 2026-12-06). Dia usa submarcas "dia …".
+OWN_LABELS = {
+    "mercadona": set(MERCADONA_OWN),
+    "consum": {"consum", "consum kids", "consum bio", "kyrey"},
+    "dia": {"imaqe", "gran dia", "seleccion de dia", "el molino de dia", "dia"},
+    "aktios": {"alteza", "selex"},
+}
+ALIASES = {"g blanca": "gallina blanca"}
 # Ruido en brand que no es una marca.
 NOT_BRANDS = {"", "varios", "generico", "sin marca", "otros", "granel"}
 
@@ -30,6 +41,7 @@ def normalize_brand(brand: Optional[str]) -> Optional[str]:
     text = plain(brand)
     text = re.sub(r"[^\w' ]+", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
+    text = ALIASES.get(text, text)
     return None if text in NOT_BRANDS else text
 
 
@@ -56,9 +68,16 @@ class BrandIndex:
         return index
 
     def is_own_label(self, brand: Optional[str], market: str) -> bool:
-        """Marca blanca de la cadena: solo la vende ese grupo de cadenas."""
+        """Marca blanca de la cadena (lista explícita; en Aldi, exclusiva de Aldi)."""
         key = normalize_brand(brand)
-        return bool(key) and self.chains.get(key, set()) == {chain_group(market)}
+        if not key:
+            return False
+        group = chain_group(market)
+        if key in OWN_LABELS.get(group, ()):
+            return True
+        if group == "dia" and key.startswith("dia "):
+            return True
+        return group == "aldi" and self.chains.get(key, set()) == {"aldi"}
 
     def from_name(self, name: str) -> Optional[str]:
         """Marca más larga (en palabras) que aparece entera en el nombre."""
