@@ -27,15 +27,16 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from matching.attributes import extract  # noqa: E402
-from matching.brands import BrandIndex, chain_group  # noqa: E402
+from matching.brands import BrandIndex, brand_family, chain_group  # noqa: E402
 from matching.categories import map_category  # noqa: E402
-from matching.matcher import EQUIVALENTE, IDENTICO, Item, build_groups, family, judge  # noqa: E402
+from matching.matcher import VARIANT_WORDS, EQUIVALENTE, IDENTICO, Item, build_groups, family, judge  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger("match")
 
 # Vecinos por producto y cadena destino, y coseno mínimo para ser candidato.
 TOP_K = 5
+MAX_NAME_BLOCK = 60  # bloques mayores son nombres genéricos ("leche"): ya los cubre el top-K
 MIN_CANDIDATE_COSINE = 0.70
 
 
@@ -165,6 +166,23 @@ def _candidate_edges(items: Dict[str, Item]) -> List[Tuple[str, str, float]]:
                     for i in col:
                         if sims[i, j] >= MIN_CANDIDATE_COSINE:
                             edges.append((chains[ca][i], chains[cb][j], float(sims[i, j])))
+    # Misma marca (o fabricante) y mismo nombre en la misma familia: se comparan
+    # siempre, aunque el embedding los separe (Danacol, caldos Gallina Blanca:
+    # coseno 0,5-0,6 entre cadenas que redactan distinto).
+    by_name: Dict[tuple, List[str]] = defaultdict(list)
+    for it in items.values():
+        if it.brand and it.master_category:
+            maker, words = brand_family(it.brand)
+            tokens = it.attrs.tokens - words - VARIANT_WORDS
+            if tokens:
+                by_name[(maker, family(it.master_category), tokens)].append(it.id)
+    for ids in by_name.values():
+        if 1 < len(ids) <= MAX_NAME_BLOCK and len({items[i].market for i in ids}) > 1:
+            for i in range(len(ids)):
+                for j in range(i + 1, len(ids)):
+                    a, b = items[ids[i]], items[ids[j]]
+                    if a.market != b.market:
+                        edges.append((a.id, b.id, float(np.dot(a.embedding, b.embedding))))
     by_ean: Dict[str, List[str]] = defaultdict(list)
     for it in items.values():
         if it.attrs.ean and len(it.attrs.ean.lstrip("0")) >= 8:

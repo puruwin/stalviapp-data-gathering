@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, Optional, Set, Tuple
+from typing import Dict, FrozenSet, Iterable, Optional, Set, Tuple
 
 from .attributes import plain
 
@@ -131,6 +131,13 @@ def same_maker(a: Optional[str], b: Optional[str]) -> bool:
     if not a or not b:
         return False
     return _MAKER_OF.get(a, a) == _MAKER_OF.get(b, b)
+
+
+def brand_family(brand: str) -> Tuple[str, FrozenSet[str]]:
+    """(fabricante, palabras de todas sus marcas): "danacol" → ("danone", {danone, danacol, …})."""
+    maker = _MAKER_OF.get(brand, brand)
+    names = {maker} | MAKERS.get(maker, set())
+    return maker, frozenset(w for n in names for w in n.split())
 
 
 def same_brand(a: Optional[str], b: Optional[str]) -> bool:
