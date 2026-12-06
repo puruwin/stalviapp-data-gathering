@@ -16,7 +16,7 @@ con TODOS sus miembros, para que A≈B y B≈C no arrastren C hasta A.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
 from .attributes import Attributes, token_overlap, variant_conflicts
 from .brands import chain_group
@@ -63,6 +63,11 @@ class Verdict:
     reason: str
 
 
+def _generic(item: Item) -> bool:
+    """Marca blanca de su cadena o sin marca."""
+    return item.own_label or not item.brand
+
+
 def _formats_compatible(a: Item, b: Item) -> Tuple[bool, bool]:
     """(misma base o desconocida, mismo tamaño)."""
     fa, fb = a.attrs.format, b.attrs.format
@@ -104,10 +109,11 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
     if same_brand and not a.own_label and cosine >= MIN_COSINE_EQUIVALENTE:
         # Misma marca de fabricante en otro tamaño: comparable por €/ud.
         return Verdict(EQUIVALENTE, "marca, otro formato")
-    if a.brand and b.brand and not same_brand and not (a.own_label or b.own_label):
-        # Dos marcas de fabricante distintas (Pascual frente a Puleva) no son
-        # sustitutos para el MVP: el usuario que pide una marca la quiere a ella.
-        return Verdict(None, "marcas de fabricante distintas")
+    if not (_generic(a) and _generic(b)):
+        # Equivalente = marca blanca o producto sin marca (fruta, carne al
+        # corte) frente a otro igual. Una marca de fabricante (Puleva, Pascual)
+        # no se sustituye por otra ni por marca blanca: quien la pide la quiere.
+        return Verdict(None, "marca de fabricante")
     if same_leaf and cosine >= MIN_COSINE_EQUIVALENTE:
         return Verdict(EQUIVALENTE, "tipo+variante")
     return Verdict(None, "similitud")
@@ -120,14 +126,15 @@ class Group:
 
 
 def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]],
-                 tier: str) -> List[Group]:
+                 tier: str, vetoes: Optional[Set[FrozenSet[str]]] = None) -> List[Group]:
     """Agrupa por enlace completo los pares que ``judge`` acepta en ``tier``.
 
     edges: (id_a, id_b, coseno) candidatos, en cualquier orden. Los pares con
     el mismo EAN deben venir también como arista (con coseno 1.0). Se procesan de
     mayor a menor coseno. En ``identico`` cada grupo tiene como mucho un
     producto por cadena (Hiperber y Masymas cuentan aparte: son tiendas
-    distintas aunque compartan catálogo).
+    distintas aunque compartan catálogo). ``vetoes``: pares marcados por los
+    usuarios como "no es equivalente"; nunca acaban en el mismo grupo.
     """
     cosine: Dict[Tuple[str, str], float] = {}
     for a, b, c in edges:
@@ -135,7 +142,11 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
             key = (a, b) if a < b else (b, a)
             cosine[key] = max(c, cosine.get(key, -1.0))
 
+    vetoes = vetoes or set()
+
     def accepted(a: str, b: str) -> bool:
+        if frozenset((a, b)) in vetoes:
+            return False
         key = (a, b) if a < b else (b, a)
         c = cosine.get(key)
         if c is None:

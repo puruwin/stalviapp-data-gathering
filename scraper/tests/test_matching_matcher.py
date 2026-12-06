@@ -58,6 +58,14 @@ def test_variante_veta():
 
 def test_marcas_de_fabricante_distintas_no_son_equivalentes():
     assert judge(ASTURIANA_DIA, PULEVA_CONSUM, 0.95).tier is None
+    # Ni marca de fabricante frente a marca blanca.
+    assert judge(ASTURIANA_DIA, MILSANI, 0.95).tier is None
+
+
+def test_sin_marca_es_generico():
+    a = item("f1", "mercadona", "Plátano de Canarias", None, 2.1, 2.1, "kg", cat="frutas.platanos")
+    b = item("f2", "dia", "Plátano de Canarias granel 1 Kg aprox.", None, 2.3, 2.3, "kg", cat="frutas.platanos")
+    assert judge(a, b, 0.92).tier == EQUIVALENTE
 
 
 def test_otra_categoria_no_empareja():
@@ -99,3 +107,9 @@ def test_tokens_de_nombre():
     assert core_tokens("Leche Desnatada, Brick 1 L", "Alteza") == {"leche", "desnatada"}
     assert core_tokens("Leche desnatada Hacendado", "hacendado") == {"leche", "desnatada"}
     assert core_tokens("Aceitunas rellenas de anchoa 3 x 50 g") == {"aceituna", "rellena", "anchoa"}
+
+
+def test_veto_de_usuario_separa_el_par():
+    items = {i.id: i for i in (HACENDADO, MILSANI)}
+    assert build_groups(items, [("m2", "a1", 0.96)], EQUIVALENTE)
+    assert build_groups(items, [("m2", "a1", 0.96)], EQUIVALENTE, {frozenset(("m2", "a1"))}) == []
