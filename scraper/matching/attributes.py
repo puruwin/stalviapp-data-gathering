@@ -61,7 +61,7 @@ def reference_unit(unit: Optional[str]) -> Optional[Tuple[str, float]]:
 VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "grasa": {
         r"\bsemi[ -]?desnatad[ao]s?\b": "semidesnatada",
-        r"\bdesnatad[ao]s?\b": "desnatada",
+        r"\bdesnatad[ao]s?\b|\b0 ?% ?(m\.? ?g|materia grasa)": "desnatada",
         r"\bentera?s?\b": "entera",
     },
     "lactosa": {r"\bsin lactosa\b|\bs/ ?lactosa\b": "sin", r"\b0 ?% lactosa\b": "sin"},
@@ -74,6 +74,9 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? (en )?sal\b|\bmenos sal\b": "baja"},
     "cascara": {r"\bsin cascara\b|\bpelad[oa]s?\b": "sin", r"\bcon cascara\b": "con"},
     "fiambre": {r"\bfiambre\b": "si"},
+    "liquido": {r"\bliquid[oa]s?\b|\bpara beber\b": "si"},
+    "oliva_variedad": {r"\barbequina\b": "arbequina", r"\bpicual\b": "picual", r"\bhojiblanca\b": "hojiblanca",
+                       r"\bcornicabra\b": "cornicabra"},
     "casero": {r"\bcaser[oa]s?\b": "si"},
     "antical": {r"\bantical\b": "si"},
     "dulzor": {r"\bsemi ?(dulce|seco)\b": "semi"},
@@ -96,7 +99,8 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "vino_estilo": {r"\baguja\b|\bfrizzante\b|\bespumos[oa]\b": "burbuja", r"\bbrut\b": "brut"},
     # Líneas y versiones que la marca vende como otro producto.
     "linea": {r"\bthins\b": "thins", r"\bdoble crema\b": "doble crema",
-              r"\bblanqueante\b": "blanqueante", r"\bradler\b": "radler", r"\bbicapa\b": "bicapa"},
+              r"\bblanqueante\b": "blanqueante", r"\bipa\b": "ipa", r"\btostada\b": "tostada", r"\bpink\b": "pink",
+              r"\baqua\b": "aqua", r"\bsalvaje\b": "salvaje", r"\bradler\b": "radler", r"\bbicapa\b": "bicapa"},
     "mini": {r"\bmini": "si"},
     "relleno": {r"\brellen[oa]s?\b": "si"},
     "alcohol": {r"\b0[.,]0([.,]0)?\b|\b000\b|\bsin alcohol\b|\bcero alcohol\b|\btostada 0\b": "sin"},
@@ -122,7 +126,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"casero", "crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"cero", "liquido", "oliva_variedad", "casero", "crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
@@ -273,10 +277,22 @@ def variants(name: str) -> Dict[str, str]:
         found["anos"] = years[1]
     # % de cacao: 55 % y 85 % no se sustituyen. Grupo de valor: si un lado no
     # lo dice, no consta.
-    if "cacao" in text or "chocolate" in text or "negro" in text:
-        cacao = re.search(r"\b(\d{2}) ?%(?! ?(?:mg|materia grasa|menos|mas|azucar|gratis))", text)
-        if cacao:
-            found["cacao"] = cacao[1]
+    # Porcentaje que define el producto: cacao 55/72/85 %, pavo 93/95 %,
+    # integral 50/100 %. Grupo de valor: si un lado no lo dice, no consta.
+    pct = re.search(r"(?<![\d+])\b([1-9]\d{1,2}) ?%(?! ?(?:mg|materia grasa|menos|mas|azucar|gratis|extra|de regalo))", text)
+    if pct:
+        found["porcentaje"] = pct[1]
+    # "0 %" / "00 %" / "0% 0%": versión sin azúcar o desnatada, otro producto.
+    if (re.search(r"(?<![\d.,])\b0{1,2} ?%(?! ?(m\.? ?g|materia grasa))", text)
+            and "azucar" not in text and "grasa" not in found):
+        found["cero"] = "si"
+    # Edad en cosmética: Expert 45+ ≠ 55+.
+    age = re.search(r"\b([2-7]\d) ?\+", text)
+    if age:
+        found["edad"] = age[1]
+    # "Gallina Blanca" no es vino blanco: el color solo cuenta en vinos.
+    if "vino_color" in found and not re.search(r"\b(vinos?|cava|sangria|lambrusco|verdejo|albarino|rioja|ribera)\b", text):
+        del found["vino_color"]
     return found
 
 
@@ -297,7 +313,7 @@ STOPWORDS = frozenset("""
 de del la las el los y con sin en al a para por e o u x
 brik brick botella botellin lata latas pack paquete bote tarro bolsa caja bandeja malla
 unidad unidades ud uds u g gr kg ml cl l lt litro litros aprox granel formato
-refresco bebida lactea original sabor peso aproximado manojo doypack frasco set d
+refresco bebida lactea original peso aproximado manojo doypack frasco set d
 """.split())
 
 

@@ -207,3 +207,15 @@ def test_variantes_ronda_13():
     assert variant_conflicts(variants("Aceitunas negras hueso 185 g"), variants("Aceitunas negras sin hueso"))
     assert variant_conflicts(variants("Vino blanco semi dulce Rioja"), variants("Vino blanco Rioja"))
     assert variant_conflicts(variants("Fiambre pechuga de pavo"), variants("Pechuga de pavo lonchas"))
+
+
+def test_variantes_ronda_17():
+    from matching.attributes import variant_conflicts, variants
+    assert variant_conflicts(variants("Mermelada de fresa 0%"), variants("Mermelada de fresa"))
+    assert variant_conflicts(variants("Pechuga de pavo 93%"), variants("Pechuga de pavo 95%"))
+    assert variant_conflicts(variants("Crema Expert 45+"), variants("Crema Expert 55+"))
+    assert "vino_color" not in variants("Caldo de pollo Gallina Blanca")
+    assert variants("Vino blanco Rioja")["vino_color"] == "blanco"
+    assert variants("Leche 0% MG")["grasa"] == "desnatada"
+    assert "cero" not in variants("Leche 0% MG")
+    assert variant_conflicts(variants("Cerveza Artesana IPA"), variants("Cerveza Artesana"))
