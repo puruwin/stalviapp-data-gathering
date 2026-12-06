@@ -72,6 +72,9 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
     "integral": {r"\bintegral(es)?\b": "si"},
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
+    "calcio": {r"\bcon calcio\b|\b\+ ?calcio\b": "si"},
+    "chocolate": {r"chocolate blanco": "blanco", r"chocolate negro|\bnegro \d+ ?%": "negro",
+                  r"chocolate con leche": "leche"},
     "ligero": {r"\b(ligera?|light|lite)\b": "si"},
     "vino_color": {r"\btint[oa]s?\b": "tinto", r"\bblanc[oa]s?\b": "blanco", r"\brosad[oa]s?\b": "rosado"},
     "vino_estilo": {r"\baguja\b": "aguja", r"\bespumos[oa]\b|\bfrizzante\b": "espumoso",
@@ -86,7 +89,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal"})
+PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio"})
 
 
 def plain(text: Optional[str]) -> str:

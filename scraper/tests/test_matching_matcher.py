@@ -124,7 +124,7 @@ def test_sabor_o_variedad_distinta_no_es_equivalente():
 def test_ean_contradictorio_no_es_identico():
     a = item("e1", "consum", "Gel Sanex Zero Hidratante 600 ml", "SANEX", 3.5, 5.83, "l", ean="8718951000000")
     b = item("e2", "hiperber", "Gel Sanex Dermoprotector 550ML", "SANEX", 3.3, 6.0, "l", ean="8718951000000")
-    assert judge(a, b, 0.9).reason == "ean contradictorio:formato"
+    assert judge(a, b, 0.9).reason.startswith("ean contradictorio")
     c = item("e3", "masymas", "Ambientador Recambio Ropa Limpia 250 ml", "Atmosphere", ean="8400000000001")
     d = item("e4", "consum", "Ambientador Recambio Ropa Limpia 250 ml", "Fraganzza", ean="8400000000001")
     assert judge(c, d, 0.99).tier is None
@@ -143,3 +143,21 @@ def test_mismo_sabor_con_otro_extra_no_es_equivalente():
     a = item("k1", "consum", "Chocolate Milka con leche 250 g", "MILKA", 3.5, 14, "kg", cat="dulces.chocolates")
     b = item("k2", "dia", "Chocolate Milka con leche y almendras 100 g", "Milka", 1.5, 15, "kg", cat="dulces.chocolates")
     assert judge(a, b, 0.95).tier is None
+
+
+def test_ean_tolera_grafias_unidades_y_promociones():
+    a = item("g1", "masymas", "Queso Mezcla Semicurado Lonchas 200 g", "Garcia Baquero", ean="8410000000011")
+    b = item("g2", "consum", "Queso Mezcla Semi Lonchas 200 g", "G BAQUERO", ean="8410000000011")
+    assert judge(a, b, 0.8).tier == IDENTICO
+    c = item("g3", "hiperber", "Actimel Natural 12UD", "DANONE", ean="8410000000028")
+    d = item("g4", "consum", "Actimel Natural 12x100 g", "DANONE", ean="8410000000028")
+    assert judge(c, d, 0.8).tier == IDENTICO
+    e = item("g5", "consum", "Detergente Polvo 30+6 lavados", "ARIEL", ean="8410000000035")
+    f = item("g6", "masymas", "Detergente Polvo 30 Lavados", "Ariel", ean="8410000000035")
+    assert judge(e, f, 0.8).tier == IDENTICO
+
+
+def test_ean_con_variante_distinta_no_es_identico():
+    a = item("o1", "hiperber", "Bebida de Avena 1L", "ALTEZA", ean="8480024000001")
+    b = item("o2", "masymas", "Bebida de Avena con Calcio, Brick 1 L", "Alteza", ean="8480024000001")
+    assert judge(a, b, 0.95).tier != IDENTICO

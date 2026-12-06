@@ -15,10 +15,12 @@ con TODOS sus miembros, para que A≈B y B≈C no arrastren C hasta A.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
-from .attributes import Attributes, token_jaccard, token_overlap, variant_conflicts
+from .attributes import Attributes, plain, token_jaccard, token_overlap, variant_conflicts
 from .brands import chain_group
 
 IDENTICO = "identico"
@@ -27,7 +29,8 @@ EQUIVALENTE = "equivalente"
 # Umbrales provisionales: se fijan con el conjunto de evaluación.
 MIN_COSINE_IDENTICO = 0.80
 MIN_COSINE_EQUIVALENTE = 0.85
-FORMAT_TOLERANCE = 0.05
+FORMAT_TOLERANCE = 0.03   # 250 g frente a 262 g ya es otro formato
+EAN_FORMAT_TOLERANCE = 0.15  # con el mismo EAN, el catálogo puede ir desfasado (380/400 ml)
 # En equivalentes se admite otro tamaño, pero no saltos absurdos (un sobre
 # frente a un saco): como mucho este factor entre formatos.
 MAX_FORMAT_RATIO = 6.0
@@ -70,6 +73,34 @@ class Verdict:
     reason: str
 
 
+_PROMO = re.compile(r"\+|gratis|regalo|\bmin\b|aprox|€/kg|e/kg|granel")
+
+
+def brands_compatible(a: Optional[str], b: Optional[str]) -> bool:
+    """Misma marca con otra grafía o submarca ("nat valley"/"nature valley")."""
+    if not a or not b or a == b or a in b or b in a:
+        return True
+    if a.split()[0] == b.split()[0]:
+        return True
+    return SequenceMatcher(None, a, b).ratio() >= 0.75
+
+
+def _ean_clash(a: Item, b: Item, cosine: float) -> str:
+    """Motivo por el que dos productos con el mismo EAN no parecen el mismo, o ""."""
+    if not brands_compatible(a.brand, b.brand):
+        return "marca"
+    fa, fb = a.attrs.format, b.attrs.format
+    if (fa and fb and fa.base == fb.base and a.attrs.format_reliable and b.attrs.format_reliable
+            and not _PROMO.search(plain(a.name)) and not _PROMO.search(plain(b.name))
+            and not fa.close_to(fb, EAN_FORMAT_TOLERANCE)):
+        return "formato"
+    if variant_conflicts(a.attrs.variants, b.attrs.variants):
+        return "variante"
+    if token_overlap(a.attrs.tokens, b.attrs.tokens) < 0.34 and cosine < 0.85:
+        return "nombre"
+    return ""
+
+
 def _generic(item: Item) -> bool:
     """Marca blanca de su cadena o sin marca."""
     return item.own_label or not item.brand
@@ -93,19 +124,20 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
         return Verdict(None, "misma cadena")
     same_ean = bool(a.attrs.ean) and a.attrs.ean.lstrip("0") == (b.attrs.ean or "").lstrip("0")
     if same_ean:
-        # El EAN manda, salvo que los datos se contradigan: hay EAN repetidos
-        # entre artículos distintos (Fraganzza/Atmosphere, Sanex 600/550 ml).
-        brands_clash = a.brand and b.brand and a.brand != b.brand
-        fa, fb = a.attrs.format, b.attrs.format
-        size_clash = (fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
-                      and not fa.close_to(fb, FORMAT_TOLERANCE))
-        if brands_clash:
-            return Verdict(None, "ean contradictorio:marca")
-        if size_clash:
-            return Verdict(None, "ean contradictorio:formato")
-        if token_overlap(a.attrs.tokens, b.attrs.tokens) < 0.34:
-            return Verdict(None, "ean contradictorio:nombre")
-        return Verdict(IDENTICO, "ean")
+        # El EAN manda salvo contradicción clara: hay EAN repetidos entre
+        # artículos distintos (Sanex 600/550 ml, avena normal/con calcio). Las
+        # grafías de marca ("g baquero"/"garcia baquero"), las unidades
+        # distintas (12 ud / 1,2 kg) y las promociones no cuentan como choque.
+        clash = _ean_clash(a, b, cosine)
+        if not clash:
+            return Verdict(IDENTICO, "ean")
+        rest = _judge_without_ean(a, b, cosine)
+        return rest if rest.tier else Verdict(None, f"ean contradictorio:{clash}")
+    return _judge_without_ean(a, b, cosine)
+
+
+def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
+    """Veredicto por categoría, variante, nombre, marca y formato."""
     if not a.master_category or not b.master_category:
         return Verdict(None, "sin categoria")
     if family(a.master_category) != family(b.master_category):
