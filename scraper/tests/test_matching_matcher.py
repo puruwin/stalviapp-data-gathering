@@ -194,9 +194,26 @@ def test_ean_con_nombres_sin_relacion_no_es_identico():
 
 
 def test_tonos_distintos_con_el_mismo_ean():
-    a = item("q1", "consum", "Lifter Plump&Glow 110 1 U", "MAYBELLINE", ean="3600531000001")
-    b = item("q2", "masymas", "Lifter Plump&Glow 129, Unidad 1 Unidad", "Maybelline", ean="3600531000001")
+    a = item("q1", "consum", "Lifter Plump&Glow 110 1 U", "MAYBELLINE", ean="3600531000001", cat="maquillaje.labios")
+    b = item("q2", "masymas", "Lifter Plump&Glow 129, Unidad 1 Unidad", "Maybelline", ean="3600531000001",
+             cat="maquillaje.labios")
     assert judge(a, b, 0.95).tier is None
+    # Mismo tono escrito de otra forma.
+    c = item("q5", "consum", "Brow Tattoo Nº2", "MAYBELLINE", ean="3600531000002", cat="maquillaje.ojos")
+    d = item("q6", "masymas", "Brow Tattoo 02", "Maybelline", ean="3600531000002", cat="maquillaje.ojos")
+    assert judge(c, d, 0.95).tier == IDENTICO
+
+
+def test_numeros_fuera_de_cosmetica_no_son_tonos():
+    a = item("q7", "consum", "Té verde Hornimans 25 bolsitas", "HORNIMANS", ean="8410000000001")
+    b = item("q8", "hiperber", "Té verde Hornimans 20", "Hornimans", ean="8410000000001")
+    assert judge(a, b, 0.95).tier == IDENTICO
+
+
+def test_misma_marca_y_tamano_con_otro_nombre_sigue_siendo_identico_por_ean():
+    a = item("q9", "consum", "Aceite spray Airfryer 200 ml", "La Masía", ean="8410000000002")
+    b = item("q10", "hiperber", "Spray Freidora de Aire 200 ml", "La Masía", ean="8410000000002")
+    assert judge(a, b, 0.6).tier == IDENTICO
 
 
 def test_recambio_no_es_maquinilla():

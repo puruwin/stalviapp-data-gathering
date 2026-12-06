@@ -68,14 +68,14 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
         r"\bsin azucar(es)?( anadidos?)?\b": "sin", r"\bzero\b": "sin", r"\b0 ?% azucar": "sin",
         r"\blight\b": "sin",
     },
-    "cafeina": {r"\bdescafeinad[ao]\b|\bdescaffeinato\b": "sin", r"\bsin cafeina\b": "sin"},
+    "cafeina": {r"\bdescafein(ad[ao]|\.)|\bdescaffeinato\b|\bzero zero\b": "sin", r"\bsin cafeina\b": "sin"},
     "sal": {r"\bsin sal\b": "sin", r"\bbajo en sal\b": "baja", r"\bbaja en sal\b": "baja"},
     "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
     "integral": {r"\bintegral(es)?\b": "si"},
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
     "recambio": {r"\brecambios?\b|\bcuchillas\b|\bhojas de afeitar\b": "si"},
     "picante": {r"\bpicantes?\b": "si"},
-    "proteina": {r"\bprotein(a|as|e)?\b": "si"},
+    "proteina": {r"protein(a|as|e)?\b": "si"},
     "atun_tipo": {r"\bventresca\b(?!.*merluza)": "ventresca", r"bonito del norte": "bonito"},
     "cerdo_tipo": {r"\biberic[oa]\b": "iberico", r"\bduroc\b": "duroc"},
     "calcio": {r"\bcon calcio\b|\b\+ ?calcio\b": "si"},
@@ -190,10 +190,18 @@ def resolve_format(name: str, price=None, price_per_unit=None, unit=None) -> Tup
     return (by_name or by_price), bool(by_name or by_price)
 
 
+# Cosas que se cuentan: "25 bolsitas" es cantidad, no tono.
+_COUNTED = r"(bolsitas?|sobres?|capsulas?|pastillas?|toallitas?|rollos?|piezas?|filtros?|lavados?|uds?|unidades|pa[nñ]ales)"
 _TONE = re.compile(
     r"\bn[o°]\.? ?(\d+(?:[.,]\d+)?)\b"
-    r"|(?<![\d.,x])\b(\d{2,3}(?:[.,]\d{1,2})?|\d[.,]\d{1,2})\b(?!\s*(?:%|(?:x|" + _UNIT[1:-1] + r")\b))"
+    r"|(?<![\d.,x/+])\b(\d{2,3}(?:[.,]\d{1,2})?|\d[.,]\d{1,2})\b"
+    r"(?!\s*(?:%|\+|/|(?:x|" + _UNIT[1:-1] + r"|" + _COUNTED + r")\b))"
 )
+
+
+def _tone_key(value: str) -> str:
+    """Nº2 = 02 = 002, 7.0 = 7, 2.10 = 2.1."""
+    return f"{float(value.replace(',', '.')):g}"
 
 
 def tones(name: str) -> FrozenSet[str]:
@@ -201,8 +209,7 @@ def tones(name: str) -> FrozenSet[str]:
     text = plain(name)
     found = set()
     for m in _TONE.finditer(text):
-        value = (m[1] or m[2]).replace(",", ".")
-        found.add(value)
+        found.add(_tone_key(m[1] or m[2]))
     return frozenset(found)
 
 

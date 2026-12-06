@@ -103,13 +103,30 @@ def _ean_clash(a: Item, b: Item, cosine: float) -> str:
         return "variante"
     if (set(va) ^ set(vb)) & EAN_STRICT_PRESENCE:
         return "variante"
-    if a.attrs.tones and b.attrs.tones and not (a.attrs.tones & b.attrs.tones):
+    if _tone_clash(a, b):
         return "tono"
     # Nombres que no se parecen en nada con el mismo EAN: mayonesa chili y
     # vegana, pan hot-dog normal y brioche.
+    # Pero misma marca y mismo tamaño fiable con otro nombre es lo normal
+    # (Spray Airfryer / Freidora de aire, Colorvive / Color Vive).
     if cosine < 0.85 and token_jaccard(a.attrs.tokens, b.attrs.tokens) < 0.3:
-        return "nombre"
+        same_size = (fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
+                     and fa.base == fb.base and fa.close_to(fb, EAN_FORMAT_TOLERANCE))
+        if not (a.brand and a.brand == b.brand and same_size):
+            return "nombre"
     return ""
+
+
+# Solo en estas categorías un número suelto es un tono o color (labial 110,
+# tinte 6.15); en el resto suele ser cantidad (Finish 34+34, té 25 bolsitas).
+_TONE_CATEGORIES = ("maquillaje", "higiene.tintes", "higiene.unas")
+
+
+def _tone_clash(a: Item, b: Item) -> bool:
+    cats = (a.master_category or "", b.master_category or "")
+    if not any(c.startswith(_TONE_CATEGORIES) for c in cats):
+        return False
+    return bool(a.attrs.tones and b.attrs.tones and not (a.attrs.tones & b.attrs.tones))
 
 
 def _generic(item: Item) -> bool:
@@ -167,7 +184,7 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
         return Verdict(None, "variante:" + ",".join(sorted(conflicts)))
     if token_overlap(a.attrs.tokens, b.attrs.tokens) < MIN_TOKEN_OVERLAP:
         return Verdict(None, "nombre")
-    if a.attrs.tones and b.attrs.tones and not (a.attrs.tones & b.attrs.tones):
+    if _tone_clash(a, b):
         return Verdict(None, "tono")
     compatible, same_size = _formats_compatible(a, b)
     if not compatible:
@@ -203,7 +220,8 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
     """Agrupa por enlace completo los pares que ``judge`` acepta en ``tier``.
 
     edges: (id_a, id_b, coseno) candidatos, en cualquier orden. Los pares con
-    el mismo EAN deben venir también como arista (con coseno 1.0). Se procesan de
+    el mismo EAN deben venir también como arista, con su coseno real (el veto
+    por nombre lo usa). Se procesan de
     mayor a menor coseno. En ``identico`` cada grupo tiene como mucho un
     producto por cadena (Hiperber y Masymas cuentan aparte: son tiendas
     distintas aunque compartan catálogo). ``vetoes``: pares marcados por los

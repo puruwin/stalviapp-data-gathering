@@ -172,7 +172,10 @@ def _candidate_edges(items: Dict[str, Item]) -> List[Tuple[str, str, float]]:
     for ids in by_ean.values():
         for i in range(len(ids)):
             for j in range(i + 1, len(ids)):
-                edges.append((ids[i], ids[j], 1.0))
+                # Coseno real: el veto por nombre de _ean_clash lo necesita.
+                ea, eb = items[ids[i]].embedding, items[ids[j]].embedding
+                c = float(np.dot(ea, eb)) if ea is not None and eb is not None else 1.0
+                edges.append((ids[i], ids[j], c))
     return edges
 
 

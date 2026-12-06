@@ -149,8 +149,22 @@ def test_tonos():
     from matching.attributes import tones
     assert tones("Lifter Plump&Glow 110 Labial") == {"110"}
     assert tones("Tinte Color Sensation 6.15") == {"6.15"}
+    assert tones("Tinte 6.35") != tones("Tinte 6.15")
     assert tones("Lifter Gloss Plump nº5 Rellenador") == {"5"}
     assert tones("Leche entera 1 L") == frozenset()
     assert tones("Yogur 4 x 125 g") == frozenset()
     assert tones("Chocolate negro 70% 100 g") == frozenset()
     assert tones("Pan de molde 460G") == frozenset()
+    assert tones("Garnier Olia 7.0") == tones("Olia Nº7 Rubio") == {"7"}
+    assert tones("Lifter Lipstick 004") == {"4"}
+    assert tones("Color Sensation 2.10") == {"2.1"}
+    assert tones("Finish Quantum 34+34") == frozenset()
+    assert tones("Té verde 25 bolsitas") == frozenset()
+    assert tones("Palette 1/00") == frozenset()
+
+
+def test_variantes_abreviadas():
+    from matching.attributes import variants
+    assert variants("Choco Chocoprotein 200 g")["proteina"] == "si"
+    assert variants("Café Descafein. 250 g")["cafeina"] == "sin"
+    assert variants("Coca-Cola Zero Zero 33 cl")["cafeina"] == "sin"
