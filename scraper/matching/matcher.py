@@ -75,7 +75,7 @@ class Verdict:
     reason: str
 
 
-EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "cafeina"})
+EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "cafeina", "vino_estilo", "linea"})
 _PROMO = re.compile(r"\+|gratis|regalo|\bmin\b|aprox|€/kg|e/kg|granel")
 
 
@@ -152,6 +152,13 @@ def _name_sizes_match(a: Item, b: Item) -> bool:
                for x in _name_sizes(a) for y in _name_sizes(b))
 
 
+def _tokens_without_brands(a: Item, b: Item):
+    """Quita de ambos nombres las palabras de las dos marcas: Consum pone
+    marca "danone" y "Danacol" en el nombre; Dia, marca "danacol"."""
+    words = set((a.brand or "").split()) | set((b.brand or "").split())
+    return a.attrs.tokens - words, b.attrs.tokens - words
+
+
 def _same_size(a: Item, b: Item) -> bool:
     fa, fb = a.attrs.format, b.attrs.format
     return bool(fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
@@ -215,13 +222,14 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
     conflicts = variant_conflicts(a.attrs.variants, b.attrs.variants)
     if conflicts:
         return Verdict(None, "variante:" + ",".join(sorted(conflicts)))
-    if token_overlap(a.attrs.tokens, b.attrs.tokens) < MIN_TOKEN_OVERLAP:
+    ta, tb = _tokens_without_brands(a, b)
+    if token_overlap(ta, tb) < MIN_TOKEN_OVERLAP:
         return Verdict(None, "nombre")
     if _tone_clash(a, b):
         return Verdict(None, "tono")
     if not _formats_compatible(a, b, MAX_FORMAT_RATIO_IDENTICO):
         return Verdict(None, "formato")
-    jaccard = token_jaccard(a.attrs.tokens, b.attrs.tokens)
+    jaccard = token_jaccard(ta, tb)
     # Una marca blanca solo es "la misma" dentro de su cadena (Hacendado con
     # Hacendado, Alteza en Hiperber y Masymas).
     brand_ok = same_brand(a.brand, b.brand) and (
@@ -271,9 +279,11 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
             cosine[key] = max(c, cosine.get(key, -1.0))
 
     vetoes = vetoes or set()
+    members_of: Dict[str, List[str]] = {}
 
     def accepted(a: str, b: str) -> bool:
-        if frozenset((a, b)) in vetoes:
+        if vetoes and any(frozenset((x, y)) in vetoes
+                          for x in members_of.get(a, [a]) for y in members_of.get(b, [b])):
             return False
         key = (a, b) if a < b else (b, a)
         c = cosine.get(key)
@@ -287,10 +297,29 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
             return verdict.tier in (IDENTICO, EQUIVALENTE)
         return verdict.tier == IDENTICO
 
+    # Los formatos de un mismo producto (misma marca, familia, nombre sin
+    # cantidades, variante y tono) entran juntos: el enlace completo sobre 15
+    # Coca-Colas partía el grupo en dos. Se juzga con un representante.
+    rep: Dict[str, str] = {}
+    bundle: Dict[str, List[str]] = {}
+    for pid in sorted(items):
+        it = items[pid]
+        key = (it.brand, family(it.master_category or ""), it.attrs.tokens,
+               tuple(sorted(it.attrs.variants.items())), it.attrs.tones) if it.brand and it.attrs.tokens else pid
+        first = bundle.setdefault(key, [])
+        first.append(pid)
+        rep[pid] = first[0]
+    members_of.update({ids[0]: ids for ids in bundle.values()})
+
     group_of: Dict[str, int] = {}
     groups: List[List[str]] = []
+    for ids in bundle.values():
+        if len(ids) > 1:
+            group_of[ids[0]] = len(groups)
+            groups.append([ids[0]])
     for (a, b), _ in sorted(cosine.items(), key=lambda kv: -kv[1]):
-        if not accepted(a, b):
+        a, b = rep[a], rep[b]
+        if a == b or not accepted(a, b):
             continue
         ga, gb = group_of.get(a), group_of.get(b)
         if ga is not None and ga == gb:
@@ -311,4 +340,10 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
             groups[other] = []
         for x in merged:
             group_of[x] = target
-    return [Group(tier, sorted(g)) for g in groups if len(g) > 1]
+    result = []
+    for g in groups:
+        expanded = sorted(m for r in g for m in members_of[r])
+        # Solo interesa lo que cruza cadenas.
+        if len({items[m].market for m in expanded}) > 1:
+            result.append(Group(tier, expanded))
+    return result

@@ -87,6 +87,13 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "vino_color": {r"\btint[oa]s?\b": "tinto", r"\bblanc[oa]s?\b": "blanco", r"\brosad[oa]s?\b": "rosado"},
     "vino_estilo": {r"\baguja\b": "aguja", r"\bespumos[oa]\b|\bfrizzante\b": "espumoso",
                     r"\bsemi ?(dulce|seco)\b": "semi", r"\bbrut\b": "brut"},
+    # Líneas y versiones que la marca vende como otro producto.
+    "linea": {r"\bthins\b": "thins", r"\bmini\b": "mini", r"\bdoble crema\b": "doble crema",
+              r"\bblanqueante\b": "blanqueante"},
+    "ahumado": {r"\bahumad[oa]s?\b": "si"},
+    "alinado": {r"\balinad[oa]s?\b": "si"},
+    "pulpa": {r"\bsin pulpa\b": "sin", r"\bcon (mucha )?pulpa\b": "con"},
+    "anchoa": {r"\bcantabrico\b": "cantabrico", r"\banchoa suave\b|\bsuave\b.*\banchoa": "suave"},
     "aceite_oliva": {
         r"\bvirgen extra\b": "virgen_extra",
         r"\bvirgen\b": "virgen",
@@ -97,7 +104,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
@@ -195,7 +202,7 @@ def resolve_format(name: str, price=None, price_per_unit=None, unit=None) -> Tup
 # Cosas que se cuentan: "25 bolsitas" es cantidad, no tono.
 _COUNTED = r"(bolsitas?|sobres?|capsulas?|pastillas?|toallitas?|rollos?|piezas?|filtros?|lavados?|uds?|unidades|pa[nñ]ales)"
 _TONE = re.compile(
-    r"\bn[o°]\.? ?(\d+(?:[.,]\d+)?)\b"
+    r"\bn[o°]\.? ?(\d+(?:[.,]\d+)?)\b|(?<=[a-z]{3})(\d{2,3})\b(?!\s*(?:%|" + _UNIT[1:-1] + r")\b)"
     r"|(?<![\d.,x/+])\b(\d{2,3}(?:[.,]\d{1,2})?|\d[.,]\d{1,2})\b"
     r"(?!\s*(?:%|\+|/|(?:x|" + _UNIT[1:-1] + r"|" + _COUNTED + r")\b))"
 )
@@ -211,8 +218,17 @@ def tones(name: str) -> FrozenSet[str]:
     text = plain(name)
     found = set()
     for m in _TONE.finditer(text):
-        found.add(_tone_key(m[1] or m[2]))
+        found.add(_tone_key(m[1] or m[2] or m[3]))
     return frozenset(found)
+
+
+_FLAVOUR = re.compile(r"\b(fresas?|platanos?|arandanos?|naranjas?|limon|limones|manzanas?|melocoton|frambuesas?"
+                      r"|mango|pina|coco|avellanas?|almendras?|vainilla|pistachos?|cerezas?|uvas?|peras?|kiwi"
+                      r"|maracuya|caramelo|menta|frutos rojos|frutos del bosque|tropical|multifrutas?)\b")
+_FLAVOUR_KEY = {"fresas": "fresa", "platanos": "platano", "arandanos": "arandano", "naranjas": "naranja",
+                "limones": "limon", "manzanas": "manzana", "frambuesas": "frambuesa", "avellanas": "avellana",
+                "almendras": "almendra", "pistachos": "pistacho", "cerezas": "cereza", "uvas": "uva",
+                "peras": "pera", "multifruta": "multifrutas", "frutos del bosque": "frutos rojos"}
 
 
 def variants(name: str) -> Dict[str, str]:
@@ -226,6 +242,12 @@ def variants(name: str) -> Dict[str, str]:
             if re.search(pattern, text):
                 found[group] = value
                 break
+    # Sabores: el conjunto declarado debe coincidir (fresa ≠ fresa y plátano,
+    # Danacol natural ≠ fresa). Chocolate y cacao no cuentan: son la base de
+    # muchos productos.
+    flavours = sorted({_FLAVOUR_KEY.get(m, m) for m in _FLAVOUR.findall(text)})
+    if flavours:
+        found["sabor"] = "+".join(flavours)
     # % de cacao: 55 % y 85 % no se sustituyen. Grupo de valor: si un lado no
     # lo dice, no consta.
     if "cacao" in text or "chocolate" in text or "negro" in text:

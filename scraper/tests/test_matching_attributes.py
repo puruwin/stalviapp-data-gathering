@@ -181,3 +181,9 @@ def test_cacao_y_aceite_virgen():
 def test_unidades_de_regalo_se_suman():
     from matching.attributes import format_from_name
     assert format_from_name("Fairy Cápsulas Lavavajillas 18+11UD").total == 29
+
+
+def test_tono_pegado_al_nombre():
+    from matching.attributes import tones
+    assert tones("Lifter129 Plump&Glow") == {"129"}
+    assert tones("Lifter Plump&Glow 110") == {"110"}

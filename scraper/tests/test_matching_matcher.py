@@ -229,3 +229,22 @@ def test_mismo_ean_con_tamanos_distintos_en_el_nombre():
     a = item("r1", "consum", "Mayonesa Chili 250 ml", "HELLMANN'S", 2.0, 8.0, "l", ean="8720182000009")
     b = item("r2", "hiperber", "Mayonesa Vegana 280ML", "HELLMANN'S", 2.45, 9.8, "", ean="8720182000009")
     assert judge(a, b, 0.9).tier is None
+
+
+def test_formatos_con_el_mismo_nombre_entran_juntos():
+    # Mercadona repite "Refresco Coca-Cola" por formato; basta una arista.
+    m = [item(f"cc{i}", "mercadona", "Refresco Coca-Cola", "Coca Cola", p, 1.3, "L", cat="bebidas.refrescos")
+         for i, p in enumerate((0.9, 1.7, 2.4))]
+    c = item("cc9", "consum", "Refresco Coca-Cola Lata 330 ml", "COCA COLA", 0.99, 3.0, "l", cat="bebidas.refrescos")
+    items = {i.id: i for i in m + [c]}
+    groups = build_groups(items, [("cc2", "cc9", 0.95)], IDENTICO)
+    assert [g.members for g in groups] == [["cc0", "cc1", "cc2", "cc9"]]
+
+
+def test_sabores_distintos_no_son_identicos():
+    a = item("s1", "aldi", "Yogur líquido fresa y plátano", "MILSANI", cat="lacteos.yogures")
+    b = item("s2", "aldi", "Yogur líquido fresa", "MILSANI", cat="lacteos.yogures")
+    assert judge(a, b, 0.97).tier is None
+    c = item("s3", "consum", "Chocolate negro 72% naranja 100 g", "CONSUM", cat="dulces.chocolates")
+    d = item("s4", "mercadona", "Chocolate negro 72% Hacendado", None, cat="dulces.chocolates")
+    assert judge(c, d, 0.95).tier is None
