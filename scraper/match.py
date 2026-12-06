@@ -218,12 +218,26 @@ def cmd_emparejar(args) -> None:
             sample = rng.sample(tier_groups, min(args.muestra, len(tier_groups)))
             rows = []
             for n, g in enumerate(sample):
+                first = items[g.members[0]]
                 for m in g.members:
                     it = items[m]
+                    reason = "" if it is first else judge(
+                        first, it, float(np.dot(first.embedding, it.embedding))).reason
                     rows.append((n, it.market, it.name, it.brand or "", it.master_category or "",
-                                 info[m]["price"], info[m]["ppu"], info[m]["unit"], m))
+                                 info[m]["price"], info[m]["ppu"], info[m]["unit"], reason, m))
             _write_tsv(out / f"muestra_{tier}.tsv",
-                       ["grupo", "cadena", "nombre", "marca", "categoria", "precio", "ppu", "unidad", "id"], rows)
+                       ["grupo", "cadena", "nombre", "marca", "categoria", "precio", "ppu", "unidad", "motivo", "id"],
+                       rows)
+        if args.volcar_motivo:
+            dump = [(a, b, c, judge(items[a], items[b], c).reason) for a, b, c in edges]
+            dump = [d for d in dump if d[3].startswith(args.volcar_motivo)]
+            rng.shuffle(dump)
+            _write_tsv(out / "aristas_motivo.tsv",
+                       ["motivo", "coseno", "cadena_a", "nombre_a", "marca_a", "formato_a",
+                        "cadena_b", "nombre_b", "marca_b", "formato_b"],
+                       [(r, round(c, 3), items[a].market, items[a].name, items[a].brand or "", items[a].attrs.format,
+                         items[b].market, items[b].name, items[b].brand or "", items[b].attrs.format)
+                        for a, b, c, r in dump[:300]])
         log.info("muestras en %s", out)
 
 
@@ -238,6 +252,7 @@ def main() -> None:
     p_match.add_argument("--escribir", action="store_true", help="Guarda categorías y grupos en la BD")
     p_match.add_argument("--salida", help="Directorio para muestras de grupos (TSV)")
     p_match.add_argument("--muestra", type=int, default=150, help="Grupos por nivel en la muestra")
+    p_match.add_argument("--volcar-motivo", help="Vuelca 300 aristas cuyo veredicto empiece así (con --salida)")
     p_match.set_defaults(func=cmd_emparejar)
     args = parser.parse_args()
     args.func(args)

@@ -124,7 +124,7 @@ def test_sabor_o_variedad_distinta_no_es_equivalente():
 def test_ean_contradictorio_no_es_identico():
     a = item("e1", "consum", "Gel Sanex Zero Hidratante 600 ml", "SANEX", 3.5, 5.83, "l", ean="8718951000000")
     b = item("e2", "hiperber", "Gel Sanex Dermoprotector 550ML", "SANEX", 3.3, 6.0, "l", ean="8718951000000")
-    assert judge(a, b, 0.9).reason == "ean contradictorio"
+    assert judge(a, b, 0.9).reason == "ean contradictorio:formato"
     c = item("e3", "masymas", "Ambientador Recambio Ropa Limpia 250 ml", "Atmosphere", ean="8400000000001")
     d = item("e4", "consum", "Ambientador Recambio Ropa Limpia 250 ml", "Fraganzza", ean="8400000000001")
     assert judge(c, d, 0.99).tier is None

@@ -99,9 +99,13 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
         fa, fb = a.attrs.format, b.attrs.format
         size_clash = (fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
                       and not fa.close_to(fb, FORMAT_TOLERANCE))
-        if not brands_clash and not size_clash and token_overlap(a.attrs.tokens, b.attrs.tokens) >= 0.34:
-            return Verdict(IDENTICO, "ean")
-        return Verdict(None, "ean contradictorio")
+        if brands_clash:
+            return Verdict(None, "ean contradictorio:marca")
+        if size_clash:
+            return Verdict(None, "ean contradictorio:formato")
+        if token_overlap(a.attrs.tokens, b.attrs.tokens) < 0.34:
+            return Verdict(None, "ean contradictorio:nombre")
+        return Verdict(IDENTICO, "ean")
     if not a.master_category or not b.master_category:
         return Verdict(None, "sin categoria")
     if family(a.master_category) != family(b.master_category):
