@@ -269,3 +269,25 @@ def test_mismo_nombre_marca_y_tamano_sin_coseno():
     a = item("dn1", "consum", "Danacol natural sin azúcar añadido 12 x 100 g", "DANONE", cat="lacteos.yogures")
     b = item("dn2", "dia", "Bebida láctea natural sin azúcar añadido Danacol 12 x 100 g", "Danacol", cat="lacteos.yogures")
     assert judge(a, b, 0.6).tier == IDENTICO
+
+
+def test_marcas_blancas_con_el_mismo_nombre_sin_coseno():
+    a = item("lb1", "aldi", "Leche desnatada calcio", "MILSANI", 0.9, 0.9, "l")
+    b = item("lb2", "consum", "Leche Calcio Desnatada Brik 1 L", "CONSUM", 0.95, 0.95, "l")
+    assert judge(a, b, 0.64).tier == EQUIVALENTE
+
+
+def test_mismo_nombre_de_marca_en_otra_familia():
+    a = item("cf1", "consum", "Delicias de Almendra 225 g", "ARTIACH", cat="despensa.frutos_secos")
+    b = item("cf2", "masymas", "Delicias de Almendra 225 g", "Artiach", cat="dulces.galletas")
+    assert judge(a, b, 0.96).tier == IDENTICO
+    # Con una sola palabra la categoría sigue mandando.
+    c = item("cf3", "consum", "Tomate 1 kg", "CONSUM", cat="frutas.verduras")
+    d = item("cf4", "dia", "Tomate 1 kg", "DIA", cat="despensa.conservas")
+    assert judge(c, d, 0.9).tier is None
+
+
+def test_caldo_casero_no_es_caldo():
+    a = item("gb1", "mercadona", "Caldo de pollo casero Gallina Blanca 1 L", "Gallina Blanca", cat="despensa.caldos")
+    b = item("gb2", "dia", "Caldo de pollo Gallina Blanca 1 L", "Gallina Blanca", cat="despensa.caldos")
+    assert judge(a, b, 0.95).tier is None

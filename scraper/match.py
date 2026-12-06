@@ -166,16 +166,22 @@ def _candidate_edges(items: Dict[str, Item]) -> List[Tuple[str, str, float]]:
                     for i in col:
                         if sims[i, j] >= MIN_CANDIDATE_COSINE:
                             edges.append((chains[ca][i], chains[cb][j], float(sims[i, j])))
-    # Misma marca (o fabricante) y mismo nombre en la misma familia: se comparan
+    # Misma marca (o fabricante) y mismo nombre, o marcas blancas con el mismo nombre: se comparan
     # siempre, aunque el embedding los separe (Danacol, caldos Gallina Blanca:
     # coseno 0,5-0,6 entre cadenas que redactan distinto).
     by_name: Dict[tuple, List[str]] = defaultdict(list)
     for it in items.values():
-        if it.brand and it.master_category:
+        if it.brand and not it.own_label:
             maker, words = brand_family(it.brand)
             tokens = it.attrs.tokens - words - VARIANT_WORDS
             if tokens:
-                by_name[(maker, family(it.master_category), tokens)].append(it.id)
+                # Sin familia: las cadenas clasifican distinto el mismo artículo.
+                by_name[(maker, tokens)].append(it.id)
+        elif it.master_category:
+            # Marca blanca o sin marca: mismo nombre dentro de la familia.
+            tokens = it.attrs.tokens - set((it.brand or "").split()) - VARIANT_WORDS
+            if tokens:
+                by_name[("", family(it.master_category), tokens)].append(it.id)
     for ids in by_name.values():
         if 1 < len(ids) <= MAX_NAME_BLOCK and len({items[i].market for i in ids}) > 1:
             for i in range(len(ids)):

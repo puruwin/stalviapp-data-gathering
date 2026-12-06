@@ -74,6 +74,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? (en )?sal\b|\bmenos sal\b": "baja"},
     "cascara": {r"\bsin cascara\b|\bpelad[oa]s?\b": "sin", r"\bcon cascara\b": "con"},
     "fiambre": {r"\bfiambre\b": "si"},
+    "casero": {r"\bcaser[oa]s?\b": "si"},
     "antical": {r"\bantical\b": "si"},
     "dulzor": {r"\bsemi ?(dulce|seco)\b": "semi"},
     "corteza": {r"\bsin corteza\b": "sin"},
@@ -121,7 +122,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"casero", "crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
@@ -296,7 +297,7 @@ STOPWORDS = frozenset("""
 de del la las el los y con sin en al a para por e o u x
 brik brick botella botellin lata latas pack paquete bote tarro bolsa caja bandeja malla
 unidad unidades ud uds u g gr kg ml cl l lt litro litros aprox granel formato
-refresco bebida lactea
+refresco bebida lactea original sabor peso aproximado manojo doypack frasco set d
 """.split())
 
 
@@ -313,6 +314,10 @@ def core_tokens(name: str, brand: Optional[str] = None) -> FrozenSet[str]:
             word = word[:-2]
         elif len(word) > 3 and word.endswith("s"):
             word = word[:-1]
+        # "extracrujientes" = "extra crujientes"
+        if word.startswith("extra") and len(word) > 8:
+            words.add("extra")
+            word = word[5:]
         words.add(word)
     return frozenset(words)
 

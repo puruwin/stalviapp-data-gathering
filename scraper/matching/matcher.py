@@ -224,19 +224,27 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
 
 def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
     """Veredicto por categoría, variante, nombre, marca y formato."""
-    if not a.master_category or not b.master_category:
-        return Verdict(None, "sin categoria")
-    if family(a.master_category) != family(b.master_category):
-        return Verdict(None, "categoria")
+    ta, tb = _tokens_without_brands(a, b)
+    brand_ok = same_brand(a.brand, b.brand) and (
+        not (a.own_label or b.own_label) or chain_group(a.market) == chain_group(b.market))
+    generic = _generic(a) and _generic(b)
+    # Mismo nombre exacto: de la misma marca, o dos marcas blancas o sin marca.
+    exact = bool(ta) and ta == tb and (brand_ok or generic)
+    same_family = (bool(a.master_category) and bool(b.master_category)
+                   and family(a.master_category) == family(b.master_category))
+    if not same_family and not (exact and len(ta) >= 2):
+        # Las cadenas clasifican distinto (lentejas cocidas en verduras o en
+        # despensa; Hiperber sin categoría): con el mismo nombre de varias
+        # palabras la categoría no veta.
+        return Verdict(None, "categoria" if a.master_category and b.master_category else "sin categoria")
     # Hay cadenas que solo publican la familia ("Carnicería > Al corte") o
     # mezclan hojas ("Leche y bebidas vegetales"): para el mismo artículo basta
     # la familia, pero un sustituto de otra marca exige la misma hoja.
-    same_leaf = (a.master_category == b.master_category
+    same_leaf = (not same_family or a.master_category == b.master_category
                  or "." not in a.master_category or "." not in b.master_category)
     conflicts = variant_conflicts(a.attrs.variants, b.attrs.variants)
     if conflicts:
         return Verdict(None, "variante:" + ",".join(sorted(conflicts)))
-    ta, tb = _tokens_without_brands(a, b)
     if token_overlap(ta, tb) < MIN_TOKEN_OVERLAP:
         return Verdict(None, "nombre")
     if _tone_clash(a, b):
@@ -244,10 +252,8 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
     if not _formats_compatible(a, b, MAX_FORMAT_RATIO_IDENTICO):
         return Verdict(None, "formato")
     jaccard = token_jaccard(ta, tb)
-    # Una marca blanca solo es "la misma" dentro de su cadena (Hacendado con
-    # Hacendado, Alteza en Hiperber y Masymas).
-    brand_ok = same_brand(a.brand, b.brand) and (
-        not (a.own_label or b.own_label) or chain_group(a.market) == chain_group(b.market))
+    # (brand_ok: una marca blanca solo es "la misma" dentro de su cadena,
+    # Hacendado con Hacendado, Alteza en Hiperber y Masymas.)
     # Las cadenas añaden palabras al nombre, pero no las cambian: "Verdejo"
     # frente a "Barrica", "Chorizo" frente a "Salchichón", "Multiusos" frente a
     # "Baño". Para el mismo artículo, un nombre debe contener al otro.
@@ -275,6 +281,10 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
         return Verdict(None, "marca de fabricante")
     if same_leaf and cosine >= MIN_COSINE_EQUIVALENTE:
         return Verdict(EQUIVALENTE, "tipo+variante")
+    # Mismo nombre entre marcas blancas: el embedding separa "Leche desnatada"
+    # de "Leche Desnatada Brik 1 L" (0,81) o "Kétchup" de "Ketchup Hacendado".
+    if exact:
+        return Verdict(EQUIVALENTE, "tipo+nombre")
     return Verdict(None, "similitud")
 
 

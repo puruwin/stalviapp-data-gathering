@@ -29,11 +29,12 @@ CHAIN_GROUP = {"hiperber": "aktios", "masymas": "aktios"}
 OWN_LABELS = {
     "mercadona": set(MERCADONA_OWN),
     "consum": {"consum", "consum kids", "consum bio", "kyrey"},
-    "dia": {"imaqe", "gran dia", "seleccion de dia", "el molino de dia", "dia"},
+    "dia": {"imaqe", "gran dia", "seleccion de dia", "el molino de dia", "dia", "alina tu dia", "esos dias",
+            "secretisima"},
     "aktios": {"alteza", "selex"},
 }
 ALIASES = {"g blanca": "gallina blanca", "centra line": "centraline pharma", "j walker": "johnnie walker",
-           "alambra": "alhambra"}
+           "alambra": "alhambra", "colacao": "cola cao", "monster energy": "monster", "d simon": "don simon"}
 # Fabricante → marcas comerciales. Hiperber suele poner el fabricante y Consum
 # o Masymas la marca del producto (revisado con EAN compartidos, 2026-12-06).
 MAKERS = {
