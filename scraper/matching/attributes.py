@@ -62,17 +62,18 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
         r"\bdesnatad[ao]s?\b": "desnatada",
         r"\bentera?s?\b": "entera",
     },
-    "lactosa": {r"\bsin lactosa\b": "sin", r"\b0 ?% lactosa\b": "sin"},
+    "lactosa": {r"\bsin lactosa\b|\bs/ ?lactosa\b": "sin", r"\b0 ?% lactosa\b": "sin"},
     "gluten": {r"\bsin gluten\b": "sin"},
     "azucar": {
         r"\bsin azucar(es)?( anadidos?)?\b": "sin", r"\bzero\b": "sin", r"\b0 ?% azucar": "sin",
-        r"\blight\b": "light",
+        r"\blight\b": "sin",
     },
-    "cafeina": {r"\bdescafeinad[ao]\b": "sin", r"\bsin cafeina\b": "sin"},
+    "cafeina": {r"\bdescafeinad[ao]\b|\bdescaffeinato\b": "sin", r"\bsin cafeina\b": "sin"},
     "sal": {r"\bsin sal\b": "sin", r"\bbajo en sal\b": "baja", r"\bbaja en sal\b": "baja"},
     "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
     "integral": {r"\bintegral(es)?\b": "si"},
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
+    "recambio": {r"\brecambios?\b|\bcuchillas\b|\bhojas de afeitar\b": "si"},
     "picante": {r"\bpicantes?\b": "si"},
     "proteina": {r"\bprotein(a|as|e)?\b": "si"},
     "atun_tipo": {r"\bventresca\b(?!.*merluza)": "ventresca", r"bonito del norte": "bonito"},
@@ -94,7 +95,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio",
+PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
@@ -189,6 +190,22 @@ def resolve_format(name: str, price=None, price_per_unit=None, unit=None) -> Tup
     return (by_name or by_price), bool(by_name or by_price)
 
 
+_TONE = re.compile(
+    r"\bn[o°]\.? ?(\d+(?:[.,]\d+)?)\b"
+    r"|(?<![\d.,x])\b(\d{2,3}(?:[.,]\d{1,2})?|\d[.,]\d{1,2})\b(?!\s*(?:%|(?:x|" + _UNIT[1:-1] + r")\b))"
+)
+
+
+def tones(name: str) -> FrozenSet[str]:
+    """Números de tono o referencia ("Nº5", "Plump 110", "Tinte 6.15"), sin cantidades ni %."""
+    text = plain(name)
+    found = set()
+    for m in _TONE.finditer(text):
+        value = (m[1] or m[2]).replace(",", ".")
+        found.add(value)
+    return frozenset(found)
+
+
 def variants(name: str) -> Dict[str, str]:
     """Variante declarada en el nombre, por grupo (el primer valor que case)."""
     text = plain(name)
@@ -261,6 +278,7 @@ class Attributes:
     variants: Dict[str, str] = field(default_factory=dict)
     ean: Optional[str] = None
     tokens: FrozenSet[str] = frozenset()
+    tones: FrozenSet[str] = frozenset()
 
 
 def extract(name: str, price=None, price_per_unit=None, unit=None,
@@ -268,4 +286,4 @@ def extract(name: str, price=None, price_per_unit=None, unit=None,
     fmt, reliable = resolve_format(name, price, price_per_unit, unit)
     ean = (source_metadata or {}).get("ean")
     ean = re.sub(r"\D", "", str(ean)) if ean else None
-    return Attributes(fmt, reliable, variants(name), ean or None, core_tokens(name, brand))
+    return Attributes(fmt, reliable, variants(name), ean or None, core_tokens(name, brand), tones(name))

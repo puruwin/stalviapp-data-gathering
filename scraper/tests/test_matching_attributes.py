@@ -143,3 +143,14 @@ def test_mapeador_no_casa_subcadenas():
     for name, parent in (("Detergente líquido", "Limpieza"), ("Chorizo y salchichón", "Charcutería")):
         master, _, _ = mapper._infer_category(Category("1", name, parent, ""))
         assert master != "cafe.te"
+
+
+def test_tonos():
+    from matching.attributes import tones
+    assert tones("Lifter Plump&Glow 110 Labial") == {"110"}
+    assert tones("Tinte Color Sensation 6.15") == {"6.15"}
+    assert tones("Lifter Gloss Plump nº5 Rellenador") == {"5"}
+    assert tones("Leche entera 1 L") == frozenset()
+    assert tones("Yogur 4 x 125 g") == frozenset()
+    assert tones("Chocolate negro 70% 100 g") == frozenset()
+    assert tones("Pan de molde 460G") == frozenset()

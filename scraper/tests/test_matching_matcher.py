@@ -191,3 +191,15 @@ def test_ean_con_nombres_sin_relacion_no_es_identico():
     a = item("y3", "consum", "Mayonesa Chili 250 ml", "HELLMANN'S", ean="8720182000001")
     b = item("y4", "hiperber", "Salsa Vegana Plant Based 280ML", "HELLMANN'S", ean="8720182000001")
     assert judge(a, b, 0.7).tier is None
+
+
+def test_tonos_distintos_con_el_mismo_ean():
+    a = item("q1", "consum", "Lifter Plump&Glow 110 1 U", "MAYBELLINE", ean="3600531000001")
+    b = item("q2", "masymas", "Lifter Plump&Glow 129, Unidad 1 Unidad", "Maybelline", ean="3600531000001")
+    assert judge(a, b, 0.95).tier is None
+
+
+def test_recambio_no_es_maquinilla():
+    a = item("q3", "consum", "Maquinilla Gillette Labs 1 U", "GILLETTE", cat="higiene.afeitado")
+    b = item("q4", "masymas", "Maquinilla Gillette Labs Recambio 4 U", "Gillette", cat="higiene.afeitado")
+    assert judge(a, b, 0.95).tier is None

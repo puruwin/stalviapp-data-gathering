@@ -103,6 +103,8 @@ def _ean_clash(a: Item, b: Item, cosine: float) -> str:
         return "variante"
     if (set(va) ^ set(vb)) & EAN_STRICT_PRESENCE:
         return "variante"
+    if a.attrs.tones and b.attrs.tones and not (a.attrs.tones & b.attrs.tones):
+        return "tono"
     # Nombres que no se parecen en nada con el mismo EAN: mayonesa chili y
     # vegana, pan hot-dog normal y brioche.
     if cosine < 0.85 and token_jaccard(a.attrs.tokens, b.attrs.tokens) < 0.3:
@@ -141,7 +143,11 @@ def judge(a: Item, b: Item, cosine: float) -> Verdict:
         if not clash:
             return Verdict(IDENTICO, "ean")
         rest = _judge_without_ean(a, b, cosine)
-        return rest if rest.tier else Verdict(None, f"ean contradictorio:{clash}")
+        if rest.tier == EQUIVALENTE:
+            return rest
+        # Si el EAN se contradice, como mucho son sustitutos: nunca "idéntico"
+        # (Magnum Cookie frente a Bon Bon Cookies volvía a entrar por marca+formato).
+        return Verdict(None, f"ean contradictorio:{clash}")
     return _judge_without_ean(a, b, cosine)
 
 
@@ -161,6 +167,8 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
         return Verdict(None, "variante:" + ",".join(sorted(conflicts)))
     if token_overlap(a.attrs.tokens, b.attrs.tokens) < MIN_TOKEN_OVERLAP:
         return Verdict(None, "nombre")
+    if a.attrs.tones and b.attrs.tones and not (a.attrs.tones & b.attrs.tones):
+        return Verdict(None, "tono")
     compatible, same_size = _formats_compatible(a, b)
     if not compatible:
         return Verdict(None, "formato")
