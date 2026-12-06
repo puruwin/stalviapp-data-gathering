@@ -75,7 +75,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "cascara": {r"\bsin cascara\b|\bpelad[oa]s?\b": "sin", r"\bcon cascara\b": "con"},
     "fiambre": {r"\bfiambre\b": "si"},
     "cebolla": {r"\bsin cebolla\b": "sin", r"\bcon cebolla\b": "con"},
-    "pastilla": {r"\bpastillas?\b|\bcubitos?\b|\btabletas?\b": "si"},
+    "pastilla": {r"\bpastillas?\b|\bcubitos?\b": "si"},
     "filete": {r"\bfiletes?\b": "si"},
     "liquido": {r"\bliquid[oa]s?\b|\bpara beber\b": "si"},
     "oliva_variedad": {r"\barbequina\b": "arbequina", r"\bpicual\b": "picual", r"\bhojiblanca\b": "hojiblanca",
@@ -290,9 +290,14 @@ def variants(name: str) -> Dict[str, str]:
             and "azucar" not in text and "grasa" not in found):
         found["cero"] = "si"
     # Talla (pañales, compresas): T4 ≠ T5.
-    size = re.search(r"\btalla ?(\d)\b|\bt ?(\d)\b(?! ?(?:ud|u)\b)", text)
+    size = re.search(r"\btalla ?(\d|xs|s|m|l|xl|g|p)\b|\bt ?(\d)\b(?! ?(?:ud|u)\b)", text)
     if size:
         found["talla"] = size[1] or size[2]
+    # Fresco frente a conserva (alcachofa a granel / corazones en tarro).
+    if re.search(r"\b(latas?|frascos?|tarros?|conservas?|en aceite|al natural|en almibar)\b", text):
+        found["presentacion"] = "conserva"
+    elif re.search(r"\b(fresc[oa]s?|granel|bandeja|manojo)\b", text):
+        found["presentacion"] = "fresco"
     # "Sabor fresa" (aroma) frente a "con fresa" (trozos): otro producto.
     if re.search(r"\bsabor\b", text):
         found["forma_sabor"] = "sabor"

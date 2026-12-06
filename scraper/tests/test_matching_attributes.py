@@ -227,3 +227,11 @@ def test_variantes_ronda_18():
     assert variant_conflicts(variants("Pañal talla 4"), variants("Pañales T5"))
     assert variant_conflicts(variants("Tortilla mini con cebolla"), variants("Tortilla mini sin cebolla"))
     assert variant_conflicts(variants("Caldo de pescado 12 pastillas"), variants("Caldo de pescado brik 1 L"))
+
+
+def test_variantes_ronda_19():
+    from matching.attributes import variant_conflicts, variants
+    assert variant_conflicts(variants("Champiñón laminado lata 185 g"), variants("Champiñón laminado bandeja 250 g"))
+    assert not variant_conflicts(variants("Champiñón laminado lata"), variants("Champiñón laminado"))
+    assert variant_conflicts(variants("Guantes nitrilo talla M"), variants("Guantes nitrilo talla G"))
+    assert "pastilla" not in variants("Chocolate con leche tableta 100 g")

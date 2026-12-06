@@ -229,7 +229,8 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
         not (a.own_label or b.own_label) or chain_group(a.market) == chain_group(b.market))
     generic = _generic(a) and _generic(b)
     # Mismo nombre exacto: de la misma marca, o dos marcas blancas o sin marca.
-    exact = bool(ta) and ta == tb and (brand_ok or generic)
+    # (Con marca, dos nombres que son solo la marca también: "Refresco Coca-Cola".)
+    exact = ta == tb and (brand_ok or (generic and bool(ta)))
     same_family = (bool(a.master_category) and bool(b.master_category)
                    and family(a.master_category) == family(b.master_category))
     if not same_family and not (exact and len(ta) >= 2):
@@ -261,7 +262,7 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
     # Mismo nombre y marca (y variante, ya comprobada): el embedding no hace
     # falta. Danacol de Consum y de Dia, o Coca-Cola Zero de lata y de 2 L,
     # dan coseno 0,6-0,7 con los mismos datos. El tamaño no separa.
-    if brand_ok and ta and ta == tb:
+    if brand_ok and ta == tb:
         return Verdict(IDENTICO, "marca+nombre")
     if brand_ok and nested and cosine >= MIN_COSINE_IDENTICO and jaccard >= MIN_TOKEN_JACCARD_IDENTICO:
         if _same_size(a, b):
