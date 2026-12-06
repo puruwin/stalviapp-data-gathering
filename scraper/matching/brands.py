@@ -20,7 +20,7 @@ from .attributes import plain
 
 # Marcas propias que no se pueden deducir de los datos porque Mercadona no
 # rellena brand. Hiperber y Masymas son el mismo grupo: cuentan como una cadena.
-MERCADONA_OWN = ("hacendado", "deliplus", "bosque verde", "compy", "solcare")
+MERCADONA_OWN = ("hacendado", "deliplus", "bosque verde", "compy", "solcare", "steinburg", "sisbela")
 CHAIN_GROUP = {"hiperber": "aktios", "masymas": "aktios"}
 # Ruido en brand que no es una marca.
 NOT_BRANDS = {"", "varios", "generico", "sin marca", "otros", "granel"}

@@ -240,14 +240,16 @@ class CategoryMapper:
         if common_words:
             score = len(common_words) / max(len(source_words), len(master_keywords))
 
-        # Bonus por match de nombre exacto
+        # Bonus por match de nombre exacto. Por palabras completas: como
+        # subcadena, "te" (Té) casaba con "detergente" y "chorizo" (F7).
+        padded = f" {source_text} "
         master_name_normalized = self._normalize_text(master_cat.name)
-        if master_name_normalized in source_text:
+        if f" {master_name_normalized} " in padded:
             score = max(score, 0.8)
 
-        # Bonus por match de keyword exacto
+        # Bonus por match de keyword exacto (también por palabras completas)
         for keyword in master_keywords:
-            if keyword in source_text and len(keyword) > 3:
+            if len(keyword) > 3 and f" {keyword} " in padded:
                 score = max(score, 0.7)
 
         return score

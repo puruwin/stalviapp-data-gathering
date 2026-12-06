@@ -124,3 +124,13 @@ def test_marca_desde_nombre_mercadona():
     assert index.resolve("mercadona", None, "Leche desnatada Hacendado") == "hacendado"
     assert index.resolve("mercadona", None, "Coles de bruselas") is None
     assert index.resolve("dia", "Dia Láctea", "Leche entera") == "dia lactea"
+
+
+def test_mapeador_no_casa_subcadenas():
+    """Bug de F2: "Té" casaba como subcadena con "detergente" (cafe.te)."""
+    from scrapers.categories.mapper import CategoryMapper
+    from scrapers.models import Category
+    mapper = CategoryMapper("pruebas")  # _infer_category no escribe nada
+    for name, parent in (("Detergente líquido", "Limpieza"), ("Chorizo y salchichón", "Charcutería")):
+        master, _, _ = mapper._infer_category(Category("1", name, parent, ""))
+        assert master != "cafe.te"
