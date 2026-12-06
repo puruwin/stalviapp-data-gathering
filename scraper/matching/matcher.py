@@ -21,7 +21,7 @@ from difflib import SequenceMatcher
 from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
 from .attributes import Attributes, plain, token_jaccard, token_overlap, variant_conflicts
-from .brands import chain_group, same_maker
+from .brands import chain_group, initials_match, same_maker
 
 IDENTICO = "identico"
 EQUIVALENTE = "equivalente"
@@ -73,13 +73,13 @@ class Verdict:
     reason: str
 
 
-EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "picante", "atun_tipo", "cerdo_tipo", "cafeina"})
+EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "cafeina"})
 _PROMO = re.compile(r"\+|gratis|regalo|\bmin\b|aprox|€/kg|e/kg|granel")
 
 
 def brands_compatible(a: Optional[str], b: Optional[str]) -> bool:
     """Misma marca con otra grafía o submarca ("nat valley"/"nature valley")."""
-    if not a or not b or a == b or a in b or b in a or same_maker(a, b):
+    if not a or not b or a == b or a in b or b in a or same_maker(a, b) or initials_match(a, b):
         return True
     if a.split()[0] == b.split()[0]:
         return True
@@ -103,6 +103,10 @@ def _ean_clash(a: Item, b: Item, cosine: float) -> str:
         return "variante"
     if (set(va) ^ set(vb)) & EAN_STRICT_PRESENCE:
         return "variante"
+    # Nombres que no se parecen en nada con el mismo EAN: mayonesa chili y
+    # vegana, pan hot-dog normal y brioche.
+    if cosine < 0.85 and token_jaccard(a.attrs.tokens, b.attrs.tokens) < 0.3:
+        return "nombre"
     return ""
 
 

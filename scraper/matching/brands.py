@@ -38,17 +38,22 @@ ALIASES = {"g blanca": "gallina blanca", "centra line": "centraline pharma"}
 MAKERS = {
     "purina": {"gourmet", "felix", "dentalife", "adventuros", "friskies", "one"},
     "matutano": {"doritos", "cheetos", "ruffles", "lay's", "lays", "sunbites", "bocabits"},
-    "lu": {"oreo", "tuc", "chips ahoy", "fontaneda", "principe"},
+    "lu": {"oreo", "tuc", "chips ahoy", "fontaneda", "principe", "mikado"},
     "dr oetker": {"ristorante", "casa di mama", "rustica", "pannini"},
     "gallina blanca": {"yatekomo", "avecrem", "sopinstant"},
-    "nestle": {"kit kat", "nativa", "nidina", "yogolino", "nescafe", "dolce gusto", "maggi", "buitoni"},
+    "nestle": {"kit kat", "nativa", "nidina", "yogolino", "nescafe", "dolce gusto", "maggi", "buitoni",
+               "milkybar", "dolca", "maxibon", "nesquik", "ideal"},
+    "lacasa": {"lacasitos"},
+    "artiach": {"dinosaurus"},
+    "grefusa": {"mix5", "papadelta", "gublins"},
+    "viver": {"kefrutas"},
     "kellogg's": {"special k"},
     "elpozo": {"bienstar", "legado"},
     "danone": {"danet", "danacol", "activia", "actimel", "yopro", "yopro danone", "oikos", "alpro"},
     "pascual": {"bifrutas"},
     "ferrero": {"kinder", "raffaello", "nutella"},
-    "frigo": {"solero", "magnum", "cornetto"},
-    "mars": {"m&m", "m m", "twix", "snickers"},
+    "frigo": {"solero", "magnum", "cornetto", "carte d'or"},
+    "mars": {"m&m", "m m", "twix", "snickers", "catisfactions"},
     "huggies": {"little swimmers"},
     "freixenet": {"carta nevada"},
     "codorniu": {"anna"},
@@ -125,3 +130,14 @@ def same_maker(a: Optional[str], b: Optional[str]) -> bool:
     if not a or not b:
         return False
     return _MAKER_OF.get(a, a) == _MAKER_OF.get(b, b)
+
+
+def initials_match(a: Optional[str], b: Optional[str]) -> bool:
+    """Abreviatura por inicial: "e galicia" ≈ "estrella galicia", "j walker" ≈ "johnnie walker"."""
+    if not a or not b:
+        return False
+    ta, tb = a.split(), b.split()
+    if len(ta) != len(tb) or ta == tb:
+        return False
+    return all(x == y or (len(x) == 1 and y.startswith(x)) or (len(y) == 1 and x.startswith(y))
+               for x, y in zip(ta, tb))

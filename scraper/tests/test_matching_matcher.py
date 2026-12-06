@@ -179,3 +179,15 @@ def test_ventresca_no_es_atun_claro():
     a = item("t1", "consum", "Atún claro en aceite de oliva 3x80 g", "CONSUM", cat="conservas.atun")
     b = item("t2", "mercadona", "Ventresca de atún claro en aceite de oliva Hacendado", None, cat="conservas.atun")
     assert judge(a, b, 0.95).tier is None
+
+
+def test_marca_abreviada_por_inicial_con_el_mismo_ean():
+    a = item("y1", "hiperber", "Cerveza Estrella Galicia 33cl", "E GALICIA", ean="8412598000001")
+    b = item("y2", "consum", "Cerveza Especial Lata 33 cl", "ESTRELLA GALICIA", ean="8412598000001")
+    assert judge(a, b, 0.86).tier == IDENTICO
+
+
+def test_ean_con_nombres_sin_relacion_no_es_identico():
+    a = item("y3", "consum", "Mayonesa Chili 250 ml", "HELLMANN'S", ean="8720182000001")
+    b = item("y4", "hiperber", "Salsa Vegana Plant Based 280ML", "HELLMANN'S", ean="8720182000001")
+    assert judge(a, b, 0.7).tier is None

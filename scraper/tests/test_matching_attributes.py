@@ -79,6 +79,9 @@ def test_variantes():
     assert "aceite_oliva" not in variants("Aceite de oliva 1 L")
     assert variants("Café molido descafeinado")["cafeina"] == "sin"
     assert variants("Coca-Cola Zero")["azucar"] == "sin"
+    assert variants("Barrita Corny Protein")["proteina"] == "si"
+    assert "atun_tipo" not in variants("Ventresca de merluza Pescanova")
+    assert variants("Ventresca de atún claro")["atun_tipo"] == "ventresca"
 
 
 def test_conflictos_de_variante():
