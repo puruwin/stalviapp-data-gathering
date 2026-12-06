@@ -49,6 +49,9 @@ def test_formato_desde_precio_y_docena():
     assert format_from_price(3.80, 3.80, "1 U").total == pytest.approx(1.0)
     assert format_from_price(1.90, 0.02375, "lv").total == pytest.approx(80.0)
     assert format_from_price(2.4, 2.4, "1 Dc").total == pytest.approx(12.0)
+    # Consum "1 Do" = dosis: Fairy 35 dosis a 0,41 €/dosis.
+    assert format_from_price(14.45, 0.4129, "1 Do").total == pytest.approx(35.0, abs=0.1)
+    assert format_from_name("Fairy Máquina 35 Do").total == 35.0
     # Hiperber: sin unidad o €/ud a 0 → no se deduce nada.
     assert format_from_price(13.95, 13.95, None) is None
     assert format_from_price(1.5, 0.0, "l") is None

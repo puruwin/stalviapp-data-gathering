@@ -20,10 +20,10 @@ UNITS = {
     "l": ("l", 1.0), "lt": ("l", 1.0), "litro": ("l", 1.0), "litros": ("l", 1.0),
     "ml": ("l", 0.001), "cl": ("l", 0.01),
     "ud": ("ud", 1.0), "uds": ("ud", 1.0), "u": ("ud", 1.0), "unidad": ("ud", 1.0),
-    "unidades": ("ud", 1.0),
+    "unidades": ("ud", 1.0), "do": ("ud", 1.0), "dosis": ("ud", 1.0),
     "lv": ("lavado", 1.0), "lavado": ("lavado", 1.0), "lavados": ("lavado", 1.0),
 }
-_UNIT = r"(kg|kilos?|grs?|gramos|g|litros?|lt|l|ml|cl|uds?|unidades|unidad|u|lavados?|lv)"
+_UNIT = r"(kg|kilos?|grs?|gramos|g|litros?|lt|l|ml|cl|uds?|unidades|unidad|u|dosis|do|lavados?|lv)"
 _NUM = r"(\d+(?:[.,]\d+)?)"
 # "6 x 1 L", "pack 6x200ml", "4 x 125 g"
 _PACK_SIZE = re.compile(rf"\b{_NUM}\s*x\s*{_NUM}\s*{_UNIT}\b")
@@ -38,7 +38,8 @@ REFERENCE_UNITS = {
     "kg": ("kg", 1.0), "g": ("kg", 0.001), "gr": ("kg", 0.001),
     "l": ("l", 1.0), "ml": ("l", 0.001), "cl": ("l", 0.01),
     "u": ("ud", 1.0), "ud": ("ud", 1.0),
-    "docena": ("ud", 12.0), "dc": ("ud", 12.0), "do": ("ud", 12.0),
+    "docena": ("ud", 12.0), "dc": ("ud", 12.0),
+    "do": ("ud", 1.0), "dosis": ("ud", 1.0),  # Consum: "1 Do" = dosis (Fairy, Finish), no docena
     "lavado": ("lavado", 1.0), "lv": ("lavado", 1.0),
 }
 _REFERENCE = re.compile(r"(\d+(?:[.,]\d+)?)?\s*([a-z]+)\.?")
@@ -72,6 +73,10 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "gas": {r"\bcon gas\b": "con", r"\bsin gas\b": "sin"},
     "integral": {r"\bintegral(es)?\b": "si"},
     "ecologico": {r"\b(ecologic[ao]s?|eco|bio)\b": "si"},
+    "picante": {r"\bpicantes?\b": "si"},
+    "proteina": {r"\b(con |alto en |\+ ?)?proteinas?\b": "si"},
+    "atun_tipo": {r"\bventresca\b": "ventresca", r"bonito del norte": "bonito"},
+    "cerdo_tipo": {r"\biberic[oa]\b": "iberico", r"\bduroc\b": "duroc"},
     "calcio": {r"\bcon calcio\b|\b\+ ?calcio\b": "si"},
     "chocolate": {r"chocolate blanco": "blanco", r"chocolate negro|\bnegro \d+ ?%": "negro",
                   r"chocolate con leche": "leche"},
@@ -89,7 +94,8 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio"})
+PRESENCE_GROUPS = frozenset({"lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio",
+                             "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
 def plain(text: Optional[str]) -> str:

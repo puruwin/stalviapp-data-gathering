@@ -21,7 +21,7 @@ from difflib import SequenceMatcher
 from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
 from .attributes import Attributes, plain, token_jaccard, token_overlap, variant_conflicts
-from .brands import chain_group
+from .brands import chain_group, same_maker
 
 IDENTICO = "identico"
 EQUIVALENTE = "equivalente"
@@ -30,7 +30,7 @@ EQUIVALENTE = "equivalente"
 MIN_COSINE_IDENTICO = 0.80
 MIN_COSINE_EQUIVALENTE = 0.85
 FORMAT_TOLERANCE = 0.03   # 250 g frente a 262 g ya es otro formato
-EAN_FORMAT_TOLERANCE = 0.15  # con el mismo EAN, el catálogo puede ir desfasado (380/400 ml)
+EAN_FORMAT_TOLERANCE = 0.08  # mismo EAN: catálogo desfasado (380/400 ml) sí; 640/700 g no
 # En equivalentes se admite otro tamaño, pero no saltos absurdos (un sobre
 # frente a un saco): como mucho este factor entre formatos.
 MAX_FORMAT_RATIO = 6.0
@@ -73,12 +73,13 @@ class Verdict:
     reason: str
 
 
+EAN_STRICT_PRESENCE = frozenset({"calcio", "proteina", "lactosa", "picante", "atun_tipo", "cerdo_tipo", "cafeina"})
 _PROMO = re.compile(r"\+|gratis|regalo|\bmin\b|aprox|€/kg|e/kg|granel")
 
 
 def brands_compatible(a: Optional[str], b: Optional[str]) -> bool:
     """Misma marca con otra grafía o submarca ("nat valley"/"nature valley")."""
-    if not a or not b or a == b or a in b or b in a:
+    if not a or not b or a == b or a in b or b in a or same_maker(a, b):
         return True
     if a.split()[0] == b.split()[0]:
         return True
@@ -94,10 +95,14 @@ def _ean_clash(a: Item, b: Item, cosine: float) -> str:
             and not _PROMO.search(plain(a.name)) and not _PROMO.search(plain(b.name))
             and not fa.close_to(fb, EAN_FORMAT_TOLERANCE)):
         return "formato"
-    if variant_conflicts(a.attrs.variants, b.attrs.variants):
+    # Con EAN, una variante declarada en un solo lado solo veta si cambia el
+    # producto (con calcio, con proteína, sin lactosa…). Las alegaciones que
+    # una cadena omite ("0 % azúcares", "eco", "sin gluten") no.
+    va, vb = a.attrs.variants, b.attrs.variants
+    if any(va[g] != vb[g] for g in set(va) & set(vb)):
         return "variante"
-    if token_overlap(a.attrs.tokens, b.attrs.tokens) < 0.34 and cosine < 0.85:
-        return "nombre"
+    if (set(va) ^ set(vb)) & EAN_STRICT_PRESENCE:
+        return "variante"
     return ""
 
 

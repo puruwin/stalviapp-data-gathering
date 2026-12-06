@@ -161,3 +161,21 @@ def test_ean_con_variante_distinta_no_es_identico():
     a = item("o1", "hiperber", "Bebida de Avena 1L", "ALTEZA", ean="8480024000001")
     b = item("o2", "masymas", "Bebida de Avena con Calcio, Brick 1 L", "Alteza", ean="8480024000001")
     assert judge(a, b, 0.95).tier != IDENTICO
+
+
+def test_fabricante_y_marca_con_el_mismo_ean():
+    a = item("z1", "hiperber", "Galleta Oreo Golden 154G", "LU", ean="7622300000001")
+    b = item("z2", "masymas", "Galletas Cacao Rellenas Golden 154 g", "Oreo", ean="7622300000001")
+    assert judge(a, b, 0.8).tier == IDENTICO
+
+
+def test_ean_con_variante_en_un_solo_lado_es_identico():
+    a = item("z3", "hiperber", "Danacol Lima Limón 6UD", "DANONE", ean="8480000000002")
+    b = item("z4", "masymas", "Danacol Lima Limón 0% Azúcares Añadidos P-6", "Danacol", ean="8480000000002")
+    assert judge(a, b, 0.8).tier == IDENTICO
+
+
+def test_ventresca_no_es_atun_claro():
+    a = item("t1", "consum", "Atún claro en aceite de oliva 3x80 g", "CONSUM", cat="conservas.atun")
+    b = item("t2", "mercadona", "Ventresca de atún claro en aceite de oliva Hacendado", None, cat="conservas.atun")
+    assert judge(a, b, 0.95).tier is None

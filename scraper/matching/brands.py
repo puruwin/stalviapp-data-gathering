@@ -32,7 +32,30 @@ OWN_LABELS = {
     "dia": {"imaqe", "gran dia", "seleccion de dia", "el molino de dia", "dia"},
     "aktios": {"alteza", "selex"},
 }
-ALIASES = {"g blanca": "gallina blanca"}
+ALIASES = {"g blanca": "gallina blanca", "centra line": "centraline pharma"}
+# Fabricante → marcas comerciales. Hiperber suele poner el fabricante y Consum
+# o Masymas la marca del producto (revisado con EAN compartidos, 2026-12-06).
+MAKERS = {
+    "purina": {"gourmet", "felix", "dentalife", "adventuros", "friskies", "one"},
+    "matutano": {"doritos", "cheetos", "ruffles", "lay's", "lays", "sunbites", "bocabits"},
+    "lu": {"oreo", "tuc", "chips ahoy", "fontaneda", "principe"},
+    "dr oetker": {"ristorante", "casa di mama", "rustica", "pannini"},
+    "gallina blanca": {"yatekomo", "avecrem", "sopinstant"},
+    "nestle": {"kit kat", "nativa", "nidina", "yogolino", "nescafe", "dolce gusto", "maggi", "buitoni"},
+    "kellogg's": {"special k"},
+    "elpozo": {"bienstar", "legado"},
+    "danone": {"danet", "danacol", "activia", "actimel", "yopro", "yopro danone", "oikos", "alpro"},
+    "pascual": {"bifrutas"},
+    "ferrero": {"kinder", "raffaello", "nutella"},
+    "frigo": {"solero", "magnum", "cornetto"},
+    "mars": {"m&m", "m m", "twix", "snickers"},
+    "huggies": {"little swimmers"},
+    "freixenet": {"carta nevada"},
+    "codorniu": {"anna"},
+    "l'oreal": {"magic retouch", "magic retouc", "elvive", "casting creme gloss"},
+    "garnier": {"color sensation", "garnier color sensation", "fructis"},
+}
+_MAKER_OF = {brand: maker for maker, brands in MAKERS.items() for brand in brands}
 # Ruido en brand que no es una marca.
 NOT_BRANDS = {"", "varios", "generico", "sin marca", "otros", "granel"}
 
@@ -95,3 +118,10 @@ class BrandIndex:
     def resolve(self, market: str, brand: Optional[str], name: str) -> Optional[str]:
         """Marca normalizada del producto: la publicada o, si no hay, la del nombre."""
         return normalize_brand(brand) or self.from_name(name)
+
+
+def same_maker(a: Optional[str], b: Optional[str]) -> bool:
+    """Marca y fabricante (o dos marcas del mismo fabricante): "lu" y "oreo"."""
+    if not a or not b:
+        return False
+    return _MAKER_OF.get(a, a) == _MAKER_OF.get(b, b)
