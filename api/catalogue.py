@@ -28,7 +28,9 @@ _PREVIOUS = """LEFT JOIN LATERAL (
 
 
 def _source(province: str = ''):
-    """Una fila por producto; precio y fecha del centro elegido en la provincia."""
+    """Una fila por producto; precio y fecha del centro elegido en la provincia.
+
+    Las cadenas sin zonas (precio nacional) entran siempre con su precio general."""
     if not province:
         return 'products p', [], _PREVIOUS
     source = """(SELECT
@@ -47,6 +49,14 @@ def _source(province: str = ''):
             WHERE zp.province_code=%s AND a.available
             ORDER BY a.product_id,a.zone_id
         ) a ON b.id=a.product_id AND b.supermarket=a.market
+        UNION ALL
+        -- Cadenas con precio único nacional (Aldi, Dia): no tienen zonas y valen
+        -- en cualquier provincia, igual que en product_price_in (0008).
+        SELECT b.id,b.name,b.supermarket,b.category,b.master_category_id,b.brand,b.url,b.image_url,
+        b.created_at,b.embedding,b.price,b.price_per_unit,b.unit,b.last_seen,NULL AS selected_zone_id,
+        b.source_metadata
+        FROM products b
+        WHERE NOT EXISTS (SELECT 1 FROM catalogue_zones z WHERE z.market=b.supermarket)
     ) p"""
     previous = """LEFT JOIN LATERAL (
         SELECT ph.price FROM regional_price_history ph

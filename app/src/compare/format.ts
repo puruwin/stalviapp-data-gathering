@@ -18,6 +18,16 @@ export const unitPrice = (o: Pick<Offer, 'unit_price' | 'unit_price_label'>) =>
     ? null
     : `${o.unit_price.toFixed(2)} ${o.unit_price_label}`;
 
+/** "precios del 7 dic, 06:00" (hora de España). El scrape es diario: nunca "tiempo real". */
+export const pricesDate = (iso: string | null | undefined) => {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const fmt = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', ...o }).format(d);
+  return `precios del ${fmt({ day: 'numeric', month: 'short' }).replace('.', '')}, ${fmt({ hour: '2-digit', minute: '2-digit' })}`;
+};
+
 /** Precio, formato y €/unidad en una línea: "1,20 € · 1 l · 1,20 €/l". */
 export const offerSummary = (o: Offer) =>
   [euros(o.price), o.size, unitPrice(o)].filter(Boolean).join(' · ');

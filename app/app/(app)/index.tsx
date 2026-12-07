@@ -34,7 +34,8 @@ const euros = (n: number) => `${n.toFixed(2)} €`;
 
 const listSubtitle = (l: ShoppingListSummary) => {
   const productos = `${l.item_count} ${l.item_count === 1 ? 'producto' : 'productos'}`;
-  return l.item_count > 0 ? `${productos} · ${euros(l.total)}` : 'Lista vacía';
+  const base = l.item_count > 0 ? `${productos} · ${euros(l.total)}` : 'Lista vacía';
+  return l.is_example ? `${base} · ejemplo con precios reales` : base;
 };
 
 type Dialog = { mode: 'create' | 'rename'; id?: string };

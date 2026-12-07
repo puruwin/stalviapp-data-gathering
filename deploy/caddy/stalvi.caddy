@@ -1,0 +1,36 @@
+# Stalvi (F9) para el Caddy del sistema: se copia a /etc/caddy/sites/stalvi.caddy.
+# La web es estática (expo export) y el API va por /api en el mismo dominio, así
+# que el navegador no necesita CORS. Caddy saca el certificado solo.
+stalvi.es, www.stalvi.es {
+	encode zstd gzip
+
+	# /api/lists → http://127.0.0.1:8000/lists
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		root * /srv/stalvi/web
+		# Rutas de la app (expo-router) sin fichero propio: las resuelve index.html.
+		try_files {path} {path}.html {path}/index.html /index.html
+		file_server
+		@assets path /_expo/* /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "no-cache"
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/stalvi.log {
+			roll_size 10mb
+			roll_keep 5
+		}
+	}
+}

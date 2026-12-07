@@ -1,0 +1,33 @@
+# API FastAPI de Stalvi (F9), detrás del Caddy del sistema. Lo instala
+# deploy/install-api.sh, que sustituye @USER@ y @REPO@. Ver deploy/F9-beta.md.
+[Unit]
+Description=Stalvi: API (FastAPI + uvicorn)
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@REPO@
+# El mismo modelo de embeddings que el scrape, ya descargado en el repo.
+Environment=FASTEMBED_CACHE_PATH=@REPO@/.cache/fastembed
+Environment=HF_HOME=@REPO@/.cache/huggingface
+Environment=HF_HUB_DISABLE_XET=1
+Environment=HF_HUB_OFFLINE=1
+# Un solo proceso: el rate limit vive en memoria. Solo en localhost; fuera habla Caddy,
+# y uvicorn se fía de su X-Forwarded-For para saber la IP real.
+ExecStart=@REPO@/.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1 \
+    --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header
+Restart=on-failure
+RestartSec=5
+# 4 GB compartidos con Postgres y el scrape nocturno (pico ~0,9 GB).
+MemoryHigh=700M
+MemoryMax=1G
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=@REPO@
+
+[Install]
+WantedBy=multi-user.target

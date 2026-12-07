@@ -40,7 +40,7 @@ REFERENCE_UNITS = {
     "kg": ("kg", 1.0), "g": ("kg", 0.001), "gr": ("kg", 0.001),
     "l": ("l", 1.0), "ml": ("l", 0.001), "cl": ("l", 0.01),
     "u": ("ud", 1.0), "ud": ("ud", 1.0),
-    "docena": ("ud", 12.0), "dc": ("ud", 12.0),
+    "docena": ("ud", 12.0), "dc": ("ud", 12.0), "dz": ("ud", 12.0),  # Mercadona usa dc y dz
     "do": ("ud", 1.0), "dosis": ("ud", 1.0),  # Consum: "1 Do" = dosis (Fairy, Finish), no docena
     "lavado": ("lavado", 1.0), "lv": ("lavado", 1.0),
 }

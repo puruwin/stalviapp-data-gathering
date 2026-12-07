@@ -20,14 +20,27 @@ pip install -r api/requirements.txt      # deps del API
 uvicorn api.main:app --reload            # desde la raíz del repo → http://127.0.0.1:8000
 ```
 
-Requiere en `.env`: `DATABASE_URL`, `APP_DATABASE_URL` y `API_JWT_SECRET`.
+Requiere en `.env`: `DATABASE_URL`, `APP_DATABASE_URL` y `API_JWT_SECRET` (obligatorio,
+≥ 32 caracteres: sin él no arranca). Para registrarse hace falta un código de
+`API_INVITE_CODES` (separados por comas; vacío = registro cerrado). Ver `.env.example`.
+
+### Endurecimiento (F9)
+- **CORS** solo para `API_CORS_ORIGINS`. En la VPS web y API comparten dominio (`/api`).
+- **Rate limit** en memoria (`api/ratelimit.py`): login/registro por IP, todo lo
+  autenticado por usuario, búsqueda aparte (embebe la query). Un solo worker.
+- **Pool** de conexiones por rol (`psycopg_pool`), y la identidad con
+  `set_config('app.user_id', …, true)`: local a la transacción, no pasa de una
+  petición a otra.
+- Despliegue: [deploy/F9-beta.md](../deploy/F9-beta.md). Métrica de la beta:
+  `python -m api.beta_report`.
 Docs interactivas en `http://127.0.0.1:8000/docs`.
 
 ## Endpoints
 
 | Método | Ruta | Auth | Descripción |
 |--------|------|------|-------------|
-| POST | `/auth/register` | — | Registro (email + password) → JWT |
+| POST | `/auth/register` | — | Registro (email + password + `invite_code`) → JWT; crea la «Lista de ejemplo» |
+| GET | `/public/basket?province=03` | — | F9: cesta de básicos con el más barato por €/kg-l-ud de cada cadena (portada; caché 1 h) |
 | POST | `/auth/login` | — | Login → JWT |
 | GET | `/auth/me` | ✔ | Perfil del token |
 | GET | `/search?q=&k=` | ✔ | Búsqueda semántica de productos |
@@ -43,7 +56,7 @@ Docs interactivas en `http://127.0.0.1:8000/docs`.
 | PATCH | `/lists/{id}/items/{iid}` | ✔ | Cambiar cantidad / marcar comprado |
 | DELETE | `/lists/{id}/items/{iid}` | ✔ | Quitar item |
 | GET | `/lists/{id}/total?province=` | ✔ | Gasto total (RPC `list_total`, con precios de la provincia) |
-| GET | `/lists/{id}/plan?province=` | ✔ | F8: items por súper con subtotales, total regional y la alternativa más barata de cada uno |
+| GET | `/lists/{id}/plan?province=` | ✔ | F8: items por súper con subtotales, total regional y la alternativa más barata de cada uno. F9: `saving` es el ahorro por envase y solo si los tamaños son parecidos (≤ 1,5×); si no, `null` y `unit_saving_pct`. Incluye `split_store_count` y `prices_as_of` |
 | POST | `/lists/{id}/items/{iid}/swap` | ✔ | F8: cambia el producto de un item (p. ej. por la sugerencia) |
 
 La auth va por header `Authorization: Bearer <token>`.

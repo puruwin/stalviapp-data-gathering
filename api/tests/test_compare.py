@@ -134,6 +134,8 @@ def test_lista_por_super_con_sugerencia_y_total(world):
     assert leche['suggestion']['saving'] == round(2 * 1.20 * (1 - 0.81 / 1.20), 2)
     assert queso['suggestion'] is None
     assert plan['potential_saving'] == leche['suggestion']['saving']
+    # Aceptando la sugerencia, la compra se reparte entre Aldi (leche) y Mercadona (queso).
+    assert plan['split_store_count'] == 2
     assert http.get(f'/lists/{list_id}/total').json() == {'total': 4.90}
 
 
@@ -146,8 +148,9 @@ def test_total_y_lista_con_precio_de_la_provincia(world):
     assert leche['price'] == 1.30 and leche['available']
     # El queso no está en la provincia: precio general y marcado.
     assert queso['price'] == 2.50 and not queso['available']
-    # Las alternativas tampoco están en la provincia: nada que sugerir.
-    assert leche['suggestion'] is None
+    # Las cadenas sin zonas (en la prueba, todas salvo Mercadona; en la VPS, Aldi y
+    # Dia) tienen precio nacional y valen en cualquier provincia.
+    assert leche['suggestion']['id'] == ids['a']
 
 
 def test_es_lo_mismo_aparece_al_momento_y_se_puede_cambiar(world):

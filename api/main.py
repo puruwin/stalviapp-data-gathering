@@ -29,16 +29,21 @@ Arranque:  uvicorn api.main:app --reload  (desde la raíz del repo)
 
 from __future__ import annotations
 
+import os
+from contextlib import asynccontextmanager, contextmanager
+
 import jwt
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import auth as auth_mod
+from . import basket
 from . import catalogue
 from . import compare
-from .db import app_conn, owner_conn
+from . import ratelimit
+from .db import app_conn, close_pools, owner_conn
 from .schemas import (
     FeedbackIn,
     ItemSwapIn,
@@ -53,14 +58,24 @@ from .schemas import (
 )
 from .search import search_products
 
-app = FastAPI(title="Stalvi API", version="0.1.0")
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    yield
+    close_pools()
 
-# CORS abierto para el dev de Expo (web en localhost:8081, móvil por LAN).
+
+app = FastAPI(title="Stalvi API", version="0.2.0", lifespan=_lifespan)
+
+# CORS: solo los orígenes de API_CORS_ORIGINS (separados por comas). En la VPS
+# la web y el API comparten dominio, así que basta el propio dominio; en dev,
+# el servidor de Expo.
+_CORS = [o.strip() for o in os.getenv(
+    "API_CORS_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081,http://localhost:8082").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_CORS,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 _bearer = HTTPBearer(auto_error=True)
@@ -74,6 +89,7 @@ def current_user(
         payload = auth_mod.decode_token(creds.credentials)
     except jwt.PyJWTError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token inválido o expirado")
+    ratelimit.check_user(payload["sub"])
     return {"id": payload["sub"], "email": payload.get("email")}
 
 
@@ -91,9 +107,52 @@ def health() -> dict:
     return {"status": "ok"}
 
 
+# --- Portada pública (sin login) -----------------------------------------------
+_ANON = "00000000-0000-0000-0000-000000000000"
+
+
+@app.get("/public/basket")
+def public_basket(request: Request, province: str = Query(default=basket.DEFAULT_PROVINCE,
+                                                         pattern="^[0-9]{2}$")) -> dict:
+    """Cesta de básicos con precios reales por cadena. Solo catálogo público,
+    calculada como mucho una vez por hora: no deja consultar el catálogo."""
+    ratelimit.check_public(ratelimit.client_ip(request))
+
+    @contextmanager
+    def cursor():
+        with app_conn(_ANON) as conn, conn.cursor() as cur:
+            yield cur
+    return basket.cached(cursor, province)
+
+
 # --- Auth ------------------------------------------------------------------
+EXAMPLE_LIST_NAME = "Lista de ejemplo"
+
+
+def _create_example_list(conn, user_id: str) -> None:
+    """Lista de ejemplo con los básicos de la portada, para que quien entra vea
+    el reparto por súper y el ahorro sin buscar nada. Si falla, el registro sigue."""
+    try:
+        with conn.transaction(), conn.cursor() as cur:
+            ids = basket.example_products(cur)
+            if not ids:
+                return
+            cur.execute("INSERT INTO shopping_lists (user_id, name, is_example) "
+                        "VALUES (%s, %s, true) RETURNING id", (user_id, EXAMPLE_LIST_NAME))
+            list_id = cur.fetchone()["id"]
+            cur.executemany("INSERT INTO shopping_list_items (list_id, product_id, quantity) "
+                            "VALUES (%s, %s, 1)", [(list_id, pid) for pid in ids])
+    except psycopg.Error:
+        pass
+
+
 @app.post("/auth/register", response_model=TokenOut, status_code=201)
-def register(body: RegisterIn) -> TokenOut:
+def register(body: RegisterIn, request: Request) -> TokenOut:
+    ip = ratelimit.client_ip(request)
+    ratelimit.check_auth(ip)
+    ratelimit.check_register(ip)
+    if not auth_mod.valid_invite(body.invite_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Código de invitación no válido")
     email = body.email.lower()
     # owner_conn: en registro no hay sesión aún y la RLS de profiles bloquearía.
     with owner_conn() as conn, conn.cursor() as cur:
@@ -106,6 +165,7 @@ def register(body: RegisterIn) -> TokenOut:
             (email, body.display_name, auth_mod.hash_password(body.password)),
         )
         user_id = str(cur.fetchone()["id"])
+        _create_example_list(conn, user_id)
         conn.commit()
     token = auth_mod.issue_token(user_id, email)
     return TokenOut(
@@ -115,7 +175,8 @@ def register(body: RegisterIn) -> TokenOut:
 
 
 @app.post("/auth/login", response_model=TokenOut)
-def login(body: LoginIn) -> TokenOut:
+def login(body: LoginIn, request: Request) -> TokenOut:
+    ratelimit.check_auth(ratelimit.client_ip(request))
     email = body.email.lower()
     with owner_conn() as conn, conn.cursor() as cur:
         cur.execute(
@@ -153,6 +214,7 @@ def search(
     province: str = Query(default="", pattern="^([0-9]{2})?$"),
     user: dict = Depends(current_user),
 ) -> list[dict]:
+    ratelimit.check_search(user["id"])
     return search_products(user["id"], q, k, province)
 
 
@@ -166,6 +228,7 @@ def search_unified(
     province: str = _PROVINCE,
     user: dict = Depends(current_user),
 ) -> list[dict]:
+    ratelimit.check_search(user["id"])
     # Más candidatos que resultados: los del mismo grupo se funden en uno.
     hits = search_products(user["id"], q, min(k * 3, 100), province)
     with app_conn(user["id"]) as conn, conn.cursor() as cur:
@@ -231,12 +294,12 @@ def get_lists(province: str = _PROVINCE, user: dict = Depends(current_user)) -> 
     with app_conn(user["id"]) as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT sl.id, sl.name,
+            SELECT sl.id, sl.name, sl.is_example,
                    COUNT(i.id)       AS item_count,
                    list_total(sl.id, %s) AS total
             FROM shopping_lists sl
             LEFT JOIN shopping_list_items i ON i.list_id = sl.id
-            GROUP BY sl.id, sl.name, sl.created_at
+            GROUP BY sl.id, sl.name, sl.is_example, sl.created_at
             ORDER BY sl.created_at DESC
             """,
             (province,),
@@ -245,6 +308,7 @@ def get_lists(province: str = _PROVINCE, user: dict = Depends(current_user)) -> 
             {
                 "id": str(r["id"]),
                 "name": r["name"],
+                "is_example": r["is_example"],
                 "item_count": int(r["item_count"]),
                 "total": float(r["total"]) if r["total"] is not None else 0.0,
             }

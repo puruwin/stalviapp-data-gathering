@@ -1,4 +1,4 @@
-# Producción en la VPS (F6). Por ahora solo Postgres; API y Caddy se añaden en F9.
+# Producción en la VPS (F6). Solo Postgres: el API y la web van con systemd y el Caddy del sistema (deploy/F9-beta.md).
 # Postgres escucha únicamente en 127.0.0.1: no es accesible desde internet.
 #   docker compose -f docker-compose.prod.yml up -d
 #   COMPOSE_FILE=docker-compose.prod.yml bash db/migrate.sh

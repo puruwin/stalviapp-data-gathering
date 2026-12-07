@@ -15,9 +15,26 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # --- Configuración ---------------------------------------------------------
-JWT_SECRET = os.getenv("API_JWT_SECRET", "dev-insecure-secret-cambiar-en-prod")
+_MIN_SECRET = 32
+
+
+def _jwt_secret() -> str:
+    """El secreto es obligatorio: sin él cualquiera podría firmar tokens."""
+    secret = os.getenv("API_JWT_SECRET", "")
+    if len(secret) < _MIN_SECRET:
+        raise RuntimeError(
+            f"API_JWT_SECRET no está definida o tiene menos de {_MIN_SECRET} caracteres. "
+            "Genera una con: python -c 'import secrets; print(secrets.token_urlsafe(48))'"
+        )
+    return secret
+
+
+JWT_SECRET = _jwt_secret()
 JWT_ALGORITHM = "HS256"
 JWT_TTL_HOURS = int(os.getenv("API_JWT_TTL_HOURS", "168"))  # 7 días
 
@@ -59,6 +76,22 @@ def issue_token(user_id: str, email: str) -> str:
         "exp": now + timedelta(hours=JWT_TTL_HOURS),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+# --- Invitaciones (beta cerrada) ------------------------------------------------
+def invite_codes() -> list[str]:
+    """Códigos válidos para registrarse (API_INVITE_CODES, separados por comas).
+    Sin códigos el registro está cerrado."""
+    return [c.strip() for c in os.getenv("API_INVITE_CODES", "").split(",") if c.strip()]
+
+
+def valid_invite(code: str) -> bool:
+    code = (code or "").strip()
+    # Se recorren todos para que el tiempo no delate cuál coincide.
+    ok = False
+    for valid in invite_codes():
+        ok |= hmac.compare_digest(code.encode(), valid.encode())
+    return ok
 
 
 def decode_token(token: str) -> dict:

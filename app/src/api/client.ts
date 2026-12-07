@@ -19,6 +19,7 @@ import type {
   ShoppingListSummary,
   UnifiedResult,
   User,
+  PublicBasket,
 } from './types';
 
 let authToken: string | null = null;
@@ -71,11 +72,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const api = {
   // --- Auth ---
   me: () => request<User>('/auth/me'),
-  register: (email: string, password: string, display_name?: string) =>
+  register: (email: string, password: string, invite_code: string, display_name?: string) =>
     request<AuthResponse>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password, display_name }),
+      body: JSON.stringify({ email, password, invite_code, display_name }),
     }),
+  publicBasket: (province = '03') =>
+    request<PublicBasket>(`/public/basket?province=${encodeURIComponent(province)}`),
   login: (email: string, password: string) =>
     request<AuthResponse>('/auth/login', {
       method: 'POST',
