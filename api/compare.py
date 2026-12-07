@@ -1,0 +1,317 @@
+"""Comparación entre cadenas (F8): buscador unificado y lista repartida por súper.
+
+Se apoya en los grupos del emparejado nocturno (F7, ``product_groups``) y en el
+feedback de los usuarios (``match_feedback``), que se aplica al momento: un
+"no es equivalente" quita el par de las sugerencias y un "es lo mismo" lo añade,
+sin esperar a que el job lo recoja por la noche.
+
+Todas las funciones reciben un cursor de ``app_conn`` (rol app_user, RLS activa).
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+from typing import Dict, Iterable, List, Optional, Set, Tuple
+
+_SCRAPER_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "scraper")
+if _SCRAPER_DIR not in sys.path:
+    sys.path.insert(0, _SCRAPER_DIR)
+
+from matching.attributes import format_from_name, plain, reference_unit, resolve_format  # noqa: E402
+
+from .catalogue import _source  # noqa: E402
+
+IDENTICO, EQUIVALENTE = "identico", "equivalente"
+# Una sugerencia tiene que ahorrar al menos esto por unidad de medida (ruido de céntimos).
+MIN_SAVING_RATIO = 0.02
+MAX_EQUIVALENTS = 6
+
+_BASE_LABEL = {"kg": "€/kg", "l": "€/l", "ud": "€/ud", "lavado": "€/lavado"}
+
+
+# --- Precio por unidad normalizado --------------------------------------------
+
+def unit_prices(name: str, price, price_per_unit, unit) -> Dict[str, float]:
+    """€ por unidad base (kg, l, ud, lavado) con las lecturas disponibles.
+
+    Primero el €/ud que publica la cadena, normalizado ("100 Gr" → €/kg, "1 U"
+    → €/ud). Después precio ÷ formato del nombre, que cubre a Hiperber (sin
+    unidad) y deja comparar cuando la cadena usa otra base (leche en "kg").
+    """
+    out: Dict[str, float] = {}
+    reference = reference_unit(unit)
+    if reference and price_per_unit and float(price_per_unit) > 0:
+        base, factor = reference
+        out[base] = round(float(price_per_unit) / factor, 4)
+    fmt = format_from_name(name or "")
+    if fmt and price and fmt.total > 0 and fmt.base not in out:
+        out[fmt.base] = round(float(price) / fmt.total, 4)
+    return out
+
+
+def size_label(name: str, price, price_per_unit, unit) -> Optional[str]:
+    """Formato legible ("500 g", "1,5 l", "6 ud") para elegir entre formatos."""
+    fmt, _ = resolve_format(name or "", price, price_per_unit, unit)
+    if not fmt or not fmt.total:
+        return None
+    total, base = fmt.total, fmt.base
+    if base == "kg" and total < 1:
+        total, base = total * 1000, "g"
+    elif base == "l" and total < 1:
+        total, base = total * 1000, "ml"
+    elif base == "lavado":
+        base = "lavados"
+    text = f"{total:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+    return f"{text} {base}"
+
+
+@dataclass
+class Offer:
+    id: str
+    name: str
+    supermarket: str
+    price: Optional[float]
+    price_per_unit: Optional[float]
+    unit: Optional[str]
+    brand: Optional[str]
+    image_url: Optional[str]
+    unit_prices: Dict[str, float] = field(default_factory=dict)
+    size: Optional[str] = None
+
+    @classmethod
+    def from_row(cls, r: dict) -> "Offer":
+        price = float(r["price"]) if r.get("price") is not None else None
+        ppu = float(r["price_per_unit"]) if r.get("price_per_unit") is not None else None
+        return cls(r["id"], r["name"], r["supermarket"], price, ppu, r.get("unit"), r.get("brand"),
+                   r.get("image_url"), unit_prices(r["name"], price, ppu, r.get("unit")),
+                   size_label(r["name"], price, ppu, r.get("unit")))
+
+    @property
+    def main(self) -> Tuple[Optional[str], Optional[float]]:
+        """Base y €/base que se muestran: el de la cadena si lo hay."""
+        if not self.unit_prices:
+            return None, None
+        base = next(iter(self.unit_prices))
+        return base, self.unit_prices[base]
+
+    def as_dict(self, **extra) -> dict:
+        base, value = self.main
+        return {"id": self.id, "name": self.name, "supermarket": self.supermarket,
+                "price": self.price, "price_per_unit": self.price_per_unit, "unit": self.unit,
+                "brand": self.brand, "image_url": self.image_url, "size": self.size,
+                "unit_price": value, "unit_price_label": _BASE_LABEL.get(base) if base else None,
+                **extra}
+
+
+def compare(a: Offer, b: Offer) -> Optional[Tuple[str, float, float]]:
+    """(base, €/base de a, €/base de b) en una base común, o None."""
+    for base, value in a.unit_prices.items():
+        if base in b.unit_prices:
+            return base, value, b.unit_prices[base]
+    return None
+
+
+# --- Relaciones: grupos del job + feedback de usuarios ------------------------
+
+@dataclass
+class Relations:
+    identico: Dict[str, Set[str]] = field(default_factory=dict)
+    equivalente: Dict[str, Set[str]] = field(default_factory=dict)
+    confirmed: Set[frozenset] = field(default_factory=set)
+    vetoed: Set[frozenset] = field(default_factory=set)
+
+    def of(self, pid: str, tier: str) -> Set[str]:
+        return (self.identico if tier == IDENTICO else self.equivalente).get(pid, set())
+
+
+def load_relations(cur, ids: Iterable[str]) -> Relations:
+    ids = sorted(set(ids))
+    rel = Relations()
+    if not ids:
+        return rel
+    cur.execute("""SELECT m.product_id AS src, o.product_id AS other, m.tier
+        FROM product_group_members m
+        JOIN product_group_members o ON o.group_id = m.group_id AND o.product_id <> m.product_id
+        WHERE m.product_id = ANY(%s)""", (ids,))
+    for r in cur.fetchall():
+        bucket = rel.identico if r["tier"] == IDENTICO else rel.equivalente
+        bucket.setdefault(r["src"], set()).add(r["other"])
+    cur.execute("""SELECT product_a, product_b, verdict FROM match_feedback
+        WHERE product_a = ANY(%s) OR product_b = ANY(%s)""", (ids, ids))
+    wanted = set(ids)
+    for r in cur.fetchall():
+        a, b, verdict = r["product_a"], r["product_b"], r["verdict"]
+        pair = frozenset((a, b))
+        if verdict == "distinto":
+            rel.vetoed.add(pair)
+            for x, y in ((a, b), (b, a)):
+                rel.identico.get(x, set()).discard(y)
+                rel.equivalente.get(x, set()).discard(y)
+            continue
+        rel.confirmed.add(pair)
+        for x, y in ((a, b), (b, a)):
+            if x in wanted:
+                rel.equivalente.setdefault(x, set()).add(y)
+                if verdict == IDENTICO:
+                    rel.identico.setdefault(x, set()).add(y)
+    # El grupo equivalente incluye a los idénticos; aquí "equivalente" es solo lo que añade.
+    for pid, same in rel.identico.items():
+        if pid in rel.equivalente:
+            rel.equivalente[pid] -= same
+    return rel
+
+
+def load_offers(cur, ids: Iterable[str], province: str = "") -> Dict[str, Offer]:
+    """Ofertas de los productos, con el precio de la provincia si se pide.
+
+    Con provincia solo salen los productos disponibles en ella (como /search).
+    """
+    ids = sorted(set(ids))
+    if not ids:
+        return {}
+    source, params, _ = _source(province)
+    cur.execute(f"""SELECT p.id, p.name, p.supermarket, p.price, p.price_per_unit, p.unit,
+        p.brand, p.image_url FROM {source} WHERE p.id = ANY(%s)""", [*params, ids])
+    return {r["id"]: Offer.from_row(r) for r in cur.fetchall()}
+
+
+def _name_key(offer: Offer) -> Tuple[str, str]:
+    """Mercadona repite el nombre en cada formato: mismo nombre y cadena = mismo producto."""
+    text = re.sub(r"\s+", " ", plain(offer.name)).strip()
+    return offer.supermarket, text
+
+
+def _offer_key(reference: Offer):
+    """Orden por €/base comparable con ``reference``; lo no comparable, al final por precio."""
+    def key(o: Offer):
+        common = compare(reference, o)
+        return (common is None, common[2] if common else 0.0, o.price if o.price is not None else 1e9, o.id)
+    return key
+
+
+def _sort_offers(offers: List[Offer], reference: Offer) -> List[Offer]:
+    return sorted(offers, key=_offer_key(reference))
+
+
+# --- Buscador unificado --------------------------------------------------------
+
+def unified_search(cur, hits: List[dict], province: str = "", k: int = 20) -> List[dict]:
+    """Agrupa los resultados de /search por producto, con una fila por cadena.
+
+    ``hits``: salida de search_products, en orden de relevancia. Cada resultado
+    lleva las cadenas que venden el mismo producto (grupo idéntico + mismo
+    nombre en la misma cadena = formatos de Mercadona), ordenadas por €/kg-l-ud,
+    y aparte los equivalentes más baratos (uno por cadena).
+    """
+    hit_ids = [h["id"] for h in hits]
+    rel = load_relations(cur, hit_ids)
+    wanted = set(hit_ids)
+    for pid in hit_ids:
+        wanted |= rel.of(pid, IDENTICO) | rel.of(pid, EQUIVALENTE)
+    offers = load_offers(cur, wanted, province)
+    by_name: Dict[Tuple[str, str], List[str]] = {}
+    for pid in hit_ids:
+        if pid in offers:
+            by_name.setdefault(_name_key(offers[pid]), []).append(pid)
+
+    results, used = [], set()
+    for pid in hit_ids:
+        if pid in used or pid not in offers:
+            continue
+        hit = offers[pid]
+        members = {pid} | set(by_name.get(_name_key(hit), []))
+        for m in list(members):
+            members |= rel.of(m, IDENTICO)
+        members = {m for m in members if m in offers
+                   and not any(frozenset((m, x)) in rel.vetoed for x in members if x != m)}
+        members.add(pid)
+        used |= members
+        chains: Dict[str, List[Offer]] = {}
+        for m in members:
+            chains.setdefault(offers[m].supermarket, []).append(offers[m])
+        ranked = sorted((_sort_offers(chain_offers, hit) for chain_offers in chains.values()),
+                        key=lambda ordered: _offer_key(hit)(ordered[0]))
+        chain_rows = [{"supermarket": ordered[0].supermarket,
+                       "offers": [o.as_dict(tier="busqueda" if o.id == pid else IDENTICO) for o in ordered]}
+                      for ordered in ranked]
+        equivalents: Dict[str, Offer] = {}
+        for m in members:
+            for e in rel.of(m, EQUIVALENTE):
+                if e in offers and e not in members and frozenset((pid, e)) not in rel.vetoed:
+                    o = offers[e]
+                    best = equivalents.get(o.supermarket)
+                    if best is None or _offer_key(hit)(o) < _offer_key(hit)(best):
+                        equivalents[o.supermarket] = o
+        equiv_rows = [o.as_dict(tier=EQUIVALENTE) for o in _sort_offers(list(equivalents.values()), hit)]
+        results.append({"id": pid, "name": hit.name, "brand": hit.brand, "image_url": hit.image_url,
+                        "chains": chain_rows, "equivalents": equiv_rows[:MAX_EQUIVALENTS]})
+        if len(results) >= k:
+            break
+    return results
+
+
+# --- Lista repartida por súper -------------------------------------------------
+
+def _suggestion(current: Offer, quantity: float, candidates: List[Tuple[Offer, str]],
+                rel: Relations) -> Optional[dict]:
+    """La alternativa más barata por €/kg-l-ud, si ahorra algo de verdad."""
+    best = None
+    for offer, tier in candidates:
+        if offer.id == current.id or frozenset((current.id, offer.id)) in rel.vetoed:
+            continue
+        common = compare(current, offer)
+        if not common or current.price is None:
+            continue
+        base, mine, theirs = common
+        if mine <= 0 or theirs >= mine * (1 - MIN_SAVING_RATIO):
+            continue
+        # Misma cantidad de producto (kg, l, ud) comprada en la otra cadena.
+        saving = round(quantity * current.price * (1 - theirs / mine), 2)
+        if best is None or saving > best["saving"]:
+            best = offer.as_dict(tier=tier, saving=saving, compared_on=_BASE_LABEL.get(base),
+                                 confirmed=frozenset((current.id, offer.id)) in rel.confirmed)
+    return best
+
+
+def list_plan(cur, list_id: str, province: str = "") -> dict:
+    """Artículos de la lista agrupados por súper, con subtotales y sugerencias."""
+    cur.execute("""SELECT i.id, i.product_id, i.quantity, i.checked FROM shopping_list_items i
+        WHERE i.list_id = %s ORDER BY i.added_at, i.id""", (list_id,))
+    items = cur.fetchall()
+    ids = [i["product_id"] for i in items]
+    current = load_offers(cur, ids, province)
+    missing = [pid for pid in ids if pid not in current]
+    fallback = load_offers(cur, missing, "") if missing else {}
+    rel = load_relations(cur, ids)
+    alt_ids = set()
+    for pid in ids:
+        alt_ids |= rel.of(pid, IDENTICO) | rel.of(pid, EQUIVALENTE)
+    alternatives = load_offers(cur, alt_ids, province)
+
+    stores: Dict[str, dict] = {}
+    total = saving = 0.0
+    for it in items:
+        pid, qty = it["product_id"], float(it["quantity"])
+        offer = current.get(pid) or fallback.get(pid)
+        if offer is None:
+            continue
+        candidates = [(alternatives[x], IDENTICO) for x in sorted(rel.of(pid, IDENTICO)) if x in alternatives]
+        candidates += [(alternatives[x], EQUIVALENTE) for x in sorted(rel.of(pid, EQUIVALENTE)) if x in alternatives]
+        suggestion = _suggestion(offer, qty, candidates, rel)
+        line = round(qty * offer.price, 2) if offer.price is not None else None
+        row = offer.as_dict(item_id=str(it["id"]), product_id=pid, quantity=qty, checked=it["checked"],
+                            line_total=line, available=pid in current or not province,
+                            suggestion=suggestion)
+        store = stores.setdefault(offer.supermarket, {"supermarket": offer.supermarket, "subtotal": 0.0,
+                                                      "items": []})
+        store["items"].append(row)
+        if line is not None:
+            store["subtotal"] = round(store["subtotal"] + line, 2)
+            total += line
+        if suggestion:
+            saving += suggestion["saving"]
+    ordered = sorted(stores.values(), key=lambda s: (-len(s["items"]), s["supermarket"]))
+    return {"province": province or None, "total": round(total, 2), "potential_saving": round(saving, 2),
+            "stores": ordered}

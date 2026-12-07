@@ -314,7 +314,8 @@ class Group:
 
 
 def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]],
-                 tier: str, vetoes: Optional[Set[FrozenSet[str]]] = None) -> List[Group]:
+                 tier: str, vetoes: Optional[Set[FrozenSet[str]]] = None,
+                 forced: Optional[Set[FrozenSet[str]]] = None) -> List[Group]:
     """Agrupa por enlace completo los pares que ``judge`` acepta en ``tier``.
 
     edges: (id_a, id_b, coseno) candidatos, en cualquier orden. Los pares con
@@ -323,6 +324,9 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
     mayor a menor coseno. Un grupo puede tener varios productos de la misma
     cadena (los formatos de un mismo producto). ``vetoes``: pares marcados por los
     usuarios como "no es equivalente"; nunca acaban en el mismo grupo.
+    ``forced``: pares que los usuarios han marcado como "es lo mismo" para este
+    nivel; se aceptan sin pasar por ``judge`` y entran primero. El enlace completo
+    sigue valiendo para el resto del grupo, y un veto gana a un par forzado.
     """
     cosine: Dict[Tuple[str, str], float] = {}
     for a, b, c in edges:
@@ -331,12 +335,18 @@ def build_groups(items: Dict[str, Item], edges: Iterable[Tuple[str, str, float]]
             cosine[key] = max(c, cosine.get(key, -1.0))
 
     vetoes = vetoes or set()
+    forced = {p for p in (forced or set()) if len(p) == 2 and p <= items.keys() and p not in vetoes}
+    for pair in forced:
+        a, b = sorted(pair)
+        cosine[(a, b)] = 2.0  # por delante de cualquier coseno real
     members_of: Dict[str, List[str]] = {}
 
     def accepted(a: str, b: str) -> bool:
-        if vetoes and any(frozenset((x, y)) in vetoes
-                          for x in members_of.get(a, [a]) for y in members_of.get(b, [b])):
+        pairs = [frozenset((x, y)) for x in members_of.get(a, [a]) for y in members_of.get(b, [b])]
+        if vetoes and any(p in vetoes for p in pairs):
             return False
+        if forced and any(p in forced for p in pairs):
+            return True
         key = (a, b) if a < b else (b, a)
         c = cosine.get(key)
         if c is None:
