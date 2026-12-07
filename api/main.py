@@ -30,7 +30,7 @@ Arranque:  uvicorn api.main:app --reload  (desde la raíz del repo)
 from __future__ import annotations
 
 import os
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 
 import jwt
 import psycopg
@@ -39,6 +39,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import auth as auth_mod
+from . import basket
 from . import catalogue
 from . import compare
 from . import ratelimit
@@ -106,7 +107,45 @@ def health() -> dict:
     return {"status": "ok"}
 
 
+# --- Portada pública (sin login) -----------------------------------------------
+_ANON = "00000000-0000-0000-0000-000000000000"
+
+
+@app.get("/public/basket")
+def public_basket(request: Request, province: str = Query(default=basket.DEFAULT_PROVINCE,
+                                                         pattern="^[0-9]{2}$")) -> dict:
+    """Cesta de básicos con precios reales por cadena. Solo catálogo público,
+    calculada como mucho una vez por hora: no deja consultar el catálogo."""
+    ratelimit.check_public(ratelimit.client_ip(request))
+
+    @contextmanager
+    def cursor():
+        with app_conn(_ANON) as conn, conn.cursor() as cur:
+            yield cur
+    return basket.cached(cursor, province)
+
+
 # --- Auth ------------------------------------------------------------------
+EXAMPLE_LIST_NAME = "Lista de ejemplo"
+
+
+def _create_example_list(conn, user_id: str) -> None:
+    """Lista de ejemplo con los básicos de la portada, para que quien entra vea
+    el reparto por súper y el ahorro sin buscar nada. Si falla, el registro sigue."""
+    try:
+        with conn.transaction(), conn.cursor() as cur:
+            ids = basket.example_products(cur)
+            if not ids:
+                return
+            cur.execute("INSERT INTO shopping_lists (user_id, name, is_example) "
+                        "VALUES (%s, %s, true) RETURNING id", (user_id, EXAMPLE_LIST_NAME))
+            list_id = cur.fetchone()["id"]
+            cur.executemany("INSERT INTO shopping_list_items (list_id, product_id, quantity) "
+                            "VALUES (%s, %s, 1)", [(list_id, pid) for pid in ids])
+    except psycopg.Error:
+        pass
+
+
 @app.post("/auth/register", response_model=TokenOut, status_code=201)
 def register(body: RegisterIn, request: Request) -> TokenOut:
     ip = ratelimit.client_ip(request)
@@ -126,6 +165,7 @@ def register(body: RegisterIn, request: Request) -> TokenOut:
             (email, body.display_name, auth_mod.hash_password(body.password)),
         )
         user_id = str(cur.fetchone()["id"])
+        _create_example_list(conn, user_id)
         conn.commit()
     token = auth_mod.issue_token(user_id, email)
     return TokenOut(
@@ -254,12 +294,12 @@ def get_lists(province: str = _PROVINCE, user: dict = Depends(current_user)) -> 
     with app_conn(user["id"]) as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT sl.id, sl.name,
+            SELECT sl.id, sl.name, sl.is_example,
                    COUNT(i.id)       AS item_count,
                    list_total(sl.id, %s) AS total
             FROM shopping_lists sl
             LEFT JOIN shopping_list_items i ON i.list_id = sl.id
-            GROUP BY sl.id, sl.name, sl.created_at
+            GROUP BY sl.id, sl.name, sl.is_example, sl.created_at
             ORDER BY sl.created_at DESC
             """,
             (province,),
@@ -268,6 +308,7 @@ def get_lists(province: str = _PROVINCE, user: dict = Depends(current_user)) -> 
             {
                 "id": str(r["id"]),
                 "name": r["name"],
+                "is_example": r["is_example"],
                 "item_count": int(r["item_count"]),
                 "total": float(r["total"]) if r["total"] is not None else 0.0,
             }

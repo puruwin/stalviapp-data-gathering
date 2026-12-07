@@ -333,4 +333,21 @@ def list_plan(cur, list_id: str, province: str = "") -> dict:
             saving += suggestion["saving"]
     ordered = sorted(stores.values(), key=lambda s: (-len(s["items"]), s["supermarket"]))
     return {"province": province or None, "total": round(total, 2), "potential_saving": round(saving, 2),
+            "prices_as_of": prices_as_of(cur, [s["supermarket"] for s in ordered]),
             "stores": ordered}
+
+
+def prices_as_of(cur, markets: Iterable[str]) -> Optional[str]:
+    """Fecha de los precios más antiguos entre esas cadenas (último scrape de cada una).
+
+    El scrape es diario: la app lo dice ("precios del 7 dic") en vez de prometer
+    tiempo real.
+    """
+    markets = sorted(set(markets))
+    if not markets:
+        return None
+    cur.execute("""SELECT min(seen) AS oldest FROM (
+        SELECT max(last_seen) AS seen FROM products WHERE supermarket = ANY(%s) GROUP BY supermarket) s""",
+                (markets,))
+    row = cur.fetchone()
+    return row["oldest"].isoformat() if row and row["oldest"] else None
