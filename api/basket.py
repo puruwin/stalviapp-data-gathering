@@ -72,7 +72,7 @@ BASKET: List[Basic] = [
           "kg", 0.5, "500 g"),
     # Por nombre: Mercadona y Aldi no tienen el azúcar en dulces.azucar.
     Basic("azucar", "Azúcar blanco", None, r"^azucar\b",
-          r"moreno|morena|panela|cana|glas|stevia|edulcorante|sobre|terron|caramel|vainill|ecologic|integral|"
+          r"moreno|morena|panela|cana|glas|glace|stick|stevia|edulcorante|sobre|terron|caramel|vainill|ecologic|integral|"
           r"sin azucar|liquid|perlado|dulce|mascabado|coco|abedul|gelificante|invertido",
           "kg", 1, "1 kg", like=("azucar%", "azúcar%")),
 ]
