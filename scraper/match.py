@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from matching.attributes import extract  # noqa: E402
 from matching.brands import BrandIndex, brand_family, chain_group  # noqa: E402
 from matching.categories import map_category  # noqa: E402
+from matching import matcher  # noqa: E402
 from matching.matcher import VARIANT_WORDS, EQUIVALENTE, IDENTICO, Item, build_groups, family, judge  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
@@ -141,6 +142,38 @@ def _load_items(conn) -> Tuple[Dict[str, Item], Dict[str, dict]]:
     return items, info
 
 
+def _alt_edges(items: Dict[str, Item], alt: Dict[str, np.ndarray], k: int = 5) -> List[Tuple[str, str, float]]:
+    """Top-K vecinos con otros vectores (OpenAI) entre cada par de cadenas, sin
+    filtrar por familia ni umbral. El coseno de la arista es el de los vectores
+    con que se juzga (items[].embedding), para no cambiar los umbrales."""
+    edges: List[Tuple[str, str, float]] = []
+    by_chain: Dict[str, List[str]] = defaultdict(list)
+    for pid in items:
+        if pid in alt:
+            by_chain[items[pid].chain].append(pid)
+    names = sorted(by_chain)
+    mats = {c: np.stack([alt[i] for i in by_chain[c]]) for c in names}
+    for x, ca in enumerate(names):
+        for cb in names[x + 1:]:
+            for left, right, ids_l, ids_r in ((ca, cb, by_chain[ca], by_chain[cb]), (cb, ca, by_chain[cb], by_chain[ca])):
+                kk = min(k, len(ids_r))
+                for start in range(0, len(ids_l), 2000):
+                    sims = mats[left][start:start + 2000] @ mats[right].T
+                    top = np.argpartition(-sims, kk - 1, axis=1)[:, :kk]
+                    for i, row in enumerate(top):
+                        a = items[ids_l[start + i]]
+                        for j in row:
+                            b = items[ids_r[j]]
+                            edges.append((a.id, b.id, float(np.dot(a.embedding, b.embedding))))
+    return edges
+
+
+def _openai_vectors(items: Dict[str, Item], info: Dict[str, dict], cache: str) -> Dict[str, np.ndarray]:
+    from matching.openai_vectors import load_vectors, product_text
+    texts = {pid: product_text(it.name, it.brand or "", info[pid].get("category") or "") for pid, it in items.items()}
+    return load_vectors(texts, Path(cache))
+
+
 def _candidate_edges(items: Dict[str, Item]) -> List[Tuple[str, str, float]]:
     """Top-K vecinos por coseno en cada otra cadena, dentro de la misma familia, más los pares por EAN."""
     edges: List[Tuple[str, str, float]] = []
@@ -208,7 +241,21 @@ def cmd_emparejar(args) -> None:
     with _connect(read_only=not args.escribir) as conn:
         items, info = _load_items(conn)
         log.info("%d productos con embedding", len(items))
+        if args.openai:
+            alt = _openai_vectors(items, info, args.cache_openai)
+            if args.openai == "todo":
+                # Se juzga también con los vectores de OpenAI (umbrales por CLI).
+                for pid, it in items.items():
+                    it.embedding = alt[pid]
+        if args.umbral_identico is not None:
+            matcher.MIN_COSINE_IDENTICO = args.umbral_identico
+        if args.umbral_equivalente is not None:
+            matcher.MIN_COSINE_EQUIVALENTE = args.umbral_equivalente
         edges = _candidate_edges(items)
+        if args.openai:
+            extra = _alt_edges(items, alt)
+            log.info("%d aristas candidatas por OpenAI", len(extra))
+            edges += extra
         log.info("%d aristas candidatas", len(edges))
         verdicts = Counter(judge(items[a], items[b], c).reason for a, b, c in edges)
         from matching.store import load_vetoes
@@ -279,6 +326,11 @@ def main() -> None:
     p_match.add_argument("--escribir", action="store_true", help="Guarda categorías y grupos en la BD")
     p_match.add_argument("--salida", help="Directorio para muestras de grupos (TSV)")
     p_match.add_argument("--muestra", type=int, default=150, help="Grupos por nivel en la muestra")
+    p_match.add_argument("--openai", choices=["candidatos", "todo"],
+                         help="Prueba: vecinos de OpenAI como candidatos extra (candidatos) o también para juzgar (todo)")
+    p_match.add_argument("--cache-openai", default=".cache/openai_vectors.npz", help="Caché de vectores de OpenAI")
+    p_match.add_argument("--umbral-identico", type=float, help="Coseno mínimo para idéntico (por defecto el del código)")
+    p_match.add_argument("--umbral-equivalente", type=float, help="Coseno mínimo para equivalente")
     p_match.add_argument("--volcar-motivo", help="Vuelca 300 aristas cuyo veredicto empiece así (con --salida)")
     p_match.set_defaults(func=cmd_emparejar)
     args = parser.parse_args()

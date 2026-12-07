@@ -291,3 +291,18 @@ def test_caldo_casero_no_es_caldo():
     a = item("gb1", "mercadona", "Caldo de pollo casero Gallina Blanca 1 L", "Gallina Blanca", cat="despensa.caldos")
     b = item("gb2", "dia", "Caldo de pollo Gallina Blanca 1 L", "Gallina Blanca", cat="despensa.caldos")
     assert judge(a, b, 0.95).tier is None
+
+
+def test_aristas_por_otros_vectores():
+    import importlib
+
+    import numpy as np
+    match = importlib.import_module("match")
+    a = item("o1", "dia", "Ganchitos sabor queso 80 g", "DIA")
+    b = item("o2", "consum", "Ganchito Maíz Sabor Queso 80 Gr", "CONSUM")
+    c = item("o3", "consum", "Leche entera 1 L", "CONSUM")
+    for it, v in ((a, [1, 0]), (b, [0.2, 0.98]), (c, [0, 1])):
+        it.embedding = np.asarray(v, dtype=np.float32)
+    alt = {"o1": np.array([1.0, 0.0]), "o2": np.array([0.99, 0.1]), "o3": np.array([0.0, 1.0])}
+    edges = match._alt_edges({i.id: i for i in (a, b, c)}, alt, k=1)
+    assert ("o1", "o2", float(np.dot(a.embedding, b.embedding))) in edges
