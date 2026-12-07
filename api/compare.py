@@ -254,25 +254,44 @@ def unified_search(cur, hits: List[dict], province: str = "", k: int = 20) -> Li
 
 # --- Lista repartida por súper -------------------------------------------------
 
+# Dos envases se comparan en euros si uno no lleva más de 1,5 veces producto que el otro.
+COMPARABLE_SIZE_RATIO = 1.5
+
+
 def _suggestion(current: Offer, quantity: float, candidates: List[Tuple[Offer, str]],
                 rel: Relations) -> Optional[dict]:
-    """La alternativa más barata por €/kg-l-ud, si ahorra algo de verdad."""
-    best = None
+    """La alternativa más barata por €/kg-l-ud, si ahorra algo de verdad.
+
+    El ahorro en euros es lo que cambia el ticket: los mismos envases en la otra
+    cadena, y solo si los envases son de tamaño parecido. Si no lo son (1 l
+    frente a un pack de 6 l), ``saving`` es None y se da solo la diferencia por
+    unidad (``unit_saving_pct``): decir "ahorras X €" sería falso.
+    """
+    with_euros, per_unit = [], []
     for offer, tier in candidates:
         if offer.id == current.id or frozenset((current.id, offer.id)) in rel.vetoed:
             continue
         common = compare(current, offer)
-        if not common or current.price is None:
+        if not common or current.price is None or offer.price is None:
             continue
         base, mine, theirs = common
-        if mine <= 0 or theirs >= mine * (1 - MIN_SAVING_RATIO):
+        if mine <= 0 or theirs <= 0 or theirs >= mine * (1 - MIN_SAVING_RATIO):
             continue
-        # Misma cantidad de producto (kg, l, ud) comprada en la otra cadena.
-        saving = round(quantity * current.price * (1 - theirs / mine), 2)
-        if best is None or saving > best["saving"]:
-            best = offer.as_dict(tier=tier, saving=saving, compared_on=_BASE_LABEL.get(base),
-                                 confirmed=frozenset((current.id, offer.id)) in rel.confirmed)
-    return best
+        size_ratio = (offer.price / theirs) / (current.price / mine)
+        saving = round(quantity * (current.price - offer.price), 2)
+        comparable = 1 / COMPARABLE_SIZE_RATIO <= size_ratio <= COMPARABLE_SIZE_RATIO
+        entry = offer.as_dict(
+            tier=tier, compared_on=_BASE_LABEL.get(base),
+            saving=saving if comparable and saving > 0 else None,
+            unit_saving_pct=round(100 * (1 - theirs / mine)),
+            confirmed=frozenset((current.id, offer.id)) in rel.confirmed)
+        (with_euros if entry["saving"] is not None else per_unit).append((theirs, entry))
+    # Primero lo que ahorra euros de verdad; si nada, lo más barato por unidad.
+    if with_euros:
+        return max(with_euros, key=lambda e: (e[1]["saving"], -e[0]))[1]
+    if per_unit:
+        return min(per_unit, key=lambda e: e[0])[1]
+    return None
 
 
 def list_plan(cur, list_id: str, province: str = "") -> dict:
@@ -310,7 +329,7 @@ def list_plan(cur, list_id: str, province: str = "") -> dict:
         if line is not None:
             store["subtotal"] = round(store["subtotal"] + line, 2)
             total += line
-        if suggestion:
+        if suggestion and suggestion["saving"]:
             saving += suggestion["saving"]
     ordered = sorted(stores.values(), key=lambda s: (-len(s["items"]), s["supermarket"]))
     return {"province": province or None, "total": round(total, 2), "potential_saving": round(saving, 2),

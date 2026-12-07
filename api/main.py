@@ -29,16 +29,20 @@ Arranque:  uvicorn api.main:app --reload  (desde la raíz del repo)
 
 from __future__ import annotations
 
+import os
+from contextlib import asynccontextmanager
+
 import jwt
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import auth as auth_mod
 from . import catalogue
 from . import compare
-from .db import app_conn, owner_conn
+from . import ratelimit
+from .db import app_conn, close_pools, owner_conn
 from .schemas import (
     FeedbackIn,
     ItemSwapIn,
@@ -53,14 +57,24 @@ from .schemas import (
 )
 from .search import search_products
 
-app = FastAPI(title="Stalvi API", version="0.1.0")
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    yield
+    close_pools()
 
-# CORS abierto para el dev de Expo (web en localhost:8081, móvil por LAN).
+
+app = FastAPI(title="Stalvi API", version="0.2.0", lifespan=_lifespan)
+
+# CORS: solo los orígenes de API_CORS_ORIGINS (separados por comas). En la VPS
+# la web y el API comparten dominio, así que basta el propio dominio; en dev,
+# el servidor de Expo.
+_CORS = [o.strip() for o in os.getenv(
+    "API_CORS_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_CORS,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 _bearer = HTTPBearer(auto_error=True)
@@ -74,6 +88,7 @@ def current_user(
         payload = auth_mod.decode_token(creds.credentials)
     except jwt.PyJWTError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token inválido o expirado")
+    ratelimit.check_user(payload["sub"])
     return {"id": payload["sub"], "email": payload.get("email")}
 
 
@@ -93,7 +108,12 @@ def health() -> dict:
 
 # --- Auth ------------------------------------------------------------------
 @app.post("/auth/register", response_model=TokenOut, status_code=201)
-def register(body: RegisterIn) -> TokenOut:
+def register(body: RegisterIn, request: Request) -> TokenOut:
+    ip = ratelimit.client_ip(request)
+    ratelimit.check_auth(ip)
+    ratelimit.check_register(ip)
+    if not auth_mod.valid_invite(body.invite_code):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Código de invitación no válido")
     email = body.email.lower()
     # owner_conn: en registro no hay sesión aún y la RLS de profiles bloquearía.
     with owner_conn() as conn, conn.cursor() as cur:
@@ -115,7 +135,8 @@ def register(body: RegisterIn) -> TokenOut:
 
 
 @app.post("/auth/login", response_model=TokenOut)
-def login(body: LoginIn) -> TokenOut:
+def login(body: LoginIn, request: Request) -> TokenOut:
+    ratelimit.check_auth(ratelimit.client_ip(request))
     email = body.email.lower()
     with owner_conn() as conn, conn.cursor() as cur:
         cur.execute(
@@ -153,6 +174,7 @@ def search(
     province: str = Query(default="", pattern="^([0-9]{2})?$"),
     user: dict = Depends(current_user),
 ) -> list[dict]:
+    ratelimit.check_search(user["id"])
     return search_products(user["id"], q, k, province)
 
 
@@ -166,6 +188,7 @@ def search_unified(
     province: str = _PROVINCE,
     user: dict = Depends(current_user),
 ) -> list[dict]:
+    ratelimit.check_search(user["id"])
     # Más candidatos que resultados: los del mismo grupo se funden en uno.
     hits = search_products(user["id"], q, min(k * 3, 100), province)
     with app_conn(user["id"]) as conn, conn.cursor() as cur:

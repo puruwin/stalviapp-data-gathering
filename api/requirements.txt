@@ -5,3 +5,4 @@ fastapi>=0.110
 uvicorn[standard]>=0.29
 pyjwt>=2.8
 email-validator>=2.0      # validación de EmailStr en Pydantic
+psycopg_pool>=3.2

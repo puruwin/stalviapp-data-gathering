@@ -10,13 +10,15 @@ from pydantic import BaseModel, EmailStr, Field
 # --- Auth ---
 class RegisterIn(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=6)
-    display_name: Optional[str] = None
+    password: str = Field(min_length=8, max_length=200)
+    display_name: Optional[str] = Field(default=None, max_length=80)
+    # Beta cerrada: sin un código de API_INVITE_CODES no hay registro.
+    invite_code: str = Field(min_length=1, max_length=100)
 
 
 class LoginIn(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(max_length=200)
 
 
 class UserOut(BaseModel):
