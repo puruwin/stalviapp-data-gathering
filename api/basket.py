@@ -16,7 +16,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from .catalogue import _source
 from .compare import _BASE_LABEL, Offer
@@ -33,32 +33,44 @@ DEFAULT_PROVINCE = "03"
 class Basic:
     key: str
     label: str
-    category: str
+    # Categorías F7 donde buscar. None = todo el catálogo por nombre (``like``),
+    # para básicos que alguna cadena clasifica en otro sitio (la pasta de Mercadona,
+    # el tomate de Dia e Hiperber).
+    categories: Optional[Tuple[str, ...]]
     include: str          # regex sobre el nombre en minúsculas y sin tildes
     exclude: str
     base: str             # kg, l, ud
     amount: float         # cantidad de referencia en la base
     amount_label: str
+    like: str = ""        # filtro SQL previo cuando no hay categorías
 
 
 BASKET: List[Basic] = [
-    Basic("leche", "Leche entera", "lacteos.leche", r"\bentera\b",
-          r"sin lactosa|cabra|oveja|polvo|calcio|batido|chocolate|cacao|fresca|evaporada|condensada|ecologic|bio\b",
+    Basic("leche", "Leche entera", ("lacteos.leche",), r"\bentera\b",
+          r"sin lactosa|cabra|oveja|polvo|calcio|batido|chocolate|cacao|fresca|evaporada|condensada|ecologic|\bbio\b",
           "l", 1, "1 l"),
-    Basic("huevos", "Huevos", "lacteos.huevos", r"huevo",
-          r"codorniz|liquid|clara|cocid|chocolate|pasta|camper|ecologic|gallinas libres|suelo", "ud", 12, "12 ud"),
-    Basic("aceite", "Aceite de oliva virgen extra", "aceites.aceites", r"virgen extra",
-          r"spray|arbequina|picual|hojiblanca|ecologic|aromatiz|trufa|ajo|guindilla", "l", 1, "1 l"),
-    Basic("arroz", "Arroz redondo", "despensa.arroz", r"\bredondo\b",
+    Basic("huevos", "Huevos", ("lacteos.huevos",), r"huevo",
+          r"codorniz|liquid|clara|cocid|chocolate|pasta|camper|ecologic|suelo|\bxl\b", "ud", 12, "12 ud"),
+    Basic("aceite", "Aceite de oliva virgen extra", ("aceites.aceites",), r"virgen extra",
+          r"spray|arbequina|picual|hojiblanca|cornicabra|ecologic|aromatiz|trufa|\bajo\b|guindilla|excelentum|premium|seleccion|gran ",
+          "l", 1, "1 l"),
+    Basic("arroz", "Arroz redondo", ("despensa.arroz",), r"\bredondo\b",
           r"vasito|microondas|cocido|integral|bomba|vaporizado|ecologic", "kg", 1, "1 kg"),
-    Basic("macarrones", "Macarrones", "despensa.pasta_seca", r"macarron",
-          r"integral|sin gluten|lenteja|garbanzo|espelta|fresc|ecologic", "kg", 0.5, "500 g"),
-    Basic("tomate", "Tomate triturado", "aceites.tomate", r"triturado",
-          r"frito|ecologic|albahaca|cebolla", "kg", 0.8, "800 g"),
-    Basic("pan_molde", "Pan de molde blanco", "panaderia.pan_molde", r"molde|sandwich",
-          r"integral|sin gluten|sin corteza|centeno|semillas|cereales|avena|brioche|espelta|proteina|hamburguesa|perrito", "kg", 0.5, "500 g"),
-    Basic("platanos", "Plátanos", "frutas.platanos", r"platano|banana",
-          r"chips|deshidrat|frito|macho|ecologic", "kg", 1, "1 kg"),
+    Basic("macarrones", "Macarrones", None, r"^(pasta )?macarr",
+          r"integral|sin gluten|lenteja|garbanzo|guisante|espelta|fresc|ecologic|gratinad|queso|carne|bolo[gn]esa|tomate|"
+          r"atun|chorizo|plato|preparad|congelad|cocinad|con |mini|infantil|proteina",
+          "kg", 0.5, "500 g", like="%macarr%"),
+    Basic("tomate", "Tomate triturado", None, r"^tomate triturado",
+          r"frito|ecologic|albahaca|cebolla|ajo|especias|salsa|pizza|gazpacho|picante|organic|bio\b",
+          "kg", 0.8, "800 g", like="%tomate%triturad%"),
+    Basic("pan_molde", "Pan de molde blanco", ("panaderia.pan_molde",), r"molde|sandwich",
+          r"integral|sin gluten|sin corteza|centeno|semillas|cereales|avena|brioche|espelta|proteina|hamburguesa|perrito|"
+          r"sin azucar|rebanada gruesa|xxl|multicereal|trigo sarraceno|leche|mantequilla",
+          "kg", 0.5, "500 g"),
+    Basic("azucar", "Azúcar blanco", ("dulces.azucar",), r"azucar",
+          r"moreno|morena|panela|cana|glas|stevia|edulcorante|sobre|terron|caramel|vainill|ecologic|integral|"
+          r"sin azucar|liquid|perlado|dulce|mascabado|coco|abedul",
+          "kg", 1, "1 kg"),
 ]
 
 
@@ -90,23 +102,25 @@ def _cheapest(rows: List[dict], basic: Basic) -> Dict[str, Offer]:
 def compute(cur, province: str = DEFAULT_PROVINCE) -> dict:
     """La cesta por cadena con totales. Lee solo el catálogo público."""
     source, params, _ = _source(province)
+    categories = sorted({c for b in BASKET if b.categories for c in b.categories})
+    likes = [b.like for b in BASKET if b.categories is None]
     cur.execute(f"""SELECT p.id, p.name, p.supermarket, p.price, p.price_per_unit, p.unit,
             p.brand, p.image_url, p.last_seen, m.match_category
         FROM {source} JOIN products m ON m.id = p.id
-        WHERE m.match_category = ANY(%s) AND p.price IS NOT NULL
+        WHERE (m.match_category = ANY(%s) OR lower(p.name) LIKE ANY(%s)) AND p.price IS NOT NULL
           AND p.last_seen > now() - make_interval(days => %s)""",
-                [*params, [b.category for b in BASKET], FRESH_DAYS])
-    by_category: Dict[str, List[dict]] = {}
+                [*params, categories, likes, FRESH_DAYS])
+    rows = cur.fetchall()
     seen: Dict[str, object] = {}
-    for r in cur.fetchall():
-        by_category.setdefault(r["match_category"], []).append(r)
+    for r in rows:
         if r["supermarket"] not in seen or r["last_seen"] > seen[r["supermarket"]]:
             seen[r["supermarket"]] = r["last_seen"]
 
     items, totals = [], {c: {"supermarket": c, "total": 0.0, "missing": []} for c in CHAINS}
     split_total = 0.0
     for basic in BASKET:
-        best = _cheapest(by_category.get(basic.category, []), basic)
+        pool = rows if basic.categories is None else [r for r in rows if r["match_category"] in basic.categories]
+        best = _cheapest(pool, basic)
         offers = {}
         for chain in CHAINS:
             offer = best.get(chain)

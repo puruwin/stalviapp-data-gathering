@@ -148,8 +148,9 @@ def test_total_y_lista_con_precio_de_la_provincia(world):
     assert leche['price'] == 1.30 and leche['available']
     # El queso no está en la provincia: precio general y marcado.
     assert queso['price'] == 2.50 and not queso['available']
-    # Las alternativas tampoco están en la provincia: nada que sugerir.
-    assert leche['suggestion'] is None
+    # Las cadenas sin zonas (en la prueba, todas salvo Mercadona; en la VPS, Aldi y
+    # Dia) tienen precio nacional y valen en cualquier provincia.
+    assert leche['suggestion']['id'] == ids['a']
 
 
 def test_es_lo_mismo_aparece_al_momento_y_se_puede_cambiar(world):
