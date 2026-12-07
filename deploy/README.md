@@ -92,6 +92,15 @@ primera descarga. Para descargar de cero añade `--fresh` (aparta los checkpoint
 a `data-prev-<hora>`). Para activar cadenas nuevas,
 añádelas a `DAILY_CHAINS` en `.env`; no hace falta reinstalar el timer.
 
+### Emparejado entre cadenas (F7)
+
+Con `DAILY_MATCH=1` en `.env`, tras los embeddings el run lanza
+`scraper/match.py emparejar --escribir`: rehace `product_groups` (idéntico y
+equivalente) y `products.match_category`. Requiere la migración `0007`. Si hay
+`OPENAI_API_KEY`, añade candidatos con `text-embedding-3-small` (caché en
+`.cache/openai_vectors.npz`: solo se pagan los productos nuevos; `DAILY_MATCH_OPENAI=0`
+lo apaga). Tarda unos 2 min y usa ~1,5 GB. El resumen de Telegram añade los grupos.
+
 El servicio tiene techo de memoria (`MemoryMax=3G`) y baja prioridad de CPU/IO para
 no ahogar Postgres. Si se mata por memoria, `journalctl` lo indica y llega la alerta
 del siguiente fallo o del healthcheck.
