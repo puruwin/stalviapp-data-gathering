@@ -69,6 +69,11 @@ python scraper/embed.py all                                # embeddings + protot
 python scraper/embed.py search "chocolate negro"           # búsqueda semántica
 python scraper/embed.py eval                               # métricas de catalogación
 
+# Emparejado entre cadenas (F7): idéntico / equivalente
+python scraper/match.py categorias                        # cobertura del mapeo de categorías
+python scraper/match.py emparejar --salida /tmp/f7         # en seco: muestras para revisar
+python scraper/match.py emparejar --escribir --openai candidatos   # guarda product_groups
+
 # Tests
 python -m pytest scraper/tests/
 ```
@@ -87,4 +92,6 @@ La persistencia a Postgres (upsert idempotente + histórico de precios) está en
 - Cada nuevo scraper hereda de `scrapers/base.py:BaseScraper`.
 - La hoja de ruta manda: antes de una tarea grande, mira el archivo de `docs/roadmap/`
   correspondiente. Hechos: F0 (reset), F1 (scraper→Postgres), F2 (embeddings +
-  catalogación), F3 (usuarios + listas + RLS).
+  catalogación), F3 (usuarios + listas + RLS), F6 (scrape diario en la VPS), F7 (emparejado
+  entre cadenas: `scraper/matching/`; idéntico = misma marca, producto y variante en cualquier
+  tamaño; equivalente = marca blanca/sin marca del mismo tipo y variante).

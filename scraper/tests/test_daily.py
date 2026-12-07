@@ -171,3 +171,16 @@ def test_fresh_archives_todays_checkpoints(tmp_path):
     assert moved == ['consum']
     assert not (tmp_path / 'consum' / 'data').exists()
     assert (tmp_path / 'consum' / 'data-prev-205539' / 'zones.json').exists()
+
+
+def test_informe_con_emparejado():
+    import daily
+    summary = {'date': '2026-12-07', 'province': '03', 'run_dir': '/tmp/x',
+               'chains': [{'chain': 'consum', 'status': 'ok', 'unique_products': 10, 'duration_s': 60}],
+               'embeddings': {'status': 'ok'},
+               'matching': {'status': 'ok', 'groups': {'identico': 5400, 'equivalente': 6500}, 'duration_s': 120}}
+    text = daily.format_report(summary)
+    assert '5400 idénticos' in text and '6500 equivalentes' in text
+    assert daily.format_alert(summary) is None
+    summary['matching'] = {'status': 'failed', 'exit_code': 1}
+    assert 'emparejado' in daily.format_alert(summary)

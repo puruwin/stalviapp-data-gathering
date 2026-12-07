@@ -4,7 +4,8 @@
 Ejecuta cada cadena en un proceso propio, en serie y con tiempo máximo, para que
 un bloqueo o un fallo de una cadena nunca impida las demás. Al terminar:
 
-1. calcula los embeddings de los productos nuevos (si alguna cadena persistió);
+1. calcula los embeddings de los productos nuevos (si alguna cadena persistió)
+   y, con DAILY_MATCH=1, rehace los grupos de productos entre cadenas (F7);
 2. compara la cobertura de cada cadena con su último run correcto;
 3. escribe `runs/daily/<fecha>/summary.json` y alerta por Telegram si algo falla
    o la cobertura cae más del umbral;
@@ -23,7 +24,9 @@ Uso (desde la raíz del repo):
 
 Variables de entorno (en `.env`): DAILY_CHAINS, DAILY_PROVINCE, DAILY_RUNS_DIR,
 DAILY_RETENTION_DAYS, DAILY_WORKERS, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
-HEALTHCHECK_URL (opcional: ping a healthchecks.io o similar al terminar).
+HEALTHCHECK_URL (opcional: ping a healthchecks.io o similar al terminar),
+DAILY_MATCH (1 = emparejar tras los embeddings; requiere la migración 0007),
+DAILY_MATCH_OPENAI (0 = sin OpenAI; por defecto se usa si hay OPENAI_API_KEY).
 """
 from __future__ import annotations
 
@@ -35,6 +38,7 @@ import logging
 import os
 from pathlib import Path
 import shutil
+import re
 import subprocess
 import sys
 import time
@@ -199,6 +203,21 @@ def embed_new_products() -> dict:
             'duration_s': round(time.monotonic() - started), 'log_tail': tail}
 
 
+def match_products() -> dict:
+    """Rehace los grupos idéntico/equivalente (F7) con el catálogo del día."""
+    started = time.monotonic()
+    cmd = [sys.executable, str(SCRAPER / 'match.py'), 'emparejar', '--escribir']
+    if os.getenv('OPENAI_API_KEY') and os.getenv('DAILY_MATCH_OPENAI', '1') != '0':
+        # Solo los productos nuevos llaman a la API; el resto sale de la caché.
+        cmd += ['--openai', 'candidatos', '--cache-openai', str(REPO / '.cache' / 'openai_vectors.npz')]
+    proc = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, timeout=3600)
+    out = proc.stdout + proc.stderr
+    groups = {tier: int(n) for tier, n in re.findall(r'^(identico|equivalente): (\d+) grupos', out, re.M)}
+    return {'status': 'ok' if proc.returncode == 0 else 'failed', 'exit_code': proc.returncode,
+            'duration_s': round(time.monotonic() - started), 'groups': groups,
+            'openai': '--openai' in cmd, 'log_tail': out.strip().splitlines()[-5:]}
+
+
 def prune_runs(runs_root: Path, keep_days: int, today: datetime) -> List[str]:
     """Borra carpetas de días (YYYY-MM-DD) fuera de la retención."""
     # Se conservan `keep_days` días contando hoy.
@@ -215,7 +234,8 @@ def format_alert(summary: dict) -> Optional[str]:
     """Texto de la alerta, o None si todo fue bien."""
     bad = [r for r in summary['chains'] if r['status'] != 'ok']
     embed = summary.get('embeddings', {})
-    if not bad and embed.get('status') != 'failed':
+    match = summary.get('matching', {})
+    if not bad and embed.get('status') != 'failed' and match.get('status') != 'failed':
         return None
     lines = [f"⚠️ Stalvi · scrape {summary['date']} ({summary['province']})"]
     for row in summary['chains']:
@@ -228,6 +248,8 @@ def format_alert(summary: dict) -> Optional[str]:
         lines.append(f"{icon} {row['chain']}: {detail}")
     if embed.get('status') == 'failed':
         lines.append(f"❌ embeddings: código {embed.get('exit_code')}")
+    if match.get('status') == 'failed':
+        lines.append(f"❌ emparejado: código {match.get('exit_code')}")
     lines.append(f"Informe: {summary['run_dir']}/summary.json")
     return '\n'.join(lines)
 
@@ -257,7 +279,8 @@ def format_report(summary: dict) -> str:
     """Resumen diario de cada run, haya fallos o no."""
     bad = any(r['status'] != 'ok' for r in summary['chains'])
     embed = summary.get('embeddings', {})
-    head = '⚠️' if bad or embed.get('status') == 'failed' else '🛒'
+    match = summary.get('matching', {})
+    head = '⚠️' if bad or 'failed' in (embed.get('status'), match.get('status')) else '🛒'
     lines = [f"{head} Stalvi · scrape {summary['date']} ({summary['province']})"
              + (' · prueba sin persistir' if summary.get('dry_run') else '')]
     for row in summary['chains']:
@@ -283,7 +306,13 @@ def format_report(summary: dict) -> str:
         lines.append(f"{icon} {row['chain']} ({minutes}): {detail}")
     if embed.get('status') == 'failed':
         lines.append(f"❌ embeddings: código {embed.get('exit_code')}")
-    if bad:
+    if match.get('status') == 'failed':
+        lines.append(f"❌ emparejado: código {match.get('exit_code')}")
+    elif match:
+        g = match.get('groups', {})
+        lines.append(f"🔗 grupos: {g.get('identico', '?')} idénticos · {g.get('equivalente', '?')} equivalentes"
+                     f" ({round((match.get('duration_s') or 0) / 60)} min)")
+    if bad or match.get('status') == 'failed':
         lines.append(f"Informe: {summary['run_dir']}/summary.json")
     return '\n'.join(lines)
 
@@ -375,6 +404,11 @@ def main(argv=None) -> int:
             summary['embeddings'] = embed_new_products()
         except subprocess.TimeoutExpired:
             summary['embeddings'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
+        if os.getenv('DAILY_MATCH', '0') == '1' and summary['embeddings'].get('status') == 'ok':
+            try:
+                summary['matching'] = match_products()
+            except subprocess.TimeoutExpired:
+                summary['matching'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
     summary['finished_at'] = datetime.now(TZ).isoformat()
     summary['pruned'] = prune_runs(runs_root, args.retention_days, now)
     target = run_dir / 'summary.json'
