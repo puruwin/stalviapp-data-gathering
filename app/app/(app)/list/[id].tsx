@@ -29,7 +29,7 @@ import {
 import { api } from '../../../src/api/client';
 import { contentMaxWidth } from '../../../src/components/Screen';
 import { ProductRow } from '../../../src/components/ProductRow';
-import { chainName, euros, offerSummary, unitPrice } from '../../../src/compare/format';
+import { chainName, euros, offerSummary, pricesDate, unitPrice } from '../../../src/compare/format';
 import { useRegion } from '../../../src/region/RegionContext';
 import type { PlanItem } from '../../../src/api/types';
 
@@ -196,7 +196,10 @@ export default function ListDetailScreen() {
         <Surface style={[styles.suggestion, { backgroundColor: theme.colors.secondaryContainer }]} elevation={0}>
           <Text style={styles.suggestionText} accessibilityLabel={`Sugerencia para ${item.name}`}>
             <Text style={styles.price}>
-              {`Ahorras ${euros(item.suggestion.saving)} en ${chainName(item.suggestion.supermarket)}`}
+              {item.suggestion.saving != null
+                ? `Ahorras ${euros(item.suggestion.saving)} en ${chainName(item.suggestion.supermarket)}`
+                // Envase de otro tamaño: el ahorro en euros no sería real, solo por kg/l/ud.
+                : `${item.suggestion.unit_saving_pct} % más barato por ${(item.suggestion.compared_on ?? '').replace('€/', '')} en ${chainName(item.suggestion.supermarket)}`}
             </Text>
             {`  ${item.suggestion.name} · ${offerSummary(item.suggestion)}`}
             {item.suggestion.tier === 'equivalente' ? ' · equivalente' : ' · mismo producto'}
@@ -303,6 +306,23 @@ export default function ListDetailScreen() {
           </View>
         )}
         ItemSeparatorComponent={Divider}
+        ListHeaderComponent={plan.data && plan.data.stores.length > 0 ? (
+          <Surface style={[styles.headline, { backgroundColor: theme.colors.primaryContainer }]} elevation={0}>
+            {plan.data.potential_saving > 0 ? (
+              <Text variant="titleLarge" style={styles.price} accessibilityLabel="Ahorro posible">
+                {plan.data.split_store_count > 1
+                  ? `Repartiendo entre ${plan.data.split_store_count} súpers ahorras ${euros(plan.data.potential_saving)}`
+                  : `Cambiando de producto ahorras ${euros(plan.data.potential_saving)}`}
+              </Text>
+            ) : (
+              <Text variant="titleMedium" style={styles.price}>Ya tienes lo más barato que conocemos</Text>
+            )}
+            <Text variant="bodySmall" style={styles.saving}>
+              {[plan.data.potential_saving > 0 ? 'Acepta las sugerencias de cada producto con «Cambiar»' : null,
+                pricesDate(plan.data.prices_as_of)].filter(Boolean).join(' · ')}
+            </Text>
+          </Surface>
+        ) : null}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
@@ -323,7 +343,7 @@ export default function ListDetailScreen() {
       <FAB
         icon="magnify"
         label="Añadir productos"
-        style={[styles.fab, plan.data?.potential_saving ? styles.fabHigh : null]}
+        style={styles.fab}
         onPress={goToSearch}
       />
       <Surface
@@ -341,11 +361,6 @@ export default function ListDetailScreen() {
             {plan.isError ? 'No disponible' : plan.isLoading || !regionReady ? '…' : euros(plan.data?.total)}
           </Text>
         </View>
-        {!!plan.data?.potential_saving && (
-          <Text accessibilityLabel="Ahorro posible" style={styles.saving}>
-            {`Puedes ahorrar ${euros(plan.data.potential_saving)} con las sugerencias`}
-          </Text>
-        )}
         {plan.isError && <Button onPress={() => plan.refetch()}>Reintentar total</Button>}
       </Surface>
 
@@ -432,7 +447,6 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', marginTop: 48, opacity: 0.6, paddingHorizontal: 24 },
   listContent: { ...contentMaxWidth, paddingVertical: 8, paddingBottom: 96 },
   fab: { position: 'absolute', right: 16, bottom: 80 },
-  fabHigh: { bottom: 104 },
   totalBar: {
     paddingVertical: 14,
     paddingHorizontal: 24,
@@ -442,6 +456,7 @@ const styles = StyleSheet.create({
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   flex: { flex: 1, minWidth: 0 },
   saving: { opacity: 0.8 },
+  headline: { borderRadius: 12, padding: 16, marginTop: 8, gap: 4 },
   suggestionText: { width: '100%' },
   storeHeader: {
     flexDirection: 'row',

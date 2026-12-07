@@ -12,10 +12,14 @@ test('token inválido guardado: limpia sesión y vuelve al login incluso al volv
   await expect(page.getByText('Tu sesión ha caducado. Vuelve a entrar.', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('stalvi.session'))).toBeNull();
+  // Sin sesión, "/" es la portada pública (F9): ni atrás ni recargando vuelve el área privada.
+  const outside = page.getByLabel('Email', { exact: true }).or(page.getByRole('button', { name: 'Ya tengo cuenta' }));
   await page.goBack();
-  await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
+  await expect(outside).toBeVisible();
+  await expect(page.getByText('Mis listas', { exact: true })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
+  await expect(outside).toBeVisible();
+  await expect(page.getByText('Mis listas', { exact: true })).toHaveCount(0);
 });
 
 test('401 durante una sesión: sale del área privada sin reintentar con el mismo token', async ({ page, account }) => {

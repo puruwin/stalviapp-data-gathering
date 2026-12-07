@@ -134,6 +134,8 @@ def test_lista_por_super_con_sugerencia_y_total(world):
     assert leche['suggestion']['saving'] == round(2 * 1.20 * (1 - 0.81 / 1.20), 2)
     assert queso['suggestion'] is None
     assert plan['potential_saving'] == leche['suggestion']['saving']
+    # Aceptando la sugerencia, la compra se reparte entre Aldi (leche) y Mercadona (queso).
+    assert plan['split_store_count'] == 2
     assert http.get(f'/lists/{list_id}/total').json() == {'total': 4.90}
 
 

@@ -70,7 +70,7 @@ app = FastAPI(title="Stalvi API", version="0.2.0", lifespan=_lifespan)
 # la web y el API comparten dominio, así que basta el propio dominio; en dev,
 # el servidor de Expo.
 _CORS = [o.strip() for o in os.getenv(
-    "API_CORS_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081").split(",") if o.strip()]
+    "API_CORS_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081,http://localhost:8082").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_CORS,

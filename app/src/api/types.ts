@@ -30,6 +30,7 @@ export type ShoppingList = {
 
 /** Resumen de lista para la pantalla índice: incluye nº de items y gasto estimado. */
 export type ShoppingListSummary = ShoppingList & {
+  is_example?: boolean;
   item_count: number;
   total: number;
 };
@@ -114,7 +115,9 @@ export type UnifiedResult = {
 
 export type Suggestion = Offer & {
   tier: 'identico' | 'equivalente';
-  saving: number;
+  /** Euros que baja el ticket; null si los envases no son comparables (solo €/kg-l). */
+  saving: number | null;
+  unit_saving_pct: number;
   compared_on: string | null;
   confirmed: boolean;
 };
@@ -133,7 +136,21 @@ export type ListPlan = {
   province: string | null;
   total: number;
   potential_saving: number;
+  split_store_count: number;
+  prices_as_of: string | null;
   stores: { supermarket: string; subtotal: number; items: PlanItem[] }[];
 };
 
 export type FeedbackVerdict = 'identico' | 'equivalente' | 'distinto';
+
+/** Portada pública (F9): cesta de básicos con precios reales por cadena. */
+export type BasketOffer = Offer & { cost: number };
+export type PublicBasket = {
+  province: string | null;
+  items: { key: string; label: string; amount_label: string; unit_price_label: string;
+    offers: Record<string, BasketOffer>; cheapest: string | null }[];
+  totals: { supermarket: string; total: number; missing: string[] }[];
+  split_total: number | null;
+  prices_as_of: Record<string, string>;
+  oldest_prices: string | null;
+};

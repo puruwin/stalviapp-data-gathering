@@ -13,7 +13,8 @@ export const test = base.extend<{ accounts: Account[]; account: Account }>({
       for (let i = 0; i < 2; i++) {
         const email = `e2e-${randomUUID()}@example.com`;
         const password = randomBytes(24).toString('hex');
-        const response = await request.post(`${apiURL}/auth/register`, { data: { email, password } });
+        const response = await request.post(`${apiURL}/auth/register`,
+          { data: { email, password, invite_code: process.env.E2E_INVITE_CODE ?? 'e2e' } });
         expect(response.status()).toBe(201);
         accounts.push({ email, password, ...await response.json() });
       }
@@ -39,7 +40,12 @@ export const test = base.extend<{ accounts: Account[]; account: Account }>({
 
 export { expect };
 
-export async function login(page: Page, account: Account) {
+export async function login(page: Page, account: Account, province = '') {
+  // Los productos de las pruebas no tienen precio regional: sin provincia, salvo
+  // que el test pida una (la app arranca en Alicante por defecto).
+  await page.addInitScript(([key, value]) => {
+    if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, value);
+  }, [`stalvi.province.${account.user.id}`, province]);
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(account.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);

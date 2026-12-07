@@ -311,6 +311,7 @@ def list_plan(cur, list_id: str, province: str = "") -> dict:
 
     stores: Dict[str, dict] = {}
     total = saving = 0.0
+    split: Set[str] = set()  # súpers donde se compra si se aceptan las sugerencias con ahorro
     for it in items:
         pid, qty = it["product_id"], float(it["quantity"])
         offer = current.get(pid) or fallback.get(pid)
@@ -331,8 +332,12 @@ def list_plan(cur, list_id: str, province: str = "") -> dict:
             total += line
         if suggestion and suggestion["saving"]:
             saving += suggestion["saving"]
+            split.add(suggestion["supermarket"])
+        else:
+            split.add(offer.supermarket)
     ordered = sorted(stores.values(), key=lambda s: (-len(s["items"]), s["supermarket"]))
     return {"province": province or None, "total": round(total, 2), "potential_saving": round(saving, 2),
+            "split_store_count": len(split),
             "prices_as_of": prices_as_of(cur, [s["supermarket"] for s in ordered]),
             "stores": ordered}
 

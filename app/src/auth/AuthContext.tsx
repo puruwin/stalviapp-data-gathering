@@ -27,7 +27,7 @@ type AuthContextValue = {
   loading: boolean; // true mientras rehidrata la sesión al arrancar
   sessionNotice: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, displayName?: string) => Promise<void>;
+  register: (email: string, password: string, inviteCode: string, displayName?: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -101,8 +101,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (email: string, password: string, displayName?: string) => {
-      const res = await api.register(email, password, displayName);
+    async (email: string, password: string, inviteCode: string, displayName?: string) => {
+      const res = await api.register(email, password, inviteCode, displayName);
       await persist(res);
     },
     [persist],

@@ -3,7 +3,7 @@
  * redirige a la zona autenticada.
  */
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import {
@@ -25,7 +25,10 @@ export default function LoginScreen() {
   const router = useRouter();
   const theme = useTheme();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const params = useLocalSearchParams<{ modo?: string; invitacion?: string }>();
+  const [mode, setMode] = useState<'login' | 'register'>(
+    params.modo === 'register' || params.invitacion ? 'register' : 'login');
+  const [invite, setInvite] = useState(params.invitacion ?? '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -41,7 +44,7 @@ export default function LoginScreen() {
       if (mode === 'login') {
         await login(email.trim(), password);
       } else {
-        await register(email.trim(), password, displayName.trim() || undefined);
+        await register(email.trim(), password, invite.trim(), displayName.trim() || undefined);
       }
       router.replace('/(app)');
     } catch (e) {
@@ -53,7 +56,8 @@ export default function LoginScreen() {
     }
   };
 
-  const canSubmit = email.length > 3 && password.length >= 6 && !submitting;
+  const canSubmit = email.length > 3 && !submitting
+    && (mode === 'login' ? password.length > 0 : password.length >= 8 && invite.trim().length > 0);
 
   return (
     <Screen center maxWidth={440}>
@@ -72,7 +76,7 @@ export default function LoginScreen() {
             Stalvi
           </Text>
           <Text variant="bodyMedium" style={styles.subtitle}>
-            Tu lista de la compra con el gasto estimado
+            Lo mismo, más barato
           </Text>
         </View>
 
@@ -90,6 +94,17 @@ export default function LoginScreen() {
             style={styles.segment}
           />
 
+          {mode === 'register' && (
+            <TextInput
+              label="Código de invitación"
+              accessibilityLabel="Código de invitación"
+              value={invite}
+              onChangeText={setInvite}
+              mode="outlined"
+              autoCapitalize="none"
+              style={styles.input}
+            />
+          )}
           {mode === 'register' && (
             <TextInput
               label="Nombre (opcional)"
@@ -121,6 +136,9 @@ export default function LoginScreen() {
             secureTextEntry
             style={styles.input}
           />
+          {mode === 'register' && (
+            <HelperText type="info" visible>Mínimo 8 caracteres.</HelperText>
+          )}
 
           {sessionNotice && <Text accessibilityRole="alert">{sessionNotice}</Text>}
           <HelperText type="error" visible={!!error} accessibilityRole={error ? 'alert' : undefined}>
