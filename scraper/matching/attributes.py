@@ -74,6 +74,9 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "sal": {r"\bsin sal\b": "sin", r"\bbaj[oa]s? en sal\b|\breducid[oa]s? (en )?sal\b|\bmenos sal\b": "baja"},
     "cascara": {r"\bsin cascara\b|\bpelad[oa]s?\b": "sin", r"\bcon cascara\b": "con"},
     "fiambre": {r"\bfiambre\b": "si"},
+    "acetona": {r"\bsin acetona\b": "sin", r"\bcon acetona\b|\bacetona\b": "con"},
+    "jamon_extra": {r"\bcon jamon\b": "si"},
+    "pipa": {r"\bgirasol\b": "girasol", r"\bcalabaza\b": "calabaza"},
     "cebolla": {r"\bsin cebolla\b": "sin", r"\bcon cebolla\b": "con"},
     "pastilla": {r"\bpastillas?\b|\bcubitos?\b": "si"},
     "filete": {r"\bfiletes?\b": "si"},
@@ -94,7 +97,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     "proteina": {r"protein(a|as|e)?\b|\bproteic[oa]s?\b|\bprot\b|\byopro\b|\boptipro\b": "si"},
     "atun_tipo": {r"\bventresca\b(?!.*merluza)": "ventresca", r"bonito del norte": "bonito"},
     "cerdo_tipo": {r"\biberic[oa]\b": "iberico", r"\bduroc\b": "duroc"},
-    "calcio": {r"\bcon calcio\b|\b\+ ?calcio\b": "si"},
+    "calcio": {r"\bcalcio\b": "si"},
     "chocolate": {r"chocolate blanco": "blanco", r"chocolate negro|\bnegro \d+ ?%": "negro",
                   r"chocolate con leche": "leche"},
     "ligero": {r"\b(ligera?|light|lite)\b": "si"},
@@ -130,7 +133,7 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
 }
 # Grupos binarios: si un lado lo declara y el otro no, tampoco son lo mismo
 # ("leche sin lactosa" ≠ "leche"). En los demás grupos la ausencia es "no consta".
-PRESENCE_GROUPS = frozenset({"pastilla", "filete", "cero", "liquido", "oliva_variedad", "casero", "crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
+PRESENCE_GROUPS = frozenset({"jamon_extra", "pastilla", "filete", "cero", "liquido", "oliva_variedad", "casero", "crianza", "antical", "fiambre", "dulzor", "corteza", "braseado", "avena", "mini", "relleno", "alcohol", "linea", "ahumado", "alinado", "sabor", "lactosa", "gluten", "azucar", "cafeina", "integral", "ecologico", "sal", "calcio", "recambio",
                              "picante", "proteina", "atun_tipo", "cerdo_tipo"})
 
 
