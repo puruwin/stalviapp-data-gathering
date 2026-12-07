@@ -5,6 +5,7 @@ Uso (desde la raíz del repo):
     python scraper/match.py categorias [--salida DIR]     # cobertura del mapeo por reglas (solo lectura)
     python scraper/match.py emparejar [--salida DIR]      # calcula grupos sin escribir (solo lectura)
     python scraper/match.py emparejar --escribir          # además guarda categorías y grupos
+    python scraper/match.py feedback                      # efecto del feedback de usuarios (F8)
 
 Por defecto no escribe nada en la BD: sirve para medir en la VPS antes de
 activar el job diario.
@@ -261,9 +262,13 @@ def cmd_emparejar(args) -> None:
             edges += extra
         log.info("%d aristas candidatas", len(edges))
         verdicts = Counter(judge(items[a], items[b], c).reason for a, b, c in edges)
-        from matching.store import load_vetoes
+        from matching.store import load_confirmed, load_vetoes
         vetoes = load_vetoes(conn)
-        groups = {tier: build_groups(items, edges, tier, vetoes) for tier in (IDENTICO, EQUIVALENTE)}
+        confirmed = load_confirmed(conn)
+        log.info("feedback de usuarios: %d vetos, %d pares idénticos, %d equivalentes",
+                 len(vetoes), len(confirmed[IDENTICO]), len(confirmed[EQUIVALENTE]))
+        groups = {tier: build_groups(items, edges, tier, vetoes, confirmed[tier])
+                  for tier in (IDENTICO, EQUIVALENTE)}
         if args.escribir:
             from matching.store import save_groups
             save_groups(conn, items, groups)
@@ -318,6 +323,32 @@ def cmd_emparejar(args) -> None:
         log.info("muestras en %s", out)
 
 
+# --- feedback -----------------------------------------------------------------
+# Criterio acordado con David (2026-12-07): si en 4 semanas hay menos de 20 pares
+# nuevos, el feedback no es una palanca de recall.
+MIN_NEW_PAIRS_4W = 20
+
+
+def cmd_feedback(args) -> None:
+    from matching.store import feedback_report
+    with _connect(read_only=True) as conn:
+        report = feedback_report(conn)
+    print("Feedback de usuarios por semana (lunes):")
+    print(f"  {'semana':10}  {'nuevos':>6}  {'confirm.':>8}  {'errores':>7}  {'vetos s/e':>9}  {'usuarios':>8}")
+    for w in report["semanas"]:
+        print(f"  {w['semana']:10}  {w['nuevos']:6}  {w['confirmados']:8}  {w['errores']:7}  "
+              f"{w['vetos_sin_efecto']:9}  {w['usuarios']:8}")
+    last4 = sum(w["nuevos"] for w in report["semanas"][-4:])
+    print(f"\nPares nuevos en las últimas 4 semanas: {last4} (criterio: ≥ {MIN_NEW_PAIRS_4W})")
+    lists = report["listas"]
+    if lists["productos"]:
+        print(f"Productos en listas: {lists['productos']} · con idéntico en otra cadena "
+              f"{lists['con_identico'] / lists['productos']:.0%} · con alguna pareja "
+              f"{lists['con_pareja'] / lists['productos']:.0%}")
+    print("\nnuevos = 'es lo mismo' que el job no tenía (recall); errores = 'no es equivalente' "
+          "sobre pares que sí tenía (precisión).")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Emparejado de productos entre cadenas (F7)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -336,6 +367,8 @@ def main() -> None:
     p_match.add_argument("--umbral-equivalente", type=float, help="Coseno mínimo para equivalente")
     p_match.add_argument("--volcar-motivo", help="Vuelca 300 aristas cuyo veredicto empiece así (con --salida)")
     p_match.set_defaults(func=cmd_emparejar)
+    p_fb = sub.add_parser("feedback", help="Efecto del feedback de usuarios en el emparejado (F8)")
+    p_fb.set_defaults(func=cmd_feedback)
     args = parser.parse_args()
     args.func(args)
 

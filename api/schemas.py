@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -52,3 +52,15 @@ class ItemAddIn(BaseModel):
 class ItemUpdateIn(BaseModel):
     quantity: Optional[float] = Field(default=None, gt=0)
     checked: Optional[bool] = None
+
+
+class ItemSwapIn(BaseModel):
+    product_id: str = Field(min_length=1)
+
+
+# --- Feedback del emparejado (F8) ---
+class FeedbackIn(BaseModel):
+    product_id: str = Field(min_length=1)
+    other_id: str = Field(min_length=1)
+    # identico / equivalente = "es lo mismo"; distinto = "no es equivalente".
+    verdict: Literal["identico", "equivalente", "distinto"]

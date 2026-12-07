@@ -117,6 +117,27 @@ def test_veto_de_usuario_separa_el_par():
     assert build_groups(items, [("m2", "a1", 0.96)], EQUIVALENTE, {frozenset(("m2", "a1"))}) == []
 
 
+def test_par_confirmado_por_usuario_entra_sin_arista():
+    # Una pareja que el juez rechaza (marca de fabricante distinta) y sin arista
+    # candidata: el "es lo mismo" del usuario la junta igualmente.
+    items = {i.id: i for i in (PULEVA_CONSUM, ASTURIANA_DIA)}
+    assert build_groups(items, [], EQUIVALENTE) == []
+    groups = build_groups(items, [], EQUIVALENTE, forced={frozenset(("c1", "d1"))})
+    assert [g.members for g in groups] == [["c1", "d1"]]
+
+
+def test_par_confirmado_no_rompe_el_enlace_completo_ni_gana_al_veto():
+    items = {i.id: i for i in (HACENDADO, MILSANI, MILSANI_ENTERA)}
+    pair = frozenset(("m2", "a2"))
+    # Veto y confirmación del mismo par: gana el veto.
+    assert build_groups(items, [], EQUIVALENTE, {pair}, {pair}) == []
+    # Hacendado desnatada = Milsani desnatada (juez) y = Milsani entera (usuario),
+    # pero desnatada y entera no casan: no van los tres juntos.
+    groups = build_groups(items, [("m2", "a1", 0.96)], EQUIVALENTE, forced={pair})
+    assert all(len(g.members) == 2 for g in groups)
+    assert ["a2", "m2"] in [g.members for g in groups]
+
+
 def test_sabor_o_variedad_distinta_no_es_equivalente():
     a = item("v1", "consum", "Vino blanco de mesa 1 L", "CONSUM", 1.9, 1.9, "l", cat="alcohol.vino_blanco")
     b = item("v2", "masymas", "Vino blanco Albariño 750 ml", "Alteza", 7.4, 9.87, "l", cat="alcohol.vino_blanco")

@@ -9,6 +9,8 @@ Endpoints:
   POST /auth/login               login → JWT
   GET  /auth/me                  perfil del token
   GET  /search?q=&k=             búsqueda semántica de productos
+  GET  /search/unified?q=&k=     búsqueda agrupada por producto, una fila por cadena (F8)
+  POST /match-feedback           "es lo mismo" / "no es equivalente" (F8)
   GET  /lists                    listas del usuario (con nº items y total)
   POST /lists                    crear lista
   GET  /lists/{id}               lista + items (con datos de producto)
@@ -18,7 +20,9 @@ Endpoints:
   POST /lists/{id}/items         añadir/actualizar item (upsert por producto)
   PATCH /lists/{id}/items/{iid}  cambiar cantidad / marcar comprado
   DELETE /lists/{id}/items/{iid} quitar item
-  GET  /lists/{id}/total         gasto total estimado (RPC list_total)
+  POST /lists/{id}/items/{iid}/swap  cambiar el producto de un item (F8)
+  GET  /lists/{id}/total         gasto total estimado (RPC list_total, con provincia)
+  GET  /lists/{id}/plan          lista por súper con sugerencias más baratas (F8)
 
 Arranque:  uvicorn api.main:app --reload  (desde la raíz del repo)
 """
@@ -26,14 +30,18 @@ Arranque:  uvicorn api.main:app --reload  (desde la raíz del repo)
 from __future__ import annotations
 
 import jwt
+import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import auth as auth_mod
 from . import catalogue
+from . import compare
 from .db import app_conn, owner_conn
 from .schemas import (
+    FeedbackIn,
+    ItemSwapIn,
     ItemAddIn,
     ItemUpdateIn,
     ListCreateIn,
@@ -148,6 +156,35 @@ def search(
     return search_products(user["id"], q, k, province)
 
 
+_PROVINCE = Query(default="", pattern="^([0-9]{2})?$")
+
+
+@app.get("/search/unified")
+def search_unified(
+    q: str = Query(min_length=1),
+    k: int = Query(default=20, ge=1, le=50),
+    province: str = _PROVINCE,
+    user: dict = Depends(current_user),
+) -> list[dict]:
+    # Más candidatos que resultados: los del mismo grupo se funden en uno.
+    hits = search_products(user["id"], q, min(k * 3, 100), province)
+    with app_conn(user["id"]) as conn, conn.cursor() as cur:
+        return compare.unified_search(cur, hits, province, k)
+
+
+@app.post("/match-feedback", status_code=204)
+def match_feedback(body: FeedbackIn, user: dict = Depends(current_user)) -> None:
+    if body.product_id == body.other_id:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Elige dos productos distintos")
+    with app_conn(user["id"]) as conn, conn.cursor() as cur:
+        try:
+            cur.execute("SELECT submit_match_feedback(%s, %s, %s)",
+                        (body.product_id, body.other_id, body.verdict))
+        except psycopg.errors.ForeignKeyViolation:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Producto no encontrado")
+        conn.commit()
+
+
 # --- Catálogo: lectura autenticada, con el mismo rol app_user -----------------
 @app.get("/catalogue/summary")
 def catalogue_summary(province: str = Query(default="", pattern="^([0-9]{2})?$"), user: dict = Depends(current_user)) -> dict:
@@ -190,18 +227,19 @@ def catalogue_history(product_id: str,
 
 # --- Listas ----------------------------------------------------------------
 @app.get("/lists")
-def get_lists(user: dict = Depends(current_user)) -> list[dict]:
+def get_lists(province: str = _PROVINCE, user: dict = Depends(current_user)) -> list[dict]:
     with app_conn(user["id"]) as conn, conn.cursor() as cur:
         cur.execute(
             """
             SELECT sl.id, sl.name,
                    COUNT(i.id)       AS item_count,
-                   list_total(sl.id) AS total
+                   list_total(sl.id, %s) AS total
             FROM shopping_lists sl
             LEFT JOIN shopping_list_items i ON i.list_id = sl.id
             GROUP BY sl.id, sl.name, sl.created_at
             ORDER BY sl.created_at DESC
-            """
+            """,
+            (province,),
         )
         return [
             {
@@ -373,9 +411,46 @@ def delete_item(
 
 
 @app.get("/lists/{list_id}/total")
-def list_total(list_id: str, user: dict = Depends(current_user)) -> dict:
+def list_total(list_id: str, province: str = _PROVINCE, user: dict = Depends(current_user)) -> dict:
     _owns_list(user["id"], list_id)
     with app_conn(user["id"]) as conn, conn.cursor() as cur:
-        cur.execute("SELECT list_total(%s) AS total", (list_id,))
+        cur.execute("SELECT list_total(%s, %s) AS total", (list_id, province))
         total = cur.fetchone()["total"]
     return {"total": float(total) if total is not None else 0.0}
+
+
+@app.get("/lists/{list_id}/plan")
+def list_plan(list_id: str, province: str = _PROVINCE, user: dict = Depends(current_user)) -> dict:
+    _owns_list(user["id"], list_id)
+    with app_conn(user["id"]) as conn, conn.cursor() as cur:
+        return compare.list_plan(cur, list_id, province)
+
+
+@app.post("/lists/{list_id}/items/{item_id}/swap")
+def swap_item(list_id: str, item_id: str, body: ItemSwapIn, user: dict = Depends(current_user)) -> dict:
+    """Cambia el producto de un item por otro (la sugerencia). Si el nuevo ya
+    estaba en la lista, suma la cantidad a ese item y borra este."""
+    with app_conn(user["id"]) as conn, conn.cursor() as cur:
+        cur.execute("SELECT id, product_id, quantity FROM shopping_list_items WHERE id = %s AND list_id = %s",
+                    (item_id, list_id))
+        old = cur.fetchone()
+        if old is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Item no encontrado")
+        cur.execute("SELECT 1 FROM products WHERE id = %s", (body.product_id,))
+        if cur.fetchone() is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Producto no encontrado")
+        cur.execute(
+            """UPDATE shopping_list_items SET quantity = quantity + %s
+               WHERE list_id = %s AND product_id = %s AND id <> %s
+               RETURNING id, product_id, quantity, checked""",
+            (old["quantity"], list_id, body.product_id, item_id))
+        row = cur.fetchone()
+        if row is not None:
+            cur.execute("DELETE FROM shopping_list_items WHERE id = %s", (item_id,))
+        else:
+            cur.execute("""UPDATE shopping_list_items SET product_id = %s, checked = false WHERE id = %s
+                           RETURNING id, product_id, quantity, checked""", (body.product_id, item_id))
+            row = cur.fetchone()
+        conn.commit()
+    return {"id": str(row["id"]), "product_id": row["product_id"],
+            "quantity": float(row["quantity"]), "checked": row["checked"]}

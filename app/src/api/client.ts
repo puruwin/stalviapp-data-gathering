@@ -10,11 +10,14 @@ import type {
   CatalogueProduct,
   CatalogueSummary,
   ProductPriceHistory,
+  FeedbackVerdict,
   ListDetail,
+  ListPlan,
   ListItem,
   Product,
   ShoppingList,
   ShoppingListSummary,
+  UnifiedResult,
   User,
 } from './types';
 
@@ -83,6 +86,14 @@ export const api = {
   search: (q: string, k = 20, province = '') =>
     request<Product[]>(`/search?q=${encodeURIComponent(q)}&k=${k}&province=${encodeURIComponent(province)}`),
 
+  searchUnified: (q: string, k = 20, province = '') =>
+    request<UnifiedResult[]>(`/search/unified?q=${encodeURIComponent(q)}&k=${k}&province=${encodeURIComponent(province)}`),
+  matchFeedback: (product_id: string, other_id: string, verdict: FeedbackVerdict) =>
+    request<void>('/match-feedback', {
+      method: 'POST',
+      body: JSON.stringify({ product_id, other_id, verdict }),
+    }),
+
   // --- Catálogo / backoffice (datos reales, sin embeddings) ---
   getCatalogueSummary: (province = '') => request<CatalogueSummary>(`/catalogue/summary?province=${encodeURIComponent(province)}`),
   getCatalogue: (filters: CatalogueFilters = {}) => {
@@ -99,7 +110,8 @@ export const api = {
     request<ProductPriceHistory>(`/catalogue/products/${encodeURIComponent(id)}/history?days=${days}&province=${encodeURIComponent(province)}`),
 
   // --- Listas ---
-  getLists: () => request<ShoppingListSummary[]>('/lists'),
+  getLists: (province = '') =>
+    request<ShoppingListSummary[]>(`/lists?province=${encodeURIComponent(province)}`),
   createList: (name: string) =>
     request<ShoppingList>('/lists', {
       method: 'POST',
@@ -133,8 +145,15 @@ export const api = {
     }),
   deleteItem: (listId: string, itemId: string) =>
     request<void>(`/lists/${listId}/items/${itemId}`, { method: 'DELETE' }),
-  listTotal: (listId: string) =>
-    request<{ total: number }>(`/lists/${listId}/total`),
+  listTotal: (listId: string, province = '') =>
+    request<{ total: number }>(`/lists/${listId}/total?province=${encodeURIComponent(province)}`),
+  listPlan: (listId: string, province = '') =>
+    request<ListPlan>(`/lists/${listId}/plan?province=${encodeURIComponent(province)}`),
+  swapItem: (listId: string, itemId: string, product_id: string) =>
+    request<ListItem>(`/lists/${listId}/items/${itemId}/swap`, {
+      method: 'POST',
+      body: JSON.stringify({ product_id }),
+    }),
 };
 
 export { ApiError };

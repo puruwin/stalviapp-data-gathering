@@ -1,12 +1,14 @@
 /**
- * Detalle de una lista: items con cantidad ajustable, marcar comprado, quitar,
- * y el GASTO TOTAL en vivo (se recalcula al cambiar cantidades). El botón "+"
- * abre la búsqueda de productos para añadir a esta lista.
+ * Detalle de una lista, repartida por supermercado (F8): items con cantidad
+ * ajustable, marcar comprado, quitar, subtotal por súper y GASTO TOTAL con los
+ * precios de la provincia elegida. Bajo cada item, la alternativa más barata
+ * por €/kg-l-ud en otra cadena (idéntica o equivalente), con "Cambiar" y
+ * "No es equivalente"; y "Buscar en otras cadenas" para emparejar a mano.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
   Button,
@@ -27,10 +29,9 @@ import {
 import { api } from '../../../src/api/client';
 import { contentMaxWidth } from '../../../src/components/Screen';
 import { ProductRow } from '../../../src/components/ProductRow';
-import type { ListItem } from '../../../src/api/types';
-
-const euros = (n: number | null | undefined) =>
-  n == null ? '—' : `${n.toFixed(2)} €`;
+import { chainName, euros, offerSummary, unitPrice } from '../../../src/compare/format';
+import { useRegion } from '../../../src/region/RegionContext';
+import type { PlanItem } from '../../../src/api/types';
 
 export default function ListDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -45,15 +46,17 @@ export default function ListDetailScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const mutationError = () => setActionError('No se pudo guardar el cambio. Inténtalo de nuevo.');
 
+  const { province, ready: regionReady } = useRegion();
   const list = useQuery({ queryKey: ['list', id], queryFn: () => api.getList(id) });
-  const total = useQuery({
-    queryKey: ['list', id, 'total'],
-    queryFn: () => api.listTotal(id),
+  // Items por súper, subtotales, total regional y sugerencias en una sola llamada.
+  const plan = useQuery({
+    queryKey: ['list', id, 'plan', province],
+    queryFn: () => api.listPlan(id, province),
+    enabled: regionReady,
   });
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['list', id] });
-    qc.invalidateQueries({ queryKey: ['list', id, 'total'] });
   };
   // Además del detalle, refresca el índice (nº items / total de la card).
   const refreshAll = () => {
@@ -76,6 +79,18 @@ export default function ListDetailScreen() {
   const remove = useMutation({
     mutationFn: (itemId: string) => api.deleteItem(id, itemId),
     onSuccess: refreshAll,
+    onError: mutationError,
+  });
+  const swap = useMutation({
+    mutationFn: ({ itemId, productId }: { itemId: string; productId: string }) =>
+      api.swapItem(id, itemId, productId),
+    onSuccess: refreshAll,
+    onError: mutationError,
+  });
+  const reject = useMutation({
+    mutationFn: ({ productId, otherId }: { productId: string; otherId: string }) =>
+      api.matchFeedback(productId, otherId, 'distinto'),
+    onSuccess: refresh,
     onError: mutationError,
   });
   const rename = useMutation({
@@ -116,56 +131,105 @@ export default function ListDetailScreen() {
     );
   }
 
-  const updating = setQty.isPending || toggle.isPending || remove.isPending;
-  const renderItem = ({ item }: { item: ListItem }) => (
-    <ProductRow
-      name={item.name}
-      compactControls
-      description={(
-        <Text style={styles.itemDesc}>
-          <Text style={[styles.price, { color: theme.colors.primary }]}>
-            {euros(item.price)}
+  const updating = setQty.isPending || toggle.isPending || remove.isPending
+    || swap.isPending || reject.isPending;
+  const renderItem = ({ item }: { item: PlanItem }) => (
+    <View>
+      <ProductRow
+        name={item.name}
+        compactControls
+        description={(
+          <Text style={styles.itemDesc}>
+            <Text style={[styles.price, { color: theme.colors.primary }]}>
+              {euros(item.price)}
+            </Text>
+            {`  ·  ${item.quantity} ud`}
+            {item.size ? `  ·  ${item.size}` : ''}
+            {unitPrice(item) ? `  ·  ${unitPrice(item)}` : ''}
+            {!item.available ? '  ·  sin precio en tu provincia' : ''}
           </Text>
-          {`  ·  ${item.quantity} ud`}
-        </Text>
-      )}
-      left={(
-        <Checkbox.Android
-          accessibilityLabel={`Comprado: ${item.name}`}
-          aria-checked={item.checked}
-          disabled={updating}
-          status={item.checked ? 'checked' : 'unchecked'}
-          onPress={() => toggle.mutate({ itemId: item.id, checked: !item.checked })}
-        />
-      )}
-      controls={(
-        <View style={styles.qtyRow}>
-          <IconButton
-            icon="minus"
-            accessibilityLabel={`Reducir cantidad de ${item.name}`}
-            size={18}
-            mode="outlined"
-            disabled={item.quantity <= 1 || updating}
-            onPress={() =>
-              setQty.mutate({ itemId: item.id, quantity: item.quantity - 1 })
-            }
-          />
-          <Text style={styles.qty}>{item.quantity}</Text>
-          <IconButton
-            icon="plus"
-            accessibilityLabel={`Aumentar cantidad de ${item.name}`}
+        )}
+        left={(
+          <Checkbox.Android
+            accessibilityLabel={`Comprado: ${item.name}`}
+            aria-checked={item.checked}
             disabled={updating}
-            size={18}
-            mode="outlined"
-            onPress={() =>
-              setQty.mutate({ itemId: item.id, quantity: item.quantity + 1 })
-            }
+            status={item.checked ? 'checked' : 'unchecked'}
+            onPress={() => toggle.mutate({ itemId: item.item_id, checked: !item.checked })}
           />
-          <IconButton icon="delete-outline" accessibilityLabel={`Quitar ${item.name}`} disabled={updating} size={18} onPress={() => remove.mutate(item.id)} />
-        </View>
+        )}
+        controls={(
+          <View style={styles.qtyRow}>
+            <IconButton
+              icon="minus"
+              accessibilityLabel={`Reducir cantidad de ${item.name}`}
+              size={18}
+              mode="outlined"
+              disabled={item.quantity <= 1 || updating}
+              onPress={() =>
+                setQty.mutate({ itemId: item.item_id, quantity: item.quantity - 1 })
+              }
+            />
+            <Text style={styles.qty}>{item.quantity}</Text>
+            <IconButton
+              icon="plus"
+              accessibilityLabel={`Aumentar cantidad de ${item.name}`}
+              disabled={updating}
+              size={18}
+              mode="outlined"
+              onPress={() =>
+                setQty.mutate({ itemId: item.item_id, quantity: item.quantity + 1 })
+              }
+            />
+            <IconButton
+              icon="store-search-outline"
+              accessibilityLabel={`Buscar ${item.name} en otras cadenas`}
+              disabled={updating}
+              size={18}
+              onPress={() => goToPair(item)}
+            />
+            <IconButton icon="delete-outline" accessibilityLabel={`Quitar ${item.name}`} disabled={updating} size={18} onPress={() => remove.mutate(item.item_id)} />
+          </View>
+        )}
+      />
+      {item.suggestion && (
+        <Surface style={[styles.suggestion, { backgroundColor: theme.colors.secondaryContainer }]} elevation={0}>
+          <Text style={styles.suggestionText} accessibilityLabel={`Sugerencia para ${item.name}`}>
+            <Text style={styles.price}>
+              {`Ahorras ${euros(item.suggestion.saving)} en ${chainName(item.suggestion.supermarket)}`}
+            </Text>
+            {`  ${item.suggestion.name} · ${offerSummary(item.suggestion)}`}
+            {item.suggestion.tier === 'equivalente' ? ' · equivalente' : ' · mismo producto'}
+            {item.suggestion.confirmed ? ' (confirmado por usuarios)' : ''}
+          </Text>
+          <View style={styles.qtyRow}>
+            <Button
+              compact
+              disabled={updating}
+              accessibilityLabel={`Cambiar ${item.name} por ${item.suggestion.name}`}
+              onPress={() => swap.mutate({ itemId: item.item_id, productId: item.suggestion!.id })}
+            >
+              Cambiar
+            </Button>
+            <Button
+              compact
+              disabled={updating}
+              accessibilityLabel={`No es equivalente: ${item.suggestion.name}`}
+              onPress={() => reject.mutate({ productId: item.product_id, otherId: item.suggestion!.id })}
+            >
+              No es equivalente
+            </Button>
+          </View>
+        </Surface>
       )}
-    />
+    </View>
   );
+
+  const goToPair = (item: PlanItem) =>
+    router.push({
+      pathname: '/(app)/search',
+      params: { listId: id, pairWith: item.product_id, pairName: item.name, pairChain: item.supermarket },
+    });
 
   const goToSearch = () =>
     router.push({
@@ -226,38 +290,63 @@ export default function ListDetailScreen() {
           ),
         }}
       />
-      <FlatList
-        data={list.data.items}
-        keyExtractor={(i) => i.id}
+      <SectionList
+        sections={(plan.data?.stores ?? []).map((store) => ({ ...store, data: store.items }))}
+        keyExtractor={(i) => i.item_id}
         renderItem={renderItem}
+        renderSectionHeader={({ section }) => (
+          <View style={[styles.storeHeader, { borderBottomColor: theme.colors.outlineVariant }]}>
+            <Text variant="titleMedium" accessibilityRole="header">{chainName(section.supermarket)}</Text>
+            <Text variant="titleMedium" accessibilityLabel={`Subtotal ${chainName(section.supermarket)}`}>
+              {euros(section.subtotal)}
+            </Text>
+          </View>
+        )}
         ItemSeparatorComponent={Divider}
+        stickySectionHeadersEnabled={false}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
-          <Text style={styles.empty}>
-            Lista vacía. Toca «Añadir productos» para buscar y añadir.
-          </Text>
+          plan.isLoading || !regionReady ? (
+            <ActivityIndicator style={styles.empty} />
+          ) : plan.isError ? (
+            <View style={styles.empty}>
+              <Text accessibilityRole="alert">No se pudieron cargar los productos.</Text>
+              <Button onPress={() => plan.refetch()}>Reintentar</Button>
+            </View>
+          ) : (
+            <Text style={styles.empty}>
+              Lista vacía. Toca «Añadir productos» para buscar y añadir.
+            </Text>
+          )
         }
       />
       <FAB
         icon="magnify"
         label="Añadir productos"
-        style={styles.fab}
+        style={[styles.fab, plan.data?.potential_saving ? styles.fabHigh : null]}
         onPress={goToSearch}
       />
       <Surface
         style={[styles.totalBar, { borderTopColor: theme.colors.outlineVariant }]}
         elevation={2}
       >
-        <Text variant="titleMedium">Total estimado</Text>
-        <Text
-          accessibilityLabel="Total estimado de la lista"
-          accessibilityLiveRegion="polite"
-          variant="headlineSmall"
-          style={[styles.totalValue, { color: theme.colors.primary }]}
-        >
-          {total.isError ? 'No disponible' : total.isLoading ? '…' : euros(total.data?.total)}
-        </Text>
-        {total.isError && <Button onPress={() => total.refetch()}>Reintentar total</Button>}
+        <View style={styles.totalRow}>
+          <Text variant="titleMedium">Total estimado</Text>
+          <Text
+            accessibilityLabel="Total estimado de la lista"
+            accessibilityLiveRegion="polite"
+            variant="headlineSmall"
+            style={[styles.totalValue, { color: theme.colors.primary }]}
+          >
+            {plan.isError ? 'No disponible' : plan.isLoading || !regionReady ? '…' : euros(plan.data?.total)}
+          </Text>
+        </View>
+        {!!plan.data?.potential_saving && (
+          <Text accessibilityLabel="Ahorro posible" style={styles.saving}>
+            {`Puedes ahorrar ${euros(plan.data.potential_saving)} con las sugerencias`}
+          </Text>
+        )}
+        {plan.isError && <Button onPress={() => plan.refetch()}>Reintentar total</Button>}
       </Surface>
 
       <Portal>
@@ -343,13 +432,34 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', marginTop: 48, opacity: 0.6, paddingHorizontal: 24 },
   listContent: { ...contentMaxWidth, paddingVertical: 8, paddingBottom: 96 },
   fab: { position: 'absolute', right: 16, bottom: 80 },
+  fabHigh: { bottom: 104 },
   totalBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     paddingVertical: 14,
     paddingHorizontal: 24,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  totalValue: { fontWeight: 'bold' },
+  totalValue: { fontWeight: 'bold', flexShrink: 0, marginLeft: 12 },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  flex: { flex: 1, minWidth: 0 },
+  saving: { opacity: 0.8 },
+  suggestionText: { width: '100%' },
+  storeHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: 16,
+    paddingBottom: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  suggestion: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 4,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginLeft: 40,
+    marginBottom: 8,
+  },
 });
