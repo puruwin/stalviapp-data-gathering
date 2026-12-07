@@ -42,7 +42,10 @@ class Basic:
     base: str             # kg, l, ud
     amount: float         # cantidad de referencia en la base
     amount_label: str
-    like: str = ""        # filtro SQL previo cuando no hay categorías
+    like: Tuple[str, ...] = ()  # filtro SQL previo (LIKE) cuando no hay categorías
+    # Envase máximo en la base: un saco de 25 kg de azúcar es más barato por kilo,
+    # pero no es lo que compra una casa.
+    max_pack: float = 6
 
 
 BASKET: List[Basic] = [
@@ -50,27 +53,28 @@ BASKET: List[Basic] = [
           r"sin lactosa|cabra|oveja|polvo|calcio|batido|chocolate|cacao|fresca|evaporada|condensada|ecologic|\bbio\b",
           "l", 1, "1 l"),
     Basic("huevos", "Huevos", ("lacteos.huevos",), r"huevo",
-          r"codorniz|liquid|clara|cocid|chocolate|pasta|camper|ecologic|suelo|\bxl\b", "ud", 12, "12 ud"),
+          r"codorniz|liquid|clara|cocid|chocolate|pasta|camper|ecologic|\bxl\b", "ud", 12, "12 ud", max_pack=30),
     Basic("aceite", "Aceite de oliva virgen extra", ("aceites.aceites",), r"virgen extra",
           r"spray|arbequina|picual|hojiblanca|cornicabra|ecologic|aromatiz|trufa|\bajo\b|guindilla|excelentum|premium|seleccion|gran ",
           "l", 1, "1 l"),
     Basic("arroz", "Arroz redondo", ("despensa.arroz",), r"\bredondo\b",
-          r"vasito|microondas|cocido|integral|bomba|vaporizado|ecologic", "kg", 1, "1 kg"),
+          r"vasito|tarrina|microondas|cocido|integral|bomba|vaporizado|ecologic", "kg", 1, "1 kg"),
     Basic("macarrones", "Macarrones", None, r"^(pasta )?macarr",
           r"integral|sin gluten|lenteja|garbanzo|guisante|espelta|fresc|ecologic|gratinad|queso|carne|bolo[gn]esa|tomate|"
           r"atun|chorizo|plato|preparad|congelad|cocinad|con |mini|infantil|proteina",
-          "kg", 0.5, "500 g", like="%macarr%"),
+          "kg", 0.5, "500 g", like=("%macarr%",)),
     Basic("tomate", "Tomate triturado", None, r"^tomate triturado",
           r"frito|ecologic|albahaca|cebolla|ajo|especias|salsa|pizza|gazpacho|picante|organic|bio\b",
-          "kg", 0.8, "800 g", like="%tomate%triturad%"),
+          "kg", 0.8, "800 g", like=("%tomate%triturad%",)),
     Basic("pan_molde", "Pan de molde blanco", ("panaderia.pan_molde",), r"molde|sandwich",
           r"integral|sin gluten|sin corteza|centeno|semillas|cereales|avena|brioche|espelta|proteina|hamburguesa|perrito|"
           r"sin azucar|rebanada gruesa|xxl|multicereal|trigo sarraceno|leche|mantequilla",
           "kg", 0.5, "500 g"),
-    Basic("azucar", "Azúcar blanco", ("dulces.azucar",), r"azucar",
+    # Por nombre: Mercadona y Aldi no tienen el azúcar en dulces.azucar.
+    Basic("azucar", "Azúcar blanco", None, r"^azucar\b",
           r"moreno|morena|panela|cana|glas|stevia|edulcorante|sobre|terron|caramel|vainill|ecologic|integral|"
-          r"sin azucar|liquid|perlado|dulce|mascabado|coco|abedul",
-          "kg", 1, "1 kg"),
+          r"sin azucar|liquid|perlado|dulce|mascabado|coco|abedul|gelificante|invertido",
+          "kg", 1, "1 kg", like=("azucar%", "azúcar%")),
 ]
 
 
@@ -91,7 +95,7 @@ def _cheapest(rows: List[dict], basic: Basic) -> Dict[str, Offer]:
             continue
         offer = Offer.from_row(r)
         value = offer.unit_prices.get(basic.base)
-        if not value or offer.price is None:
+        if not value or offer.price is None or offer.price / value > basic.max_pack * 1.001:
             continue
         current = best.get(offer.supermarket)
         if current is None or value < current.unit_prices[basic.base]:
@@ -103,7 +107,7 @@ def compute(cur, province: str = DEFAULT_PROVINCE) -> dict:
     """La cesta por cadena con totales. Lee solo el catálogo público."""
     source, params, _ = _source(province)
     categories = sorted({c for b in BASKET if b.categories for c in b.categories})
-    likes = [b.like for b in BASKET if b.categories is None]
+    likes = [pattern for b in BASKET if b.categories is None for pattern in b.like]
     cur.execute(f"""SELECT p.id, p.name, p.supermarket, p.price, p.price_per_unit, p.unit,
             p.brand, p.image_url, p.last_seen, m.match_category
         FROM {source} JOIN products m ON m.id = p.id
