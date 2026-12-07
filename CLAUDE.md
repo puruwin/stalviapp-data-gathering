@@ -95,5 +95,6 @@ La persistencia a Postgres (upsert idempotente + histórico de precios) está en
   correspondiente. Hechos: F0 (reset), F1 (scraper→Postgres), F2 (embeddings +
   catalogación), F3 (usuarios + listas + RLS), F6 (scrape diario en la VPS), F7 (emparejado
   entre cadenas: `scraper/matching/`; idéntico = misma marca, producto y variante en cualquier
-  tamaño; equivalente = marca blanca/sin marca del mismo tipo y variante), F9 (API endurecido, CI,
-  portada pública, beta por invitación; despliegue con el Caddy del sistema: `deploy/F9-beta.md`).
+  tamaño; equivalente = marca blanca/sin marca del mismo tipo y variante). En curso: F9 (API
+  endurecido, CI, portada pública, beta por invitación; despliegue con el Caddy del sistema:
+  `deploy/F9-beta.md`).
