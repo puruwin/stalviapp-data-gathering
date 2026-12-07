@@ -25,6 +25,7 @@ import {
 } from 'react-native-paper';
 
 import { api } from '../../src/api/client';
+import { useRegion } from '../../src/region/RegionContext';
 import { useAuth } from '../../src/auth/AuthContext';
 import { contentMaxWidth } from '../../src/components/Screen';
 import type { ShoppingListSummary } from '../../src/api/types';
@@ -49,7 +50,12 @@ export default function HomeScreen() {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<ShoppingListSummary | null>(null);
 
-  const lists = useQuery({ queryKey: ['lists'], queryFn: api.getLists });
+  const { province, ready: regionReady } = useRegion();
+  const lists = useQuery({
+    queryKey: ['lists', province],
+    queryFn: () => api.getLists(province),
+    enabled: regionReady,
+  });
   const closeDialog = () => {
     setDialog(null);
     setName('');
@@ -113,7 +119,7 @@ export default function HomeScreen() {
         <Appbar.Action icon="logout" accessibilityLabel="Cerrar sesión" onPress={logout} />
       </Appbar.Header>
 
-      {lists.isLoading ? (
+      {lists.isLoading || !regionReady ? (
         <ActivityIndicator style={styles.center} size="large" />
       ) : lists.isError ? (
         <View style={styles.center}>

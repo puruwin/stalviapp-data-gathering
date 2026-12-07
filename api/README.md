@@ -31,6 +31,8 @@ Docs interactivas en `http://127.0.0.1:8000/docs`.
 | POST | `/auth/login` | — | Login → JWT |
 | GET | `/auth/me` | ✔ | Perfil del token |
 | GET | `/search?q=&k=` | ✔ | Búsqueda semántica de productos |
+| GET | `/search/unified?q=&k=&province=` | ✔ | F8: un resultado por producto con una fila por cadena (grupo idéntico y formatos de Mercadona) y sus equivalentes, por €/kg-l-ud |
+| POST | `/match-feedback` | ✔ | F8: `{product_id, other_id, verdict}` con `identico`/`equivalente` ("es lo mismo") o `distinto` ("no es equivalente"); se aplica al momento y el job nocturno lo respeta |
 | GET | `/lists` | ✔ | Listas del usuario (con nº items y total) |
 | POST | `/lists` | ✔ | Crear lista |
 | GET | `/lists/{id}` | ✔ | Lista + items (con datos de producto) |
@@ -40,7 +42,9 @@ Docs interactivas en `http://127.0.0.1:8000/docs`.
 | POST | `/lists/{id}/items` | ✔ | Añadir/actualizar item (upsert por producto) |
 | PATCH | `/lists/{id}/items/{iid}` | ✔ | Cambiar cantidad / marcar comprado |
 | DELETE | `/lists/{id}/items/{iid}` | ✔ | Quitar item |
-| GET | `/lists/{id}/total` | ✔ | Gasto total (RPC `list_total`) |
+| GET | `/lists/{id}/total?province=` | ✔ | Gasto total (RPC `list_total`, con precios de la provincia) |
+| GET | `/lists/{id}/plan?province=` | ✔ | F8: items por súper con subtotales, total regional y la alternativa más barata de cada uno |
+| POST | `/lists/{id}/items/{iid}/swap` | ✔ | F8: cambia el producto de un item (p. ej. por la sugerencia) |
 
 La auth va por header `Authorization: Bearer <token>`.
 

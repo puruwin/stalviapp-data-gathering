@@ -85,3 +85,55 @@ export type ProductPriceHistory = {
   product_id: string; days: number; start: string; end: string;
   last_seen: string; observation_count: number; points: PricePoint[];
 };
+
+/** F8: oferta de un producto en una cadena, con €/kg-l-ud normalizado. */
+export type Offer = {
+  id: string;
+  name: string;
+  supermarket: string;
+  price: number | null;
+  price_per_unit: number | null;
+  unit: string | null;
+  brand: string | null;
+  image_url: string | null;
+  size: string | null;
+  unit_price: number | null;
+  unit_price_label: string | null;
+  tier?: 'busqueda' | 'identico' | 'equivalente';
+};
+
+/** Resultado del buscador unificado: un producto con una fila por cadena. */
+export type UnifiedResult = {
+  id: string;
+  name: string;
+  brand: string | null;
+  image_url: string | null;
+  chains: { supermarket: string; offers: Offer[] }[];
+  equivalents: Offer[];
+};
+
+export type Suggestion = Offer & {
+  tier: 'identico' | 'equivalente';
+  saving: number;
+  compared_on: string | null;
+  confirmed: boolean;
+};
+
+export type PlanItem = Offer & {
+  item_id: string;
+  product_id: string;
+  quantity: number;
+  checked: boolean;
+  line_total: number | null;
+  available: boolean;
+  suggestion: Suggestion | null;
+};
+
+export type ListPlan = {
+  province: string | null;
+  total: number;
+  potential_saving: number;
+  stores: { supermarket: string; subtotal: number; items: PlanItem[] }[];
+};
+
+export type FeedbackVerdict = 'identico' | 'equivalente' | 'distinto';

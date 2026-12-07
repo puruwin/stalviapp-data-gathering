@@ -1,4 +1,5 @@
 import { test, expect, login, createList, menu } from './fixtures';
+import { chainName } from '../src/compare/format';
 
 test('recorrido principal con productos reales, cantidades y total', async ({ page, account }) => {
   const errors: string[] = [];
@@ -8,12 +9,13 @@ test('recorrido principal con productos reales, cantidades y total', async ({ pa
   const total = page.getByLabel('Total estimado de la lista', { exact: true });
   await expect(total).toHaveText('0.00 €');
   await page.getByRole('button', { name: 'Añadir productos', exact: true }).click();
-  const response = page.waitForResponse((r) => r.url().includes('/search?') && r.status() === 200);
+  const response = page.waitForResponse((r) => r.url().includes('/search/unified?') && r.status() === 200);
   await page.getByLabel('Buscar productos', { exact: true }).fill('leche');
-  const products = await (await response).json();
-  expect(products.length).toBeGreaterThan(0);
-  const product = products[0];
-  const add = page.getByRole('button', { name: `Añadir ${product.name}`, exact: true }).first();
+  const results = await (await response).json();
+  expect(results.length).toBeGreaterThan(0);
+  const product = results[0].chains[0].offers[0];
+  const addLabel = `Añadir ${product.name} de ${chainName(product.supermarket)}`;
+  const add = page.getByRole('button', { name: addLabel, exact: true }).first();
   await expect(add).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await add.click();
@@ -40,7 +42,7 @@ test('recorrido principal con productos reales, cantidades y total', async ({ pa
   // Vuelve a añadir para comprobar que Vaciar elimina items y recalcula el total.
   await page.getByRole('button', { name: 'Añadir productos', exact: true }).click();
   await page.getByLabel('Buscar productos', { exact: true }).fill('leche');
-  await page.getByRole('button', { name: `Añadir ${product.name}`, exact: true }).first().click();
+  await page.getByRole('button', { name: addLabel, exact: true }).first().click();
   await page.getByRole('button', { name: 'Ver lista', exact: true }).click();
   await expect(total).toHaveText(`${product.price.toFixed(2)} €`);
   await menu(page, 'Vaciar lista');

@@ -73,6 +73,7 @@ python scraper/embed.py eval                               # métricas de catalo
 python scraper/match.py categorias                        # cobertura del mapeo de categorías
 python scraper/match.py emparejar --salida /tmp/f7         # en seco: muestras para revisar
 python scraper/match.py emparejar --escribir --openai candidatos   # guarda product_groups
+python scraper/match.py feedback                          # F8: pares de usuarios por semana y cobertura de listas
 
 # Tests
 python -m pytest scraper/tests/
