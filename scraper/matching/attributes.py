@@ -103,7 +103,8 @@ VARIANT_GROUPS: Dict[str, Dict[str, str]] = {
     # Líneas y versiones que la marca vende como otro producto.
     "linea": {r"\bthins\b": "thins", r"\bdoble crema\b": "doble crema",
               r"\bblanqueante\b": "blanqueante", r"\bipa\b": "ipa", r"\btostada\b": "tostada", r"\bpink\b": "pink",
-              r"\baqua\b": "aqua", r"\bsalvaje\b": "salvaje", r"\bradler\b": "radler", r"\bbicapa\b": "bicapa"},
+              r"\baqua\b": "aqua", r"\bsalvaje\b": "salvaje", r"\brosso\b": "rosso",
+              r"\bexpress\b": "express", r"\bkumato\b": "kumato", r"\bradler\b": "radler", r"\bbicapa\b": "bicapa"},
     "mini": {r"\bmini": "si"},
     "relleno": {r"\brellen[oa]s?\b": "si"},
     "alcohol": {r"\b0[.,]0([.,]0)?\b|\b000\b|\bsin alcohol\b|\bcero alcohol\b|\btostada 0\b": "sin"},
@@ -303,6 +304,21 @@ def variants(name: str) -> Dict[str, str]:
         found["forma_sabor"] = "sabor"
     elif re.search(r"\bcon (trozos|" + _FLAVOUR.pattern[3:-3] + r")\b", text):
         found["forma_sabor"] = "con"
+    # Compresas con o sin alas ("alas de pollo" no cuenta).
+    if "compresa" in text:
+        found["alas"] = "sin" if re.search(r"\bsin alas\b", text) else (
+            "con" if re.search(r"\balas\b", text) else None)
+        if found["alas"] is None:
+            del found["alas"]
+    # Tueste del café: mezcla (50/50) ≠ natural ≠ torrefacto.
+    if re.search(r"\bcafe\b", text):
+        roast = re.search(r"\b(50 ?/ ?50|mezcla|natural|torrefacto)\b", text)
+        if roast:
+            found["tueste"] = "mezcla" if roast[1] in ("mezcla",) or "/" in roast[1] else roast[1]
+    # Capas (pañuelos, papel): 3 capas ≠ 4 capas.
+    layers = re.search(r"\b(\d) capas\b", text)
+    if layers:
+        found["capas"] = layers[1]
     # Edad en cosmética: Expert 45+ ≠ 55+.
     age = re.search(r"\b([2-7]\d) ?\+", text)
     if age:

@@ -243,10 +243,13 @@ def cmd_emparejar(args) -> None:
         log.info("%d productos con embedding", len(items))
         if args.openai:
             alt = _openai_vectors(items, info, args.cache_openai)
-            if args.openai == "todo":
-                # Se juzga también con los vectores de OpenAI (umbrales por CLI).
-                for pid, it in items.items():
+            for pid, it in items.items():
+                if args.openai == "todo":
+                    # Se juzga solo con los vectores de OpenAI (umbrales por CLI).
                     it.embedding = alt[pid]
+                else:
+                    # Segunda señal para el juez (umbrales MIN_ALT_* del matcher).
+                    it.alt = alt.get(pid)
         if args.umbral_identico is not None:
             matcher.MIN_COSINE_IDENTICO = args.umbral_identico
         if args.umbral_equivalente is not None:

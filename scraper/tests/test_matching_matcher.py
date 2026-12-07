@@ -306,3 +306,15 @@ def test_aristas_por_otros_vectores():
     alt = {"o1": np.array([1.0, 0.0]), "o2": np.array([0.99, 0.1]), "o3": np.array([0.0, 1.0])}
     edges = match._alt_edges({i.id: i for i in (a, b, c)}, alt, k=1)
     assert ("o1", "o2", float(np.dot(a.embedding, b.embedding))) in edges
+
+
+def test_segundo_vector_rescata_similitud():
+    import numpy as np
+    a = item("al1", "mercadona", "Filetes pechuga de pollo certificado", None, cat="carne.pollo")
+    b = item("al2", "masymas", "Filetes de Pechuga de Pollo Certificado bandeja", None, cat="carne.pollo")
+    assert judge(a, b, 0.3).tier is None or judge(a, b, 0.3).tier == EQUIVALENTE
+    c = item("al3", "aldi", "Galletas de mantequilla con chocolate con leche", "MILSANI", cat="dulces.galletas")
+    d = item("al4", "mercadona", "Galleta con chocolate con leche Hacendado", None, cat="dulces.galletas")
+    assert judge(c, d, 0.6).tier is None
+    c.alt, d.alt = np.array([1.0, 0.0]), np.array([0.83, 0.557])
+    assert judge(c, d, 0.6).tier == EQUIVALENTE

@@ -29,6 +29,11 @@ EQUIVALENTE = "equivalente"
 # Umbrales provisionales: se fijan con el conjunto de evaluación.
 MIN_COSINE_IDENTICO = 0.80
 MIN_COSINE_EQUIVALENTE = 0.85
+# Umbrales del segundo vector (OpenAI text-embedding-3-small), calibrados en la
+# ronda 20: percentil 5 de idénticos correctos 0,80; equivalentes correctos
+# p25 0,75 y p50 0,79; rechazados por similitud p50 0,77.
+MIN_ALT_IDENTICO = 0.85
+MIN_ALT_EQUIVALENTE = 0.80
 SAME_SIZE_TOLERANCE = 0.03  # 250 g frente a 262 g ya es otro formato
 EAN_FORMAT_TOLERANCE = 0.08  # mismo EAN: catálogo desfasado (380/400 ml) sí; 640/700 g no
 # Se admite otro tamaño, pero no saltos absurdos (un sobre frente a un saco):
@@ -65,6 +70,9 @@ class Item:
     own_label: bool
     attrs: Attributes
     embedding: Optional[Sequence[float]] = None  # normalizado (coseno = producto escalar)
+    # Segundo vector (OpenAI, en prueba). Su escala es más estrecha: se usa
+    # como señal extra con sus propios umbrales, nunca en lugar del local.
+    alt: Optional[Sequence[float]] = None
 
     @property
     def chain(self) -> str:
@@ -173,6 +181,15 @@ def _tokens_without_brands(a: Item, b: Item):
     return a.attrs.tokens - words, b.attrs.tokens - words
 
 
+def _semantic(a: Item, b: Item, cosine: float, local_min: float, alt_min: float) -> bool:
+    """El coseno local llega, o el segundo vector lo confirma."""
+    if cosine >= local_min:
+        return True
+    if a.alt is None or b.alt is None:
+        return False
+    return float(sum(x * y for x, y in zip(a.alt, b.alt))) >= alt_min
+
+
 def _same_size(a: Item, b: Item) -> bool:
     fa, fb = a.attrs.format, b.attrs.format
     return bool(fa and fb and a.attrs.format_reliable and b.attrs.format_reliable
@@ -264,12 +281,13 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
     # dan coseno 0,6-0,7 con los mismos datos. El tamaño no separa.
     if brand_ok and ta == tb:
         return Verdict(IDENTICO, "marca+nombre")
-    if brand_ok and nested and cosine >= MIN_COSINE_IDENTICO and jaccard >= MIN_TOKEN_JACCARD_IDENTICO:
+    if (brand_ok and nested and jaccard >= MIN_TOKEN_JACCARD_IDENTICO
+            and _semantic(a, b, cosine, MIN_COSINE_IDENTICO, MIN_ALT_IDENTICO)):
         if _same_size(a, b):
             return Verdict(IDENTICO, "marca+formato")
         # En otro tamaño el nombre pesa más: "Milka con leche" frente a "con
         # leche y almendras" (0,67) no es el mismo producto.
-        if cosine >= MIN_COSINE_EQUIVALENTE and jaccard >= MIN_TOKEN_JACCARD_EQUIVALENTE:
+        if jaccard >= MIN_TOKEN_JACCARD_EQUIVALENTE and _semantic(a, b, cosine, MIN_COSINE_EQUIVALENTE, MIN_ALT_IDENTICO):
             return Verdict(IDENTICO, "marca, otro formato")
     if not _formats_compatible(a, b):
         return Verdict(None, "formato")
@@ -280,7 +298,7 @@ def _judge_without_ean(a: Item, b: Item, cosine: float) -> Verdict:
         # corte) frente a otro igual. Una marca de fabricante (Puleva, Pascual)
         # no se sustituye por otra ni por marca blanca: quien la pide la quiere.
         return Verdict(None, "marca de fabricante")
-    if same_leaf and cosine >= MIN_COSINE_EQUIVALENTE:
+    if same_leaf and _semantic(a, b, cosine, MIN_COSINE_EQUIVALENTE, MIN_ALT_EQUIVALENTE):
         return Verdict(EQUIVALENTE, "tipo+variante")
     # Mismo nombre entre marcas blancas: el embedding separa "Leche desnatada"
     # de "Leche Desnatada Brik 1 L" (0,81) o "Kétchup" de "Ketchup Hacendado".
