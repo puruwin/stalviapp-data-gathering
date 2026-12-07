@@ -24,6 +24,8 @@ MODEL = "text-embedding-3-small"
 DIMENSIONS = 512          # la API recorta el vector; basta para vecinos y ahorra memoria
 BATCH = 512
 URL = "https://api.openai.com/v1/embeddings"
+PRICE_PER_MILLION_USD = 0.02  # text-embedding-3-small (precio público, dic. 2026)
+usage = {"tokens": 0}
 
 
 def product_text(name: str, brand: str, category: str) -> str:
@@ -40,7 +42,9 @@ def _embed_batch(texts: List[str], key: str) -> np.ndarray:
         resp = requests.post(URL, headers={"Authorization": f"Bearer {key}"},
                              json={"model": MODEL, "input": texts, "dimensions": DIMENSIONS}, timeout=120)
         if resp.status_code == 200:
-            data = sorted(resp.json()["data"], key=lambda d: d["index"])
+            body = resp.json()
+            usage["tokens"] += body.get("usage", {}).get("total_tokens", 0)
+            data = sorted(body["data"], key=lambda d: d["index"])
             return np.asarray([d["embedding"] for d in data], dtype=np.float32)
         if resp.status_code in (429, 500, 502, 503) and attempt < 4:
             time.sleep(2 ** attempt * 5)
@@ -68,6 +72,8 @@ def load_vectors(texts: Dict[str, str], cache: Path) -> Dict[str, np.ndarray]:
             vectors = _embed_batch([texts[pid] for _, pid in chunk], key)
             for (d, _), v in zip(chunk, vectors):
                 stored[d] = v
+        log.info("OpenAI: %d tokens, unos %.4f USD", usage["tokens"],
+                 usage["tokens"] / 1e6 * PRICE_PER_MILLION_USD)
         cache.parent.mkdir(parents=True, exist_ok=True)
         np.savez(cache, digests=np.asarray(list(stored)), vectors=np.stack(list(stored.values())))
     out = {}
