@@ -56,7 +56,7 @@ Docs interactivas en `http://127.0.0.1:8000/docs`.
 | PATCH | `/lists/{id}/items/{iid}` | ✔ | Cambiar cantidad / marcar comprado |
 | DELETE | `/lists/{id}/items/{iid}` | ✔ | Quitar item |
 | GET | `/lists/{id}/total?province=` | ✔ | Gasto total (RPC `list_total`, con precios de la provincia) |
-| GET | `/lists/{id}/plan?province=` | ✔ | F8: items por súper con subtotales, total regional y la alternativa más barata de cada uno. F9: `saving` es el ahorro por envase y solo si los tamaños son parecidos (≤ 1,5×); si no, `null` y `unit_saving_pct`. Incluye `split_store_count` y `prices_as_of` |
+| GET | `/lists/{id}/plan?province=&chains=` | ✔ | F8: items por súper con subtotales, total regional y la alternativa más barata de cada uno. F9: `saving` es el ahorro por envase y solo si los tamaños son parecidos (≤ 1,5×); si no, `null` y `unit_saving_pct`. Incluye `split_store_count` y `prices_as_of`. Beta: `chains` (p. ej. `mercadona,aldi`) son los súpers del usuario: las sugerencias solo salen de ellos y `store_totals` da la lista entera en cada uno (`total`, `missing` = items sin equivalente, `swaps` para pasarla a ese súper, `estimated` si algún envase se contó por cantidad) |
 | POST | `/lists/{id}/items/{iid}/swap` | ✔ | F8: cambia el producto de un item (p. ej. por la sugerencia) |
 
 La auth va por header `Authorization: Bearer <token>`.

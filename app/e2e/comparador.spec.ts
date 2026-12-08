@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
-import { test, expect, login, createList } from './fixtures';
+import { test, expect, login, createList, chooseStores, itemAction, eur } from './fixtures';
 
 /**
  * F8: buscador unificado, lista por súper, "no es equivalente" y "es lo mismo".
@@ -54,6 +54,8 @@ test('compara cadenas, sugiere el más barato y aprende del usuario', async ({ p
     page.on('pageerror', (e) => errors.push(e.message));
     await login(page, account);
     await createList(page, 'Comparar');
+    // Sin elegir súpers no se proponen cambios sueltos.
+    await chooseStores(page, ['Mercadona', 'Consum', 'Aldi']);
 
     // Buscador: un resultado con una fila por cadena y los formatos de Mercadona.
     await page.getByRole('button', { name: 'Añadir productos', exact: true }).click();
@@ -67,26 +69,33 @@ test('compara cadenas, sugiere el más barato y aprende del usuario', async ({ p
 
     // Lista por súper: subtotal de Mercadona y sugerencia de Aldi (0,81 €/l frente a 1,20 €/l).
     const total = page.getByLabel('Total estimado de la lista', { exact: true });
-    await expect(total).toHaveText('3.70 €');
-    await expect(page.getByLabel('Subtotal Mercadona', { exact: true })).toHaveText('3.70 €');
+    await expect(total).toHaveText(eur(3.70));
+    await expect(page.getByLabel('Subtotal Mercadona', { exact: true })).toHaveText(eur(3.70));
     const leche = page.getByLabel(`Sugerencia para Leche ${tag} Asturiana`, { exact: true });
-    await expect(leche).toContainText('Ahorras 0.39 € en Aldi');
+    await expect(leche).toContainText('Ahorras 0,39 € en Aldi');
 
     // "No es equivalente": pasa a la siguiente más barata (Consum, idéntico).
-    await page.getByRole('button', { name: `No es equivalente: Leche ${tag} 1 L`, exact: true }).click();
+    await itemAction(page, `Leche ${tag} Asturiana`, `No es equivalente: Leche ${tag} 1 L`);
     await expect(leche).toContainText('en Consum');
 
     // "Es lo mismo" a mano: el queso de Consum aparece como sugerencia confirmada.
-    await page.getByRole('button', { name: `Buscar Queso ${tag} 250 g en otras cadenas`, exact: true }).click();
+    await itemAction(page, `Queso ${tag} 250 g`, `Buscar Queso ${tag} 250 g en otras cadenas`);
     await page.getByLabel('Buscar productos', { exact: true }).fill(`Queso ${tag}`);
     await page.getByRole('button', { name: `Sustituto: Queso ${tag} cuña 250 g (Consum)`, exact: true }).click();
     const queso = page.getByLabel(`Sugerencia para Queso ${tag} 250 g`, { exact: true });
     await expect(queso).toContainText('confirmado por usuarios');
 
+    // Tu compra en cada súper: toda la lista en Consum (leche idéntica y queso confirmado)
+    // sale más barata que en Mercadona; Aldi ya no tiene leche (vetada) ni queso.
+    await expect(page.getByLabel('Total en Mercadona', { exact: true })).toContainText(eur(3.70));
+    await expect(page.getByLabel('Total en Consum', { exact: true })).toContainText(eur(3.05));
+    await expect(page.getByLabel('Total en Aldi', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Pasar la lista a Consum', exact: true })).toBeVisible();
+
     // Cambiar: el queso pasa a Consum y la lista se reparte en dos súpers.
     await page.getByRole('button', { name: `Cambiar Queso ${tag} 250 g por Queso ${tag} cuña 250 g`, exact: true }).click();
-    await expect(page.getByLabel('Subtotal Consum', { exact: true })).toHaveText('2.00 €');
-    await expect(total).toHaveText('3.20 €');
+    await expect(page.getByLabel('Subtotal Consum', { exact: true })).toHaveText(eur(2));
+    await expect(total).toHaveText(eur(3.20));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);
   } finally {

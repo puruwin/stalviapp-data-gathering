@@ -151,6 +151,8 @@ export function ListView({ list, header }: { list: ShoppingListSummary; header: 
             busy={busy}
             onToggle={() => toggle.mutate({ itemId: item.item_id, checked: !item.checked })}
             onQty={(q) => setQty.mutate({ itemId: item.item_id, quantity: q })}
+            // Hasta que elija sus súpers no se proponen cambios sueltos: podrían ser de un súper al que no va.
+            showSuggestion={chosen}
             onSwap={() => swap.mutate({ itemId: item.item_id, productId: item.suggestion!.id })}
             onOptions={() => setOptions(item)}
           />
@@ -201,7 +203,7 @@ export function ListView({ list, header }: { list: ShoppingListSummary; header: 
             <SheetItem icon="shuffle" label="Buscar en otros súpers"
               accessibilityLabel={`Buscar ${options.name} en otras cadenas`} disabled={busy}
               onPress={() => { const it = options; setOptions(null); openPair(it); }} />
-            {options.suggestion && (
+            {chosen && options.suggestion && (
               <SheetItem icon="x-circle" label={`«${options.suggestion.name}» no es lo mismo`}
                 accessibilityLabel={`No es equivalente: ${options.suggestion.name}`} disabled={busy}
                 onPress={() => {
@@ -314,11 +316,11 @@ export function StoresSheet({ visible, onClose }: { visible: boolean; onClose: (
   );
 }
 
-function ItemRow({ item, first, last, busy, onToggle, onQty, onSwap, onOptions }: {
-  item: PlanItem; first: boolean; last: boolean; busy: boolean;
+function ItemRow({ item, first, last, busy, showSuggestion, onToggle, onQty, onSwap, onOptions }: {
+  item: PlanItem; first: boolean; last: boolean; busy: boolean; showSuggestion: boolean;
   onToggle: () => void; onQty: (q: number) => void; onSwap: () => void; onOptions: () => void;
 }) {
-  const s = item.suggestion;
+  const s = showSuggestion ? item.suggestion : null;
   const meta = [item.quantity > 1 ? `${euros(item.price)} c/u` : null, item.size, unitPrice(item)]
     .filter(Boolean).join(' · ');
   return (

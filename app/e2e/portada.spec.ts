@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 /** F9: portada pública sin login y registro con el código del enlace de invitación. */
 test('portada pública y registro con invitación', async ({ page }) => {
   await page.goto('/?invitacion=' + (process.env.E2E_INVITE_CODE ?? 'e2e'));
-  await expect(page.getByRole('heading', { name: 'Lo mismo, más barato' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¿En qué súper te sale más barata la compra?' })).toBeVisible();
   await page.getByRole('button', { name: 'Tengo una invitación' }).click();
   await expect(page.getByLabel('Código de invitación', { exact: true })).toHaveValue(process.env.E2E_INVITE_CODE ?? 'e2e');
   const email = `e2e-${randomUUID()}@example.com`;
@@ -14,7 +14,7 @@ test('portada pública y registro con invitación', async ({ page }) => {
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Contraseña', { exact: true }).fill(randomBytes(12).toString('hex'));
     await page.getByRole('button', { name: 'Crear cuenta', exact: true }).last().click();
-    await expect(page.getByText('Mis listas', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Opciones de la lista', exact: true })).toBeVisible();
   } finally {
     const root = resolve(__dirname, '../..');
     execFileSync(process.env.E2E_PYTHON ?? resolve(root, '.venv/bin/python'), ['-c', [

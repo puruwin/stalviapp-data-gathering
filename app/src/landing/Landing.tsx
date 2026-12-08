@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { api } from '../api/client';
+import type { PublicBasket } from '../api/types';
 import { chainColor, chainName, euros, pricesDate } from '../compare/format';
 import { Button, Card, Icon, Spinner, T, colors, radius, type IconName } from '../ui';
 
@@ -19,13 +20,43 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'check-circle', title: 'Compra en uno', text: 'Sin cruzar el pueblo por un paquete de arroz.' },
 ];
 
+/**
+ * Qué comparar: no todos los súpers tienen todos los básicos (Aldi sin arroz
+ * redondo, Dia sin huevos…). Se busca el grupo de súpers y de básicos que
+ * todos tienen que deja comparar más (súpers × básicos; al menos 2 súpers y 3
+ * básicos), y se suma cada súper sobre esos mismos básicos.
+ */
+export function comparable(data: PublicBasket) {
+  const markets = data.totals.map((t) => t.supermarket);
+  let best: { markets: string[]; keys: string[] } | null = null;
+  for (let mask = 1; mask < 1 << markets.length; mask++) {
+    const chosen = markets.filter((_, i) => mask & (1 << i));
+    if (chosen.length < 2) continue;
+    const keys = data.items.filter((it) => chosen.every((m) => it.offers[m])).map((it) => it.key);
+    if (keys.length < 3) continue;
+    const score = chosen.length * keys.length;
+    if (!best || score > best.markets.length * best.keys.length) best = { markets: chosen, keys };
+  }
+  if (!best) return null;
+  const { keys } = best;
+  const rows = best.markets.map((m) => ({
+    supermarket: m,
+    total: data.items.filter((it) => keys.includes(it.key)).reduce((sum, it) => sum + it.offers[m].cost, 0),
+  })).sort((a, b) => a.total - b.total);
+  return {
+    rows,
+    items: data.items.filter((it) => keys.includes(it.key)),
+    left: markets.filter((m) => !best!.markets.includes(m)),
+  };
+}
+
 export function Landing({ invite }: { invite?: string }) {
   const router = useRouter();
   const basket = useQuery({ queryKey: ['public-basket'], queryFn: () => api.publicBasket('03') });
   // Sin ningún precio (API caída o catálogo vacío) no se enseña una tabla de rayas.
   const data = basket.data?.items.some((i) => i.cheapest) ? basket.data : undefined;
-  const complete = data?.totals.filter((t) => t.missing.length === 0) ?? [];
-  const partial = data?.totals.filter((t) => t.missing.length > 0 && t.missing.length < (data?.items.length ?? 0)) ?? [];
+  const cmp = data ? comparable(data) : null;
+  const complete = cmp?.rows ?? [];
   const cheapest = complete[0];
   const dearest = complete[complete.length - 1];
   const gap = cheapest && dearest ? dearest.total - cheapest.total : 0;
@@ -60,16 +91,17 @@ export function Landing({ invite }: { invite?: string }) {
         <T variant="tiny" color={colors.muted} style={styles.kicker}>LA MISMA CESTA, HOY</T>
         {basket.isLoading && <Spinner style={styles.spinner} />}
         {!basket.isLoading && !data && <T color={colors.muted}>No se pudieron cargar los precios de hoy.</T>}
-        {data && (
+        {data && !cmp && <T color={colors.muted}>Hoy no hay datos suficientes para comparar.</T>}
+        {data && cmp && (
           <>
             {cheapest && gap >= 0.1 && (
               <T variant="title" accessibilityLabel="Diferencia de la cesta">
                 {`${euros(gap)} de diferencia `}
-                <T variant="title" color={colors.muted}>{`en solo ${data.items.length} básicos`}</T>
+                <T variant="title" color={colors.muted}>{`en solo ${cmp.items.length} básicos`}</T>
               </T>
             )}
             <T variant="small" color={colors.muted}>
-              {data.items.map((i) => `${i.label.toLowerCase()} (${i.amount_label})`).join(', ')}.
+              {cmp.items.map((i) => `${i.label.toLowerCase()} (${i.amount_label})`).join(', ')}.
             </T>
             <View style={styles.bars}>
               {complete.map((t) => (
@@ -85,9 +117,9 @@ export function Landing({ invite }: { invite?: string }) {
                 </View>
               ))}
             </View>
-            {partial.length > 0 && (
+            {cmp.left.length > 0 && (
               <T variant="tiny" color={colors.muted}>
-                {partial.map((t) => `${chainName(t.supermarket)}: le ${t.missing.length === 1 ? 'falta 1 producto' : `faltan ${t.missing.length} productos`}`).join(' · ')}
+                {`${cmp.left.map(chainName).join(', ')}: no tienen todos estos básicos en su web.`}
               </T>
             )}
             <T variant="tiny" color={colors.muted}>

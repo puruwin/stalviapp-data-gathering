@@ -50,18 +50,40 @@ export async function login(page: Page, account: Account, province = '') {
   await page.getByLabel('Email', { exact: true }).fill(account.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).last().click();
-  await expect(page.getByText('Mis listas', { exact: true })).toBeVisible();
+  await expect(signedIn(page)).toBeVisible();
+}
+
+/** Con sesión siempre está el menú de la cabecera de inicio. */
+export const signedIn = (page: Page) => page.getByRole('button', { name: 'Opciones de la lista', exact: true });
+
+/** Elige "mis súpers": la lista solo propone cambios sueltos cuando el usuario los ha elegido. */
+export async function chooseStores(page: Page, stores: string[]) {
+  await menu(page, 'Elegir mis súpers');
+  for (const s of stores) await page.getByRole('button', { name: `Voy a ${s}`, exact: true }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
 }
 
 export async function createList(page: Page, name: string) {
-  await page.getByRole('button', { name: 'Crear lista', exact: true }).click();
+  // Sin listas hay un botón en la pantalla; con alguna (la de ejemplo), en el selector de listas.
+  const direct = page.getByRole('button', { name: 'Crear lista', exact: true });
+  if (!(await direct.isVisible())) await page.getByRole('button', { name: 'Cambiar de lista', exact: true }).click();
+  await direct.click();
   await page.getByLabel('Nombre de la lista', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Crear', exact: true }).click();
-  await page.getByText(name, { exact: true }).click();
-  await expect(page.getByText('Total estimado', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await expect(page.getByLabel('Total estimado de la lista', { exact: true })).toBeVisible();
 }
 
 export async function menu(page: Page, name: string) {
   await page.getByRole('button', { name: 'Opciones de la lista', exact: true }).click();
-  await page.getByRole('menuitem', { name, exact: true }).click();
+  await page.getByRole('button', { name, exact: true }).click();
 }
+
+/** Opción de la hoja de un producto de la lista. */
+export async function itemAction(page: Page, product: string, label: string) {
+  await page.getByRole('button', { name: `Opciones de ${product}`, exact: true }).click();
+  await page.getByRole('button', { name: label, exact: true }).click();
+}
+
+/** Importe como lo enseña la app: "1,05 €". */
+export const eur = (n: number) => `${n.toFixed(2).replace('.', ',')} €`;

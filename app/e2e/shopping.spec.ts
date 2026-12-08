@@ -1,4 +1,4 @@
-import { test, expect, login, createList, menu } from './fixtures';
+import { test, expect, login, createList, menu, itemAction, eur } from './fixtures';
 import { chainName } from '../src/compare/format';
 
 test('recorrido principal con productos reales, cantidades y total', async ({ page, account }) => {
@@ -7,7 +7,7 @@ test('recorrido principal con productos reales, cantidades y total', async ({ pa
   await login(page, account);
   await createList(page, 'Compra principal');
   const total = page.getByLabel('Total estimado de la lista', { exact: true });
-  await expect(total).toHaveText('0.00 €');
+  await expect(total).toHaveText(eur(0));
   await page.getByRole('button', { name: 'Añadir productos', exact: true }).click();
   const response = page.waitForResponse((r) => r.url().includes('/search/unified?') && r.status() === 200);
   await page.getByLabel('Buscar productos', { exact: true }).fill('leche');
@@ -20,18 +20,18 @@ test('recorrido principal con productos reales, cantidades y total', async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await add.click();
   await page.getByRole('button', { name: 'Ver lista', exact: true }).click();
-  await expect(total).toHaveText(`${product.price.toFixed(2)} €`);
+  await expect(total).toHaveText(eur(product.price));
   await page.getByRole('button', { name: `Aumentar cantidad de ${product.name}`, exact: true }).click();
-  await expect(total).toHaveText(`${(product.price * 2).toFixed(2)} €`);
+  await expect(total).toHaveText(eur(product.price * 2));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('button', { name: `Reducir cantidad de ${product.name}`, exact: true }).click();
-  await expect(total).toHaveText(`${product.price.toFixed(2)} €`);
+  await expect(total).toHaveText(eur(product.price));
   const checked = page.getByRole('checkbox', { name: `Comprado: ${product.name}`, exact: true });
   await checked.click();
   await expect(checked).toBeChecked();
-  await expect(total).toHaveText(`${product.price.toFixed(2)} €`);
-  await page.getByRole('button', { name: `Quitar ${product.name}`, exact: true }).click();
-  await expect(total).toHaveText('0.00 €');
+  await expect(total).toHaveText(eur(product.price));
+  await itemAction(page, product.name, `Quitar ${product.name}`);
+  await expect(total).toHaveText(eur(0));
 
   await menu(page, 'Renombrar');
   await page.getByLabel('Nombre de la lista', { exact: true }).fill('Compra renombrada');
@@ -44,14 +44,14 @@ test('recorrido principal con productos reales, cantidades y total', async ({ pa
   await page.getByLabel('Buscar productos', { exact: true }).fill('leche');
   await page.getByRole('button', { name: addLabel, exact: true }).first().click();
   await page.getByRole('button', { name: 'Ver lista', exact: true }).click();
-  await expect(total).toHaveText(`${product.price.toFixed(2)} €`);
+  await expect(total).toHaveText(eur(product.price));
   await menu(page, 'Vaciar lista');
   await page.getByRole('button', { name: 'Vaciar', exact: true }).click();
-  await expect(total).toHaveText('0.00 €');
+  await expect(total).toHaveText(eur(0));
   await expect(page.getByRole('button', { name: 'Vaciar', exact: true })).toBeHidden();
   await menu(page, 'Borrar lista');
   await page.getByRole('button', { name: 'Borrar', exact: true }).click();
-  await expect(page.getByText('Aún no tienes listas', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Compra renombrada', exact: true })).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

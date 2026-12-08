@@ -8,7 +8,11 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
+
+// La plantilla web de Expo declara lang="en": Chrome ofrecería traducir la app
+// "del inglés" a usuarios españoles. Se corrige al arrancar.
+if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = 'es';
 
 import { AuthProvider, useAuth } from '../src/auth/AuthContext';
 import { theme } from '../src/theme';
