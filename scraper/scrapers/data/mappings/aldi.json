@@ -1,0 +1,727 @@
+{
+  "market": "aldi",
+  "version": "1.0",
+  "updated_at": "2026-12-05T20:06:53.591072",
+  "mappings": [
+    {
+      "source_id": "aperitivos/aceitunas-y-encurtidos",
+      "source_path": "Aperitivos > Aceitunas y encurtidos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "aperitivos/frutos-secos-y-semillas",
+      "source_path": "Aperitivos > Frutos secos y semillas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "aperitivos/patatas-fritas-y-snacks",
+      "source_path": "Aperitivos > Patatas fritas y snacks",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebe-e-infantil/alimentacion-infantil",
+      "source_path": "Bebe e infantil > Alimentacion infantil",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebe-e-infantil/cuidados-e-higiene-infantil",
+      "source_path": "Bebe e infantil > Cuidados e higiene infantil",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebe-e-infantil/panales",
+      "source_path": "Bebe e infantil > Panales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas/agua",
+      "source_path": "Bebidas > Agua",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas/bebidas-energeticas",
+      "source_path": "Bebidas > Bebidas energeticas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas/refrescos-y-sodas",
+      "source_path": "Bebidas > Refrescos y sodas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas/zumos",
+      "source_path": "Bebidas > Zumos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas-alcoholicas/cerveza",
+      "source_path": "Bebidas alcoholicas > Cerveza",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas-alcoholicas/espumosos",
+      "source_path": "Bebidas alcoholicas > Espumosos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas-alcoholicas/licores",
+      "source_path": "Bebidas alcoholicas > Licores",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas-alcoholicas/sidra-sangria-y-tinto-de-verano",
+      "source_path": "Bebidas alcoholicas > Sidra sangria y tinto de verano",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas-alcoholicas/vino-blanco",
+      "source_path": "Bebidas alcoholicas > Vino blanco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas-alcoholicas/vino-rosado",
+      "source_path": "Bebidas alcoholicas > Vino rosado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "bebidas-alcoholicas/vino-tinto",
+      "source_path": "Bebidas alcoholicas > Vino tinto",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cafe-cacao-e-infusiones/cacao",
+      "source_path": "Cafe cacao e infusiones > Cacao",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cafe-cacao-e-infusiones/cafe",
+      "source_path": "Cafe cacao e infusiones > Cafe",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cafe-cacao-e-infusiones/tes-e-infusiones",
+      "source_path": "Cafe cacao e infusiones > Tes e infusiones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "carne/carnes-empanadas-y-preparados",
+      "source_path": "Carne > Carnes empanadas y preparados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "carne/cerdo",
+      "source_path": "Carne > Cerdo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "carne/hamburguesas-y-carne-picada",
+      "source_path": "Carne > Hamburguesas y carne picada",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "carne/pollo-y-pavo",
+      "source_path": "Carne > Pollo y pavo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "carne/ternera",
+      "source_path": "Carne > Ternera",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "charcuteria/bacon-y-salchichas",
+      "source_path": "Charcuteria > Bacon y salchichas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "charcuteria/embutidos-curados",
+      "source_path": "Charcuteria > Embutidos curados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "charcuteria/pates-y-untables",
+      "source_path": "Charcuteria > Pates y untables",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "charcuteria/pollo-pavo-y-jamon-cocido",
+      "source_path": "Charcuteria > Pollo pavo y jamon cocido",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "chocolates-y-dulces/bombones",
+      "source_path": "Chocolates y dulces > Bombones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "chocolates-y-dulces/chocolates",
+      "source_path": "Chocolates y dulces > Chocolates",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "chocolates-y-dulces/golosinas-y-caramelos",
+      "source_path": "Chocolates y dulces > Golosinas y caramelos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "congelados/carne-congelada",
+      "source_path": "Congelados > Carne congelada",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "congelados/frutas-y-verduras-congeladas",
+      "source_path": "Congelados > Frutas y verduras congeladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "congelados/helados-y-postres",
+      "source_path": "Congelados > Helados y postres",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "congelados/pescado-y-marisco-congelado",
+      "source_path": "Congelados > Pescado y marisco congelado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "congelados/pizzas-congeladas",
+      "source_path": "Congelados > Pizzas congeladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "congelados/platos-preparados",
+      "source_path": "Congelados > Platos preparados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/afeitado-y-depilacion",
+      "source_path": "Cuidado personal > Afeitado y depilacion",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/cosmetica",
+      "source_path": "Cuidado personal > Cosmetica",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/cuidado-del-cabello",
+      "source_path": "Cuidado personal > Cuidado del cabello",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/cuidado-facial-y-corporal",
+      "source_path": "Cuidado personal > Cuidado facial y corporal",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/higiene-bucal",
+      "source_path": "Cuidado personal > Higiene bucal",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/higiene-intima",
+      "source_path": "Cuidado personal > Higiene intima",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/parafarmacia",
+      "source_path": "Cuidado personal > Parafarmacia",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "cuidado-personal/proteccion-solar",
+      "source_path": "Cuidado personal > Proteccion solar",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "desayuno/barritas-y-tortitas",
+      "source_path": "Desayuno > Barritas y tortitas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "desayuno/cereales",
+      "source_path": "Desayuno > Cereales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "desayuno/crema-de-avellanas-cacao-y-untables",
+      "source_path": "Desayuno > Crema de avellanas cacao y untables",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "desayuno/galletas",
+      "source_path": "Desayuno > Galletas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "desayuno/mermeladas",
+      "source_path": "Desayuno > Mermeladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "desayuno/miel-y-sirope",
+      "source_path": "Desayuno > Miel y sirope",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/aceites-y-vinagres",
+      "source_path": "Despensa > Aceites y vinagres",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/arroz",
+      "source_path": "Despensa > Arroz",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/azucar-y-edulcorantes",
+      "source_path": "Despensa > Azucar y edulcorantes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/caldos-cremas-y-sopas",
+      "source_path": "Despensa > Caldos cremas y sopas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/conservas-de-pescado",
+      "source_path": "Despensa > Conservas de pescado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/conservas-vegetales",
+      "source_path": "Despensa > Conservas vegetales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/especias-y-condimentos",
+      "source_path": "Despensa > Especias y condimentos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/harinas-levadura-y-pan-rallado",
+      "source_path": "Despensa > Harinas levadura y pan rallado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/legumbres-y-cereales",
+      "source_path": "Despensa > Legumbres y cereales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/pasta",
+      "source_path": "Despensa > Pasta",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "despensa/tomates-y-salsas",
+      "source_path": "Despensa > Tomates y salsas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "dulces-de-navidad/chocolates-galletas-y-otros",
+      "source_path": "Dulces de navidad > Chocolates galletas y otros",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "dulces-de-navidad/panettones",
+      "source_path": "Dulces de navidad > Panettones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "dulces-de-navidad/polvorones-y-mantecados",
+      "source_path": "Dulces de navidad > Polvorones y mantecados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "dulces-de-navidad/roscon-de-reyes",
+      "source_path": "Dulces de navidad > Roscon de reyes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "dulces-de-navidad/turrones",
+      "source_path": "Dulces de navidad > Turrones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "fruta-y-verdura/fruta",
+      "source_path": "Fruta y verdura > Fruta",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "fruta-y-verdura/lechuga-y-ensaladas",
+      "source_path": "Fruta y verdura > Lechuga y ensaladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "fruta-y-verdura/verduras-y-hortalizas",
+      "source_path": "Fruta y verdura > Verduras y hortalizas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "gourmet/aperitivos-y-entrantes",
+      "source_path": "Gourmet > Aperitivos y entrantes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "gourmet/carnes",
+      "source_path": "Gourmet > Carnes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "gourmet/embutidos",
+      "source_path": "Gourmet > Embutidos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "gourmet/pescados-y-mariscos",
+      "source_path": "Gourmet > Pescados y mariscos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "gourmet/platos-preparados",
+      "source_path": "Gourmet > Platos preparados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "gourmet/postres",
+      "source_path": "Gourmet > Postres",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "gourmet/quesos",
+      "source_path": "Gourmet > Quesos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "lacteos-y-huevos/leche-y-bebidas-vegetales",
+      "source_path": "Lacteos y huevos > Leche y bebidas vegetales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "lacteos-y-huevos/mantequilla-margarina-y-nata",
+      "source_path": "Lacteos y huevos > Mantequilla margarina y nata",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "lacteos-y-huevos/yogures-y-postres-lacteos",
+      "source_path": "Lacteos y huevos > Yogures y postres lacteos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/ambientadores",
+      "source_path": "Limpieza y hogar > Ambientadores",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/bolsas-de-basura-conservacion-y-preparacion",
+      "source_path": "Limpieza y hogar > Bolsas de basura conservacion y preparacion",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/cuidado-de-la-ropa",
+      "source_path": "Limpieza y hogar > Cuidado de la ropa",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/insecticidas",
+      "source_path": "Limpieza y hogar > Insecticidas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/lavavajillas",
+      "source_path": "Limpieza y hogar > Lavavajillas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/papel-higienico-y-celulosa",
+      "source_path": "Limpieza y hogar > Papel higienico y celulosa",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/productos-de-limpieza",
+      "source_path": "Limpieza y hogar > Productos de limpieza",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "limpieza-y-hogar/utensilios-de-limpieza",
+      "source_path": "Limpieza y hogar > Utensilios de limpieza",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "mascotas/accesorios-y-juguetes",
+      "source_path": "Mascotas > Accesorios y juguetes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "mascotas/comida-de-gato",
+      "source_path": "Mascotas > Comida de gato",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "mascotas/comida-de-perro",
+      "source_path": "Mascotas > Comida de perro",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "panaderia-y-bolleria/bolleria-envasada",
+      "source_path": "Panaderia y bolleria > Bolleria envasada",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "panaderia-y-bolleria/bolleria-fresca",
+      "source_path": "Panaderia y bolleria > Bolleria fresca",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "panaderia-y-bolleria/pan-de-horno",
+      "source_path": "Panaderia y bolleria > Pan de horno",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "panaderia-y-bolleria/pan-de-molde-y-otras-especialidades",
+      "source_path": "Panaderia y bolleria > Pan de molde y otras especialidades",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "panaderia-y-bolleria/pan-tostado",
+      "source_path": "Panaderia y bolleria > Pan tostado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "pescado-y-marisco/ahumados-y-salazones",
+      "source_path": "Pescado y marisco > Ahumados y salazones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "pescado-y-marisco/mariscos",
+      "source_path": "Pescado y marisco > Mariscos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "pescado-y-marisco/pescado-fresco",
+      "source_path": "Pescado y marisco > Pescado fresco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "platos-preparados-y-pizza/listo-para-comer",
+      "source_path": "Platos preparados y pizza > Listo para comer",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "platos-preparados-y-pizza/masas",
+      "source_path": "Platos preparados y pizza > Masas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "platos-preparados-y-pizza/pasta-fresca",
+      "source_path": "Platos preparados y pizza > Pasta fresca",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "platos-preparados-y-pizza/pizzas",
+      "source_path": "Platos preparados y pizza > Pizzas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "platos-preparados-y-pizza/platos-preparados-calientes",
+      "source_path": "Platos preparados y pizza > Platos preparados calientes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "platos-preparados-y-pizza/platos-veganos-y-vegetarianos",
+      "source_path": "Platos preparados y pizza > Platos veganos y vegetarianos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "platos-preparados-y-pizza/salsas-dips-y-untables",
+      "source_path": "Platos preparados y pizza > Salsas dips y untables",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "quesos/queso-curado-semicurado-y-tierno",
+      "source_path": "Quesos > Queso curado semicurado y tierno",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "quesos/queso-de-untar",
+      "source_path": "Quesos > Queso de untar",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "quesos/queso-en-lonchas",
+      "source_path": "Quesos > Queso en lonchas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "quesos/queso-fresco-y-blando",
+      "source_path": "Quesos > Queso fresco y blando",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "quesos/queso-fundido",
+      "source_path": "Quesos > Queso fundido",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "quesos/queso-rallado",
+      "source_path": "Quesos > Queso rallado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "verano/bebidas",
+      "source_path": "Verano > Bebidas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "verano/bebidas-alcoholicas-verano",
+      "source_path": "Verano > Bebidas alcoholicas verano",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "verano/carnes-barbacoa",
+      "source_path": "Verano > Carnes barbacoa",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "verano/cremas-solares",
+      "source_path": "Verano > Cremas solares",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "verano/gazpachos-y-salmorejos",
+      "source_path": "Verano > Gazpachos y salmorejos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "verano/helados",
+      "source_path": "Verano > Helados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "verano/platos-preparados-y-snacks",
+      "source_path": "Verano > Platos preparados y snacks",
+      "status": "pending",
+      "suggestions": []
+    }
+  ]
+}
