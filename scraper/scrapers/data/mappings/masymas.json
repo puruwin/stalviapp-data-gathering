@@ -1,0 +1,6056 @@
+{
+  "market": "masymas",
+  "version": "1.0",
+  "updated_at": "2026-12-08T03:55:56.952768",
+  "mappings": [
+    {
+      "source_id": "64010101",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Aceites > Aceite de girasol",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010102",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Aceites > Aceite oliva intenso y suave",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010103",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Aceites > Aceite oliva virgen y virgen extra",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010104",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Aceites > Otros aceites",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010201",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Azúcar y edulcorantes > Azúcar",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "dulces.azucar",
+        "cafe.te",
+        "aceites",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010202",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Azúcar y edulcorantes > Edulcorantes y otros",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "dulces.azucar",
+        "cafe.te",
+        "aceites",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010401",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Especias > Colorante y pimentón",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010402",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Especias > Hierbas",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "verduras.hierbas",
+        "aceites",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010404",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Especias > Pimienta",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "aceites.especias",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010405",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Especias > Sazonadores",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010403",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Especias > Otras especias",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "640105",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Sal, bicarbonato y sodas ",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010601",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas > All i oli",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010602",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas > Ketchup",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "aceites.salsas",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010603",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas > Mayonesa",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "aceites.salsas",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010604",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas > Mostaza",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "aceites.salsas",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010606",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas > Salsas orientales",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010607",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas > Tomate frito",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "aceites.tomate",
+        "cafe.te",
+        "verduras.tomates_pimientos",
+        "aceites"
+      ]
+    },
+    {
+      "source_id": "64010605",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas > Otras salsas",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010703",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas para cocinar > Salsas para carne",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "carnes",
+        "aceites",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010704",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas para cocinar > Salsas para pasta",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "despensa",
+        "aceites",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010701",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas para cocinar > Otras salsas",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "640108",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Salsas refrigeradas",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "dulces",
+        "dulces.azucar"
+      ]
+    },
+    {
+      "source_id": "64010902",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Vinagre y otros aderezos > Vinagre",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "aceites.vinagres",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64010901",
+      "source_path": "Despensa > Aceites, condimentos, salsas y azúcares > Vinagre y otros aderezos > Otros aderezos",
+      "master_id": "aceites.aceites",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.aceites",
+        "cafe.te",
+        "aceites",
+        "aceites.vinagres",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64020301",
+      "source_path": "Despensa > Aperitivos y frutos secos > Aceitunas y encurtidos > Aceitunas con hueso",
+      "master_id": "aperitivos.aceitunas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.aceitunas",
+        "aperitivos.frutos_secos",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020302",
+      "source_path": "Despensa > Aperitivos y frutos secos > Aceitunas y encurtidos > Aceitunas rellenas",
+      "master_id": "aperitivos.aceitunas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.aceitunas",
+        "aperitivos.frutos_secos",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020303",
+      "source_path": "Despensa > Aperitivos y frutos secos > Aceitunas y encurtidos > Aceitunas sin hueso",
+      "master_id": "aperitivos.aceitunas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.aceitunas",
+        "aperitivos.frutos_secos",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020304",
+      "source_path": "Despensa > Aperitivos y frutos secos > Aceitunas y encurtidos > Cóctel y banderillas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "aperitivos.aceitunas",
+        "aperitivos.frutos_secos",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020306",
+      "source_path": "Despensa > Aperitivos y frutos secos > Aceitunas y encurtidos > Pepinillos",
+      "master_id": "aperitivos.aceitunas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.aceitunas",
+        "aperitivos.frutos_secos",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020305",
+      "source_path": "Despensa > Aperitivos y frutos secos > Aceitunas y encurtidos > Otros encurtidos",
+      "master_id": "aperitivos.aceitunas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.aceitunas",
+        "aperitivos.frutos_secos",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020101",
+      "source_path": "Despensa > Aperitivos y frutos secos > Frutos Secos y Fruta Desecada > Cocktails",
+      "master_id": "aperitivos.frutos_secos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.frutos_secos",
+        "frutas",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020102",
+      "source_path": "Despensa > Aperitivos y frutos secos > Frutos Secos y Fruta Desecada > Fruta seca",
+      "master_id": "aperitivos.frutos_secos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.frutos_secos",
+        "frutas",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020103",
+      "source_path": "Despensa > Aperitivos y frutos secos > Frutos Secos y Fruta Desecada > Frutos secos",
+      "master_id": "aperitivos.frutos_secos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.frutos_secos",
+        "frutas",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64020202",
+      "source_path": "Despensa > Aperitivos y frutos secos > Patatas fritas y snacks > Patatas fritas",
+      "master_id": "aperitivos.frutos_secos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.frutos_secos",
+        "congelados.patatas",
+        "verduras.patatas_zanahorias",
+        "aperitivos",
+        "aperitivos.patatas"
+      ]
+    },
+    {
+      "source_id": "64020203",
+      "source_path": "Despensa > Aperitivos y frutos secos > Patatas fritas y snacks > Snacks",
+      "master_id": "aperitivos.frutos_secos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aperitivos.frutos_secos",
+        "congelados.patatas",
+        "verduras.patatas_zanahorias",
+        "aperitivos",
+        "aperitivos.patatas"
+      ]
+    },
+    {
+      "source_id": "640204",
+      "source_path": "Despensa > Aperitivos y frutos secos > Galletas saladas",
+      "master_id": "galletas.galletas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.galletas",
+        "galletas.saladas",
+        "aperitivos.frutos_secos",
+        "galletas",
+        "aperitivos"
+      ]
+    },
+    {
+      "source_id": "64030101",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Arroces > Especiales e integrales",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "cafe.te",
+        "despensa",
+        "aceites",
+        "especial"
+      ]
+    },
+    {
+      "source_id": "64030102",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Arroces > Largo y vaporizado",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030103",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Arroces > Redondo",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "640306",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Legumbres cocidas",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030401",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Legumbres secas > Alubias",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa",
+        "despensa.garbanzos"
+      ]
+    },
+    {
+      "source_id": "64030402",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Legumbres secas > Garbanzos",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa",
+        "despensa.garbanzos"
+      ]
+    },
+    {
+      "source_id": "64030403",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Legumbres secas > Lentejas",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa.lentejas",
+        "cafe.te",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030404",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Legumbres secas > Otras legumbres secas",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030501",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Pastas > Fideos orientales",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa.fideos",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030502",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Pastas > Fideos y sémolas",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa.fideos",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030503",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Pastas > Lasaña y canelones",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa.lasana",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030504",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Pastas > Macarrones",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa",
+        "despensa.pasta_seca"
+      ]
+    },
+    {
+      "source_id": "64030507",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Pastas > Pasta rellena",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030508",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Pastas > Spaguettis y tallarines",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64030505",
+      "source_path": "Despensa > Arroz, pasta y legumbres > Pastas > Otras pastas",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa"
+      ]
+    },
+    {
+      "source_id": "64040101",
+      "source_path": "Despensa > Caldos, sopas y pures  > Cremas y puré > Cremas y sopas líquidas",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.sopas",
+        "conservas.cremas_caldos",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "64040102",
+      "source_path": "Despensa > Caldos, sopas y pures  > Cremas y puré > Purés",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.sopas",
+        "conservas.cremas_caldos",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "64040201",
+      "source_path": "Despensa > Caldos, sopas y pures  > Sopas y caldos > Caldo en pastillas",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.sopas"
+      ]
+    },
+    {
+      "source_id": "64040202",
+      "source_path": "Despensa > Caldos, sopas y pures  > Sopas y caldos > Caldo líquido",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.sopas",
+        "conservas.cremas_caldos"
+      ]
+    },
+    {
+      "source_id": "64040203",
+      "source_path": "Despensa > Caldos, sopas y pures  > Sopas y caldos > Sopa sobre",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.sopas"
+      ]
+    },
+    {
+      "source_id": "640502",
+      "source_path": "Despensa > Conservas > Conservas carne",
+      "master_id": "carnes",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "carnes",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050301",
+      "source_path": "Despensa > Conservas > Conservas de frutas y dulces > Compotas y membrillos",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "conservas",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64050302",
+      "source_path": "Despensa > Conservas > Conservas de frutas y dulces > Frutas en almíbar y en su jugo",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "conservas",
+        "dulces",
+        "dulces.mermeladas"
+      ]
+    },
+    {
+      "source_id": "64050303",
+      "source_path": "Despensa > Conservas > Conservas de frutas y dulces > Mermeladas y confituras",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "conservas",
+        "dulces",
+        "dulces.mermeladas"
+      ]
+    },
+    {
+      "source_id": "64050304",
+      "source_path": "Despensa > Conservas > Conservas de frutas y dulces > Miel",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "dulces.miel",
+        "conservas",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64050401",
+      "source_path": "Despensa > Conservas > Conservas pescado > Anchoas",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050402",
+      "source_path": "Despensa > Conservas > Conservas pescado > Atún y bonito",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados",
+        "conservas",
+        "conservas.atun"
+      ]
+    },
+    {
+      "source_id": "64050403",
+      "source_path": "Despensa > Conservas > Conservas pescado > Berberechos",
+      "master_id": "conservas.berberechos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "conservas.berberechos",
+        "pescados",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050404",
+      "source_path": "Despensa > Conservas > Conservas pescado > Caballa y melva",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados",
+        "conservas",
+        "conservas.atun"
+      ]
+    },
+    {
+      "source_id": "64050405",
+      "source_path": "Despensa > Conservas > Conservas pescado > Mejillones",
+      "master_id": "conservas.mejillones",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "conservas.mejillones",
+        "pescados",
+        "pescados.marisco_concha",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050408",
+      "source_path": "Despensa > Conservas > Conservas pescado > Sardinas",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados",
+        "conservas",
+        "conservas.sardinas"
+      ]
+    },
+    {
+      "source_id": "64050406",
+      "source_path": "Despensa > Conservas > Conservas pescado > Otras conservas de pescado",
+      "master_id": "conservas.otras_pescado",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "conservas.otras_pescado",
+        "pescados",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050501",
+      "source_path": "Despensa > Conservas > Conservas vegetales > Espárragos",
+      "master_id": "conservas.vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "conservas.vegetales",
+        "verduras",
+        "lacteos.bebidas_vegetales",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050502",
+      "source_path": "Despensa > Conservas > Conservas vegetales > Guisantes",
+      "master_id": "conservas.vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "conservas.vegetales",
+        "cafe.te",
+        "verduras",
+        "lacteos.bebidas_vegetales",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050505",
+      "source_path": "Despensa > Conservas > Conservas vegetales > Pimientos",
+      "master_id": "conservas.vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "conservas.vegetales",
+        "verduras",
+        "verduras.tomates_pimientos",
+        "lacteos.bebidas_vegetales",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64050504",
+      "source_path": "Despensa > Conservas > Conservas vegetales > Tomate natural",
+      "master_id": "aceites.tomate",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.tomate",
+        "conservas.vegetales",
+        "cafe.te",
+        "verduras",
+        "verduras.tomates_pimientos"
+      ]
+    },
+    {
+      "source_id": "64050503",
+      "source_path": "Despensa > Conservas > Conservas vegetales > Otras conservas vegetales",
+      "master_id": "conservas.vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "conservas.vegetales",
+        "verduras",
+        "lacteos.bebidas_vegetales",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "640508",
+      "source_path": "Despensa > Conservas > Patés",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria.pate",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "64060101",
+      "source_path": "Despensa > Desayuno y dulces > Bollería envasada > Magdalenas",
+      "master_id": "galletas.bolleria",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.bolleria",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64060103",
+      "source_path": "Despensa > Desayuno y dulces > Bollería envasada > Pastelitos surtidos",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "galletas.bolleria",
+        "panaderia.tartas",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64060102",
+      "source_path": "Despensa > Desayuno y dulces > Bollería envasada > Otra bollería envasada",
+      "master_id": "galletas.bolleria",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.bolleria",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64060201",
+      "source_path": "Despensa > Desayuno y dulces > Cacao > Cacao soluble",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "cafe"
+      ]
+    },
+    {
+      "source_id": "64060202",
+      "source_path": "Despensa > Desayuno y dulces > Cacao > Chocolate a la taza",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "bebidas.cola",
+        "dulces",
+        "dulces.chocolates",
+        "cafe"
+      ]
+    },
+    {
+      "source_id": "64060203",
+      "source_path": "Despensa > Desayuno y dulces > Cacao > Cremas para untar",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.cremas_caldos",
+        "dulces",
+        "cafe",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "64060301",
+      "source_path": "Despensa > Desayuno y dulces > Cafés > Café cápsula y monodosis",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "cafe",
+        "cafe.capsulas_nespresso"
+      ]
+    },
+    {
+      "source_id": "64060302",
+      "source_path": "Despensa > Desayuno y dulces > Cafés > Café grano",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "cafe",
+        "cafe.grano"
+      ]
+    },
+    {
+      "source_id": "64060303",
+      "source_path": "Despensa > Desayuno y dulces > Cafés > Café molido",
+      "master_id": "cafe.molido",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.molido",
+        "dulces",
+        "cafe"
+      ]
+    },
+    {
+      "source_id": "64060304",
+      "source_path": "Despensa > Desayuno y dulces > Cafés > Café soluble",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "cafe",
+        "cafe.soluble"
+      ]
+    },
+    {
+      "source_id": "64060305",
+      "source_path": "Despensa > Desayuno y dulces > Cafés > Cereales solubles",
+      "master_id": "galletas.cereales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.cereales",
+        "dulces",
+        "cafe",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060401",
+      "source_path": "Despensa > Desayuno y dulces > Cereales > Barritas de cereales",
+      "master_id": "galletas.cereales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.cereales",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060402",
+      "source_path": "Despensa > Desayuno y dulces > Cereales > Cereales",
+      "master_id": "galletas.cereales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.cereales",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060403",
+      "source_path": "Despensa > Desayuno y dulces > Cereales > Infantil",
+      "master_id": "galletas.cereales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.cereales",
+        "dulces",
+        "galletas",
+        "bebe"
+      ]
+    },
+    {
+      "source_id": "64060404",
+      "source_path": "Despensa > Desayuno y dulces > Cereales > Muesli",
+      "master_id": "galletas.cereales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.cereales",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060501",
+      "source_path": "Despensa > Desayuno y dulces > Chocolates y Bombones > Bombones",
+      "master_id": "dulces.chocolates",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "dulces.chocolates",
+        "cafe.te",
+        "bebidas.cola",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64060502",
+      "source_path": "Despensa > Desayuno y dulces > Chocolates y Bombones > Snacks de chocolate",
+      "master_id": "dulces.chocolates",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "dulces.chocolates",
+        "cafe.te",
+        "bebidas.cola",
+        "dulces",
+        "aperitivos.patatas"
+      ]
+    },
+    {
+      "source_id": "64060503",
+      "source_path": "Despensa > Desayuno y dulces > Chocolates y Bombones > Tableta chocolate blanco",
+      "master_id": "dulces.chocolates",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "dulces.chocolates",
+        "cafe.te",
+        "bebidas.cola",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64060504",
+      "source_path": "Despensa > Desayuno y dulces > Chocolates y Bombones > Tableta chocolate con leche",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "dulces.chocolates",
+        "cafe.te",
+        "bebidas.cola",
+        "lacteos"
+      ]
+    },
+    {
+      "source_id": "64060505",
+      "source_path": "Despensa > Desayuno y dulces > Chocolates y Bombones > Tableta chocolate negro",
+      "master_id": "dulces.chocolates",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "dulces.chocolates",
+        "cafe.te",
+        "bebidas.cola",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "64060701",
+      "source_path": "Despensa > Desayuno y dulces > Galletas > Galletas chocolate y rellenas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "galletas.galletas",
+        "bebidas.cola",
+        "dulces",
+        "dulces.chocolates"
+      ]
+    },
+    {
+      "source_id": "64060702",
+      "source_path": "Despensa > Desayuno y dulces > Galletas > Galletas desayuno",
+      "master_id": "galletas.galletas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.galletas",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060703",
+      "source_path": "Despensa > Desayuno y dulces > Galletas > Galletas integrales y digestive",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "galletas.galletas",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060704",
+      "source_path": "Despensa > Desayuno y dulces > Galletas > Galletas saladas",
+      "master_id": "galletas.galletas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.galletas",
+        "galletas.saladas",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060705",
+      "source_path": "Despensa > Desayuno y dulces > Galletas > Galletas surtidas",
+      "master_id": "galletas.galletas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.galletas",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060706",
+      "source_path": "Despensa > Desayuno y dulces > Galletas > Wafer y barquillos",
+      "master_id": "galletas.galletas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.galletas",
+        "dulces",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "64060801",
+      "source_path": "Despensa > Desayuno y dulces > Golosinas > Caramelos",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "dulces.caramelos"
+      ]
+    },
+    {
+      "source_id": "64060802",
+      "source_path": "Despensa > Desayuno y dulces > Golosinas > Chicles",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "dulces.caramelos"
+      ]
+    },
+    {
+      "source_id": "64060803",
+      "source_path": "Despensa > Desayuno y dulces > Golosinas > Gominolas",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "dulces.caramelos"
+      ]
+    },
+    {
+      "source_id": "64060902",
+      "source_path": "Despensa > Desayuno y dulces > Infusiones > Té",
+      "master_id": "cafe.infusiones",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.infusiones",
+        "cafe.te",
+        "dulces",
+        "cafe"
+      ]
+    },
+    {
+      "source_id": "64060901",
+      "source_path": "Despensa > Desayuno y dulces > Infusiones > Otras infusiones",
+      "master_id": "cafe.infusiones",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.infusiones",
+        "dulces",
+        "cafe"
+      ]
+    },
+    {
+      "source_id": "640706",
+      "source_path": "Despensa > Dietéticos > Complementos nutricionales",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "640701",
+      "source_path": "Despensa > Dietéticos > Deportivos",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "640702",
+      "source_path": "Despensa > Dietéticos > Galletas y barritas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "galletas.galletas",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "640705",
+      "source_path": "Despensa > Dietéticos > Tortitas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "galletas.tortitas"
+      ]
+    },
+    {
+      "source_id": "6408",
+      "source_path": "Despensa > Huevos",
+      "master_id": "lacteos.huevos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.huevos",
+        "lacteos"
+      ]
+    },
+    {
+      "source_id": "640901",
+      "source_path": "Despensa > Lácteos y mantequilla > Batidos",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "lacteos",
+        "lacteos.batidos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090201",
+      "source_path": "Despensa > Lácteos y mantequilla > Bebidas vegetales > Bebida almendra",
+      "master_id": "lacteos.bebidas_vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.bebidas_vegetales",
+        "cafe.te",
+        "verduras",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090202",
+      "source_path": "Despensa > Lácteos y mantequilla > Bebidas vegetales > Bebida avena",
+      "master_id": "lacteos.bebidas_vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.bebidas_vegetales",
+        "cafe.te",
+        "verduras",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090203",
+      "source_path": "Despensa > Lácteos y mantequilla > Bebidas vegetales > Bebida soja",
+      "master_id": "lacteos.bebidas_vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.bebidas_vegetales",
+        "cafe.te",
+        "verduras",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090204",
+      "source_path": "Despensa > Lácteos y mantequilla > Bebidas vegetales > Resto bebidas vegetales",
+      "master_id": "lacteos.bebidas_vegetales",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.bebidas_vegetales",
+        "cafe.te",
+        "verduras",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "640903",
+      "source_path": "Despensa > Lácteos y mantequilla > Horchata",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "lacteos",
+        "lacteos.batidos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090401",
+      "source_path": "Despensa > Lácteos y mantequilla > Leche > Leche calcio",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "cafe.te",
+        "lacteos",
+        "lacteos.leche_sin_lactosa",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090402",
+      "source_path": "Despensa > Lácteos y mantequilla > Leche > Leche desnatada",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "lacteos.nata",
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090403",
+      "source_path": "Despensa > Lácteos y mantequilla > Leche > Leche entera",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090404",
+      "source_path": "Despensa > Lácteos y mantequilla > Leche > Leche fresca",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090405",
+      "source_path": "Despensa > Lácteos y mantequilla > Leche > leche semidesnatada",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "lacteos.nata",
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "640905",
+      "source_path": "Despensa > Lácteos y mantequilla > Leche condensada y otros",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "cafe.te",
+        "lacteos",
+        "lacteos.leche_condensada",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "640908",
+      "source_path": "Despensa > Lácteos y mantequilla > Leche infantil",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "lacteos.leche_infantil",
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090601",
+      "source_path": "Despensa > Lácteos y mantequilla > Mantequilla y margarina > Mantequilla",
+      "master_id": "lacteos.mantequilla",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.mantequilla",
+        "cafe.te",
+        "lacteos"
+      ]
+    },
+    {
+      "source_id": "64090602",
+      "source_path": "Despensa > Lácteos y mantequilla > Mantequilla y margarina > Margarina",
+      "master_id": "lacteos.mantequilla",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.mantequilla",
+        "cafe.te",
+        "lacteos"
+      ]
+    },
+    {
+      "source_id": "640909",
+      "source_path": "Despensa > Lácteos y mantequilla > Bebidas frías",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "64090701",
+      "source_path": "Despensa > Lácteos y mantequilla > Nata > Nata cocinar",
+      "master_id": "lacteos.nata",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.nata",
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "64090702",
+      "source_path": "Despensa > Lácteos y mantequilla > Nata > Nata montar",
+      "master_id": "lacteos.nata",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.nata",
+        "cafe.te",
+        "lacteos",
+        "lacteos.mantequilla"
+      ]
+    },
+    {
+      "source_id": "641202",
+      "source_path": "Despensa > Panes y tostadas > Pan hamburguesa y wrap",
+      "master_id": "carnes.picada_hamburguesa",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "carnes.picada_hamburguesa",
+        "panaderia.pan_hamburguesa"
+      ]
+    },
+    {
+      "source_id": "641204",
+      "source_path": "Despensa > Panes y tostadas > Pan rallado",
+      "master_id": "panaderia.pan_tostado",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "panaderia.pan_tostado"
+      ]
+    },
+    {
+      "source_id": "641203",
+      "source_path": "Despensa > Panes y tostadas > Pan tostado",
+      "master_id": "panaderia.pan_tostado",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "panaderia.pan_tostado"
+      ]
+    },
+    {
+      "source_id": "641201",
+      "source_path": "Despensa > Panes y tostadas > Pan de molde y rebanado",
+      "status": "pending",
+      "confidence": 0.125,
+      "suggestions": []
+    },
+    {
+      "source_id": "641208",
+      "source_path": "Despensa > Panes y tostadas > Picatostes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "panaderia.pan_tostado"
+      ]
+    },
+    {
+      "source_id": "641207",
+      "source_path": "Despensa > Panes y tostadas > Picos",
+      "master_id": "panaderia.picos_crackers",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "panaderia.picos_crackers"
+      ]
+    },
+    {
+      "source_id": "641205",
+      "source_path": "Despensa > Panes y tostadas > Repostería para preparar",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "641206",
+      "source_path": "Despensa > Panes y tostadas > Rosquilletas",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "641209",
+      "source_path": "Despensa > Panes y tostadas > Crackers y tartaletas",
+      "master_id": "panaderia.picos_crackers",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "panaderia.picos_crackers",
+        "panaderia.tartas"
+      ]
+    },
+    {
+      "source_id": "64110101",
+      "source_path": "Despensa > Postres y yogures > Postres > Flan",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures",
+        "yogures.natillas"
+      ]
+    },
+    {
+      "source_id": "64110102",
+      "source_path": "Despensa > Postres y yogures > Postres > Gelatinas",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures",
+        "yogures.gelatinas"
+      ]
+    },
+    {
+      "source_id": "64110103",
+      "source_path": "Despensa > Postres y yogures > Postres > Natillas",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures",
+        "yogures.natillas"
+      ]
+    },
+    {
+      "source_id": "64110104",
+      "source_path": "Despensa > Postres y yogures > Postres > Otros postres",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "64110201",
+      "source_path": "Despensa > Postres y yogures > Yogures > Bifidus",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures",
+        "yogures.bifidus"
+      ]
+    },
+    {
+      "source_id": "64110202",
+      "source_path": "Despensa > Postres y yogures > Yogures > L-Casei",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "64110204",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures desnatados",
+      "master_id": "lacteos.nata",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.nata",
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "64110205",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures griegos",
+      "master_id": "yogures.griegos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "yogures.griegos",
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "64110206",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures líquidos",
+      "master_id": "yogures.liquidos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "yogures.liquidos",
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "64110207",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures naturales",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "64110208",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures soja",
+      "master_id": "lacteos.bebidas_vegetales",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "lacteos.bebidas_vegetales",
+        "yogures",
+        "despensa.quinoa"
+      ]
+    },
+    {
+      "source_id": "64110209",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures y postres infantiles",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "yogures",
+        "yogures.infantiles",
+        "bebe"
+      ]
+    },
+    {
+      "source_id": "64110203",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures proteina",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "64110210",
+      "source_path": "Despensa > Postres y yogures > Yogures > Kefir y Colesterol",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "yogures",
+        "yogures.kefir"
+      ]
+    },
+    {
+      "source_id": "64110211",
+      "source_path": "Despensa > Postres y yogures > Yogures > Yogures sabores",
+      "master_id": "yogures",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "641301",
+      "source_path": "Despensa > Harinas y Repostería > Harinas y levaduras",
+      "master_id": "panaderia.harinas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "panaderia.harinas",
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "641302",
+      "source_path": "Despensa > Harinas y Repostería > Repostería para preparar",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "panaderia.harinas"
+      ]
+    },
+    {
+      "source_id": "650201",
+      "source_path": "Frescos > Carnicería al corte > Aves y conejo",
+      "master_id": "carnes.conejo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.conejo",
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "650202",
+      "source_path": "Frescos > Carnicería al corte > Cerdo",
+      "master_id": "carnes.cerdo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.cerdo",
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "650203",
+      "source_path": "Frescos > Carnicería al corte > Cordero",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "650204",
+      "source_path": "Frescos > Carnicería al corte > Embutido",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "650205",
+      "source_path": "Frescos > Carnicería al corte > Hamburguesas y picadas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "carnes.picada_hamburguesa"
+      ]
+    },
+    {
+      "source_id": "650207",
+      "source_path": "Frescos > Carnicería al corte > Vacuno",
+      "master_id": "carnes.vacuno",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.vacuno",
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "650206",
+      "source_path": "Frescos > Carnicería al corte > Otros elaborados",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "65030101",
+      "source_path": "Frescos > Carnicería bandeja > Aves y conejo > Conejo, pavo y otras aves ",
+      "master_id": "carnes.pavo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.pavo",
+        "carnes.conejo"
+      ]
+    },
+    {
+      "source_id": "65030102",
+      "source_path": "Frescos > Carnicería bandeja > Aves y conejo > Pollo",
+      "master_id": "carnes.pollo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.pollo",
+        "carnes.conejo"
+      ]
+    },
+    {
+      "source_id": "650302",
+      "source_path": "Frescos > Carnicería bandeja > Cerdo",
+      "master_id": "carnes.cerdo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.cerdo"
+      ]
+    },
+    {
+      "source_id": "650304",
+      "source_path": "Frescos > Carnicería bandeja > Embutido",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "650305",
+      "source_path": "Frescos > Carnicería bandeja > Hamburguesas y picadas",
+      "master_id": "carnes.picada_hamburguesa",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "carnes.picada_hamburguesa"
+      ]
+    },
+    {
+      "source_id": "650307",
+      "source_path": "Frescos > Carnicería bandeja > Vacuno",
+      "master_id": "carnes.vacuno",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.vacuno"
+      ]
+    },
+    {
+      "source_id": "650306",
+      "source_path": "Frescos > Carnicería bandeja > Otros elaborados",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "65050101",
+      "source_path": "Frescos > Charcutería al corte > Cocidos > Cocidos de pavo y pollo",
+      "master_id": "carnes.pollo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.pollo",
+        "carnes.pavo",
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65050102",
+      "source_path": "Frescos > Charcutería al corte > Cocidos > Jamón cocido",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.jamon_cocido"
+      ]
+    },
+    {
+      "source_id": "65050103",
+      "source_path": "Frescos > Charcutería al corte > Cocidos > Mortadela y chopped",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.chopped_mortadela"
+      ]
+    },
+    {
+      "source_id": "65050104",
+      "source_path": "Frescos > Charcutería al corte > Cocidos > Otros cocidos",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65050201",
+      "source_path": "Frescos > Charcutería al corte > Curados > Chorizo",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.embutidos"
+      ]
+    },
+    {
+      "source_id": "65050202",
+      "source_path": "Frescos > Charcutería al corte > Curados > Jamón serrano",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65050203",
+      "source_path": "Frescos > Charcutería al corte > Curados > Lomo y otros curados",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "carnes.cerdo",
+        "charcuteria",
+        "charcuteria.embutidos"
+      ]
+    },
+    {
+      "source_id": "65050204",
+      "source_path": "Frescos > Charcutería al corte > Curados > Salchichón",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.embutidos"
+      ]
+    },
+    {
+      "source_id": "650503",
+      "source_path": "Frescos > Charcutería al corte > Paté y sobrasada",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.pate"
+      ]
+    },
+    {
+      "source_id": "650601",
+      "source_path": "Frescos > Charcutería envasada > Ahumados",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "pescados.ahumados",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65060201",
+      "source_path": "Frescos > Charcutería envasada > Cocidos > Bacon y panceta",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.salchichas_bacon"
+      ]
+    },
+    {
+      "source_id": "65060202",
+      "source_path": "Frescos > Charcutería envasada > Cocidos > Cocidos de pavo",
+      "master_id": "carnes.pavo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.pavo",
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65060206",
+      "source_path": "Frescos > Charcutería envasada > Cocidos > Cocidos de pollo",
+      "master_id": "carnes.pollo",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "carnes.pollo",
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65060203",
+      "source_path": "Frescos > Charcutería envasada > Cocidos > Jamón cocido",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.jamon_cocido"
+      ]
+    },
+    {
+      "source_id": "65060204",
+      "source_path": "Frescos > Charcutería envasada > Cocidos > Mortadela y chopped",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.chopped_mortadela"
+      ]
+    },
+    {
+      "source_id": "65060205",
+      "source_path": "Frescos > Charcutería envasada > Cocidos > Otros cocidos",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65060301",
+      "source_path": "Frescos > Charcutería envasada > Curados > Chorizo",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.embutidos"
+      ]
+    },
+    {
+      "source_id": "65060302",
+      "source_path": "Frescos > Charcutería envasada > Curados > Jamón serrano",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65060303",
+      "source_path": "Frescos > Charcutería envasada > Curados > Lomo y Surtidos",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "carnes.cerdo",
+        "charcuteria",
+        "charcuteria.embutidos"
+      ]
+    },
+    {
+      "source_id": "65060304",
+      "source_path": "Frescos > Charcutería envasada > Curados > Salchichón y Salami",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.embutidos"
+      ]
+    },
+    {
+      "source_id": "65060305",
+      "source_path": "Frescos > Charcutería envasada > Curados > Fuet",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.embutidos"
+      ]
+    },
+    {
+      "source_id": "65060306",
+      "source_path": "Frescos > Charcutería envasada > Curados > Longaniza",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65060401",
+      "source_path": "Frescos > Charcutería envasada > Paté y sobrasada > Foie y patés",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.pate"
+      ]
+    },
+    {
+      "source_id": "65060402",
+      "source_path": "Frescos > Charcutería envasada > Paté y sobrasada > Sobrasada",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.pate"
+      ]
+    },
+    {
+      "source_id": "650605",
+      "source_path": "Frescos > Charcutería envasada > Salazones y surimi",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "pescados.surimi",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "650606",
+      "source_path": "Frescos > Charcutería envasada > Salchichas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.salchichas_bacon"
+      ]
+    },
+    {
+      "source_id": "651001",
+      "source_path": "Frescos > Quesos al corte > Barra",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "panaderia.pan_fresco"
+      ]
+    },
+    {
+      "source_id": "651002",
+      "source_path": "Frescos > Quesos al corte > Cabra",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651003",
+      "source_path": "Frescos > Quesos al corte > Frescos y untar",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651004",
+      "source_path": "Frescos > Quesos al corte > Mezcla curado",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651005",
+      "source_path": "Frescos > Quesos al corte > Mezcla semicurado y tierno",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651007",
+      "source_path": "Frescos > Quesos al corte > Oveja",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651008",
+      "source_path": "Frescos > Quesos al corte > Roquefort y azules",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.queso_azul"
+      ]
+    },
+    {
+      "source_id": "651006",
+      "source_path": "Frescos > Quesos al corte > Otros internacionales",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110102",
+      "source_path": "Frescos > Quesos envasados > Azules y cuñas internacionales > Roquefort y azules",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.queso_azul"
+      ]
+    },
+    {
+      "source_id": "65110101",
+      "source_path": "Frescos > Quesos envasados > Azules y cuñas internacionales > Cheddar, Gouda y otros bola",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110103",
+      "source_path": "Frescos > Quesos envasados > Azules y cuñas internacionales > Parmesano",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria",
+        "charcuteria.queso_internacional"
+      ]
+    },
+    {
+      "source_id": "651102",
+      "source_path": "Frescos > Quesos envasados > Brie, camembert y cremosos ",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria",
+        "charcuteria.queso_internacional"
+      ]
+    },
+    {
+      "source_id": "65110301",
+      "source_path": "Frescos > Quesos envasados > Cuña nacional > Cuña curado",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110303",
+      "source_path": "Frescos > Quesos envasados > Cuña nacional > Cuña oveja",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110302",
+      "source_path": "Frescos > Quesos envasados > Cuña nacional > Cuña semicurado",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110304",
+      "source_path": "Frescos > Quesos envasados > Cuña nacional > Cuña tierno",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651104",
+      "source_path": "Frescos > Quesos envasados > Frescos y para ensaladas",
+      "master_id": "verduras.ensaladas_preparadas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras.ensaladas_preparadas",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651105",
+      "source_path": "Frescos > Quesos envasados > Fundidos y porciones",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110601",
+      "source_path": "Frescos > Quesos envasados > Lonchas > Internacionales",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110602",
+      "source_path": "Frescos > Quesos envasados > Lonchas > Semicurado y curado",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "65110603",
+      "source_path": "Frescos > Quesos envasados > Lonchas > Tierno",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651107",
+      "source_path": "Frescos > Quesos envasados > Rallados",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "651108",
+      "source_path": "Frescos > Quesos envasados > Untables",
+      "master_id": "charcuteria",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "charcuteria"
+      ]
+    },
+    {
+      "source_id": "650901",
+      "source_path": "Frescos > Pescadería > Elaborados",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "650902",
+      "source_path": "Frescos > Pescadería > Marisco congelado",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados",
+        "congelados",
+        "congelados.pescado"
+      ]
+    },
+    {
+      "source_id": "650903",
+      "source_path": "Frescos > Pescadería > Marisco fresco",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados",
+        "pescados.frescos"
+      ]
+    },
+    {
+      "source_id": "650904",
+      "source_path": "Frescos > Pescadería > Pescado azul",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados"
+      ]
+    },
+    {
+      "source_id": "650905",
+      "source_path": "Frescos > Pescadería > Pescado blanco",
+      "master_id": "pescados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados"
+      ]
+    },
+    {
+      "source_id": "650907",
+      "source_path": "Frescos > Pescadería > Sepia y calamar",
+      "master_id": "pescados.calamar_sepia",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "pescados.calamar_sepia"
+      ]
+    },
+    {
+      "source_id": "650801",
+      "source_path": "Frescos > Horno > Bollería envasada",
+      "master_id": "galletas.bolleria",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.bolleria"
+      ]
+    },
+    {
+      "source_id": "65080201",
+      "source_path": "Frescos > Horno > Bollería horno > Bollería dulce",
+      "master_id": "galletas.bolleria",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.bolleria",
+        "dulces"
+      ]
+    },
+    {
+      "source_id": "65080202",
+      "source_path": "Frescos > Horno > Bollería horno > Bollería salada",
+      "master_id": "galletas.bolleria",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.bolleria"
+      ]
+    },
+    {
+      "source_id": "65080301",
+      "source_path": "Frescos > Horno > Pan horno > Barra de pan",
+      "master_id": "panaderia.pan_fresco",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "panaderia.pan_fresco"
+      ]
+    },
+    {
+      "source_id": "65080302",
+      "source_path": "Frescos > Horno > Pan horno > Bocadillos y panecillos",
+      "status": "pending",
+      "confidence": 0.16666666666666666,
+      "suggestions": []
+    },
+    {
+      "source_id": "650804",
+      "source_path": "Frescos > Horno > Tartas y pasteles",
+      "master_id": "panaderia.tartas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "panaderia.tartas",
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "650701",
+      "source_path": "Frescos > Frutas > Cítricos",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "frutas.citricos"
+      ]
+    },
+    {
+      "source_id": "650702",
+      "source_path": "Frescos > Frutas > De temporada",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "cafe.te"
+      ]
+    },
+    {
+      "source_id": "650703",
+      "source_path": "Frescos > Frutas > Manzana y pera",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "frutas.manzanas_peras"
+      ]
+    },
+    {
+      "source_id": "650707",
+      "source_path": "Frescos > Frutas > Melón y sandía",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "frutas.melon_sandia"
+      ]
+    },
+    {
+      "source_id": "650705",
+      "source_path": "Frescos > Frutas > Plátano y uva",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "frutas.platanos"
+      ]
+    },
+    {
+      "source_id": "650706",
+      "source_path": "Frescos > Frutas > Tropicales",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "frutas.tropicales"
+      ]
+    },
+    {
+      "source_id": "650704",
+      "source_path": "Frescos > Frutas > Otras frutas",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas"
+      ]
+    },
+    {
+      "source_id": "651201",
+      "source_path": "Frescos > Verduras > Aromáticas",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras"
+      ]
+    },
+    {
+      "source_id": "651202",
+      "source_path": "Frescos > Verduras > Brócoli, col y coliflor ",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "verduras.brocoli_coliflor"
+      ]
+    },
+    {
+      "source_id": "651203",
+      "source_path": "Frescos > Verduras > Calabacín, pimiento y calabaza",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "verduras.tomates_pimientos",
+        "verduras.calabacin_berenjena",
+        "conservas.vegetales"
+      ]
+    },
+    {
+      "source_id": "651204",
+      "source_path": "Frescos > Verduras > Cebolla, ajo y puerro",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "verduras.ajos_cebollas"
+      ]
+    },
+    {
+      "source_id": "651205",
+      "source_path": "Frescos > Verduras > Ensaladas preparadas",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "verduras.ensaladas_preparadas"
+      ]
+    },
+    {
+      "source_id": "651214",
+      "source_path": "Frescos > Verduras > Espárragos y judías",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "despensa.garbanzos",
+        "conservas.vegetales"
+      ]
+    },
+    {
+      "source_id": "651206",
+      "source_path": "Frescos > Verduras > Lechuga y brotes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "verduras",
+        "verduras.lechugas"
+      ]
+    },
+    {
+      "source_id": "651215",
+      "source_path": "Frescos > Verduras > Verduras microondas",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras"
+      ]
+    },
+    {
+      "source_id": "651208",
+      "source_path": "Frescos > Verduras > Patatas",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "verduras.patatas_zanahorias"
+      ]
+    },
+    {
+      "source_id": "651209",
+      "source_path": "Frescos > Verduras > Pepino y zanahoria",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "verduras.tomates_pimientos",
+        "verduras.patatas_zanahorias"
+      ]
+    },
+    {
+      "source_id": "651210",
+      "source_path": "Frescos > Verduras > Setas y champiñones",
+      "master_id": "verduras.setas_champinones",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "verduras.setas_champinones",
+        "verduras"
+      ]
+    },
+    {
+      "source_id": "651211",
+      "source_path": "Frescos > Verduras > Tomates",
+      "master_id": "aceites.tomate",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "aceites.tomate",
+        "cafe.te",
+        "verduras",
+        "verduras.tomates_pimientos"
+      ]
+    },
+    {
+      "source_id": "651207",
+      "source_path": "Frescos > Verduras > Otras verduras",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras"
+      ]
+    },
+    {
+      "source_id": "610101",
+      "source_path": "Bebidas > Aguas > Agua con gas",
+      "master_id": "bebidas.agua",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.agua",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610102",
+      "source_path": "Bebidas > Aguas > Agua sin gas botella",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "bebidas.agua",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610103",
+      "source_path": "Bebidas > Aguas > Agua sin gas garrafa",
+      "master_id": "bebidas.agua",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.agua",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61020101",
+      "source_path": "Bebidas > Bodega > Espumosos > Cava brut",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.cava_sidra",
+        "alcohol.espumoso"
+      ]
+    },
+    {
+      "source_id": "61020102",
+      "source_path": "Bebidas > Bodega > Espumosos > Cavas semi seco",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.cava_sidra",
+        "alcohol.espumoso"
+      ]
+    },
+    {
+      "source_id": "61020103",
+      "source_path": "Bebidas > Bodega > Espumosos > Champagne",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.espumoso"
+      ]
+    },
+    {
+      "source_id": "61020105",
+      "source_path": "Bebidas > Bodega > Espumosos > Sidra",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.cava_sidra",
+        "alcohol.espumoso"
+      ]
+    },
+    {
+      "source_id": "61020104",
+      "source_path": "Bebidas > Bodega > Espumosos > Otros espumosos",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.espumoso"
+      ]
+    },
+    {
+      "source_id": "61020201",
+      "source_path": "Bebidas > Bodega > Licores > Anís",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020202",
+      "source_path": "Bebidas > Bodega > Licores > Brandy",
+      "master_id": "alcohol.brandy",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.brandy",
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020203",
+      "source_path": "Bebidas > Bodega > Licores > Cremas",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.cremas_caldos",
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020204",
+      "source_path": "Bebidas > Bodega > Licores > Ginebra",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.ginebra_vodka",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020206",
+      "source_path": "Bebidas > Bodega > Licores > Pacharán y ponche",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020207",
+      "source_path": "Bebidas > Bodega > Licores > Ron",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020208",
+      "source_path": "Bebidas > Bodega > Licores > Tequila",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020209",
+      "source_path": "Bebidas > Bodega > Licores > Vodka",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.ginebra_vodka",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020210",
+      "source_path": "Bebidas > Bodega > Licores > Whisky",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.ron_whisky",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020205",
+      "source_path": "Bebidas > Bodega > Licores > Otros licores",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020211",
+      "source_path": "Bebidas > Bodega > Licores > Combinados",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "61020301",
+      "source_path": "Bebidas > Bodega > Sangrías y tintos de verano > Sangría",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.tinto_verano"
+      ]
+    },
+    {
+      "source_id": "61020302",
+      "source_path": "Bebidas > Bodega > Sangrías y tintos de verano > Tintos de verano",
+      "master_id": "bebidas.otras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas.otras",
+        "alcohol.tinto_verano"
+      ]
+    },
+    {
+      "source_id": "61020401",
+      "source_path": "Bebidas > Bodega > Vermouth y aperitivos > Aperitivos",
+      "master_id": "alcohol.vermouth",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vermouth",
+        "aperitivos",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61020403",
+      "source_path": "Bebidas > Bodega > Vermouth y aperitivos > Vermouth",
+      "master_id": "alcohol.vermouth",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vermouth",
+        "aperitivos",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61020501",
+      "source_path": "Bebidas > Bodega > Vino blanco > D.O. Alicante",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020502",
+      "source_path": "Bebidas > Bodega > Vino blanco > D.O. Rias Baixas",
+      "master_id": "alcohol.vino_blanco",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020503",
+      "source_path": "Bebidas > Bodega > Vino blanco > D.O. Rioja",
+      "master_id": "alcohol.vino_blanco",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol",
+        "alcohol.vino_tinto"
+      ]
+    },
+    {
+      "source_id": "61020504",
+      "source_path": "Bebidas > Bodega > Vino blanco > D.O. Rueda",
+      "master_id": "alcohol.vino_blanco",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020505",
+      "source_path": "Bebidas > Bodega > Vino blanco > D.O. Valencia",
+      "master_id": "alcohol.vino_blanco",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020507",
+      "source_path": "Bebidas > Bodega > Vino blanco > Vino blanco de mesa",
+      "master_id": "alcohol.vino_blanco",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020508",
+      "source_path": "Bebidas > Bodega > Vino blanco > Vinos blancos internacionales",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020506",
+      "source_path": "Bebidas > Bodega > Vino blanco > Otras D.O.",
+      "master_id": "alcohol.vino_blanco",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_blanco",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "610206",
+      "source_path": "Bebidas > Bodega > Vino rosado",
+      "master_id": "alcohol.vino_rosado",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_rosado",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020701",
+      "source_path": "Bebidas > Bodega > Vino tinto > D.O. Alicante",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020702",
+      "source_path": "Bebidas > Bodega > Vino tinto > D.O. La Mancha",
+      "master_id": "alcohol.vino_tinto",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020703",
+      "source_path": "Bebidas > Bodega > Vino tinto > D.O. Ribera del Duero",
+      "master_id": "alcohol.vino_tinto",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020704",
+      "source_path": "Bebidas > Bodega > Vino tinto > D.O. Rioja",
+      "master_id": "alcohol.vino_tinto",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020705",
+      "source_path": "Bebidas > Bodega > Vino tinto > D.O. Valdepeñas",
+      "master_id": "alcohol.vino_tinto",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020706",
+      "source_path": "Bebidas > Bodega > Vino tinto > D.O. Valencia",
+      "master_id": "alcohol.vino_tinto",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020708",
+      "source_path": "Bebidas > Bodega > Vino tinto > Vino tinto de mesa",
+      "master_id": "alcohol.vino_tinto",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020709",
+      "source_path": "Bebidas > Bodega > Vino tinto > Vinos Tintos Internacionales",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61020707",
+      "source_path": "Bebidas > Bodega > Vino tinto > Otras D.O.",
+      "master_id": "alcohol.vino_tinto",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.vino_tinto",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "610208",
+      "source_path": "Bebidas > Bodega > Vinos finos y dulces",
+      "master_id": "dulces",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030801",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Cider",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030802",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Combinado de cervezas",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030803",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Especiales",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "aceites",
+        "bebidas.otras",
+        "alcohol",
+        "especial"
+      ]
+    },
+    {
+      "source_id": "61030804",
+      "source_path": "Bebidas > Cervezas > Con alcohol > IPA y artesana",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030805",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Importación",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030806",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Sabor limón",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "frutas.citricos",
+        "bebidas.limon",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030807",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Negra",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030808",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Rubia botella",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030809",
+      "source_path": "Bebidas > Cervezas > Con alcohol > Rubia lata",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "610303",
+      "source_path": "Bebidas > Cervezas > Botellín pack",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "610305",
+      "source_path": "Bebidas > Cervezas > Internacionales",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "610306",
+      "source_path": "Bebidas > Cervezas > Lata",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030701",
+      "source_path": "Bebidas > Cervezas > Sin alcohol > 0,0",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "alcohol.cervezas_sin",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030702",
+      "source_path": "Bebidas > Cervezas > Sin alcohol > 0,0 tostada",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "alcohol.cervezas_sin",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030703",
+      "source_path": "Bebidas > Cervezas > Sin alcohol > Baja graduación",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "alcohol.cervezas_sin",
+        "bebidas.otras",
+        "alcohol"
+      ]
+    },
+    {
+      "source_id": "61030704",
+      "source_path": "Bebidas > Cervezas > Sin alcohol > Sabor limón",
+      "master_id": "alcohol.cervezas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "alcohol.cervezas",
+        "alcohol.cervezas_sin",
+        "frutas.citricos",
+        "bebidas.limon",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "6105",
+      "source_path": "Bebidas > Gaseosas y sodas",
+      "master_id": "bebidas.gaseosa",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.gaseosa",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610601",
+      "source_path": "Bebidas > Isotónicas y energéticas > Energéticas",
+      "master_id": "bebidas.tonica",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.tonica",
+        "bebidas.isotonicas",
+        "bebidas.energeticas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610602",
+      "source_path": "Bebidas > Isotónicas y energéticas > Isotónicas",
+      "master_id": "bebidas.tonica",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.tonica",
+        "bebidas.isotonicas",
+        "bebidas.energeticas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610701",
+      "source_path": "Bebidas > Refrescos > Bitter",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61070201",
+      "source_path": "Bebidas > Refrescos > Cola > Cola light",
+      "master_id": "bebidas.cola",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.cola",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61070202",
+      "source_path": "Bebidas > Refrescos > Cola > Cola normal",
+      "master_id": "bebidas.cola",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.cola",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61070203",
+      "source_path": "Bebidas > Refrescos > Cola > Cola sin cafeína",
+      "master_id": "bebidas.cola",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.cola",
+        "cafe",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610703",
+      "source_path": "Bebidas > Refrescos > Lima-Limón",
+      "master_id": "frutas.citricos",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "frutas.citricos",
+        "bebidas",
+        "bebidas.limon",
+        "bebidas.otras",
+        "higiene.manicura"
+      ]
+    },
+    {
+      "source_id": "610704",
+      "source_path": "Bebidas > Refrescos > Limón",
+      "master_id": "frutas.citricos",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "frutas.citricos",
+        "bebidas",
+        "bebidas.limon",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610705",
+      "source_path": "Bebidas > Refrescos > Naranja",
+      "master_id": "bebidas.naranja",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.naranja",
+        "frutas.citricos",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610707",
+      "source_path": "Bebidas > Refrescos > Té",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610708",
+      "source_path": "Bebidas > Refrescos > Tónicas",
+      "master_id": "bebidas.tonica",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.tonica",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610706",
+      "source_path": "Bebidas > Refrescos > Otros refrescos",
+      "master_id": "bebidas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610801",
+      "source_path": "Bebidas > Zumos y néctares > Fruta + leche",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "bebidas.zumos",
+        "frutas",
+        "lacteos",
+        "bebidas"
+      ]
+    },
+    {
+      "source_id": "610802",
+      "source_path": "Bebidas > Zumos y néctares > Mosto",
+      "master_id": "bebidas.zumos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.zumos",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61080301",
+      "source_path": "Bebidas > Zumos y néctares > Néctares  > Con azúcar",
+      "master_id": "bebidas.zumos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.zumos",
+        "dulces",
+        "dulces.azucar",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61080302",
+      "source_path": "Bebidas > Zumos y néctares > Néctares  > Sin azúcar",
+      "master_id": "bebidas.zumos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.zumos",
+        "dulces",
+        "dulces.azucar",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61080502",
+      "source_path": "Bebidas > Zumos y néctares > Zumos no refrigerados > Concentrado",
+      "master_id": "bebidas.zumos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.zumos",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "61080501",
+      "source_path": "Bebidas > Zumos y néctares > Zumos no refrigerados > Exprimido",
+      "master_id": "bebidas.zumos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.zumos",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "610806",
+      "source_path": "Bebidas > Zumos y néctares > Zumos refrigerados y smoothies",
+      "master_id": "bebidas.zumos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.zumos",
+        "bebidas",
+        "bebidas.otras"
+      ]
+    },
+    {
+      "source_id": "6201",
+      "source_path": "Congelados > Carne",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "carnes"
+      ]
+    },
+    {
+      "source_id": "620201",
+      "source_path": "Congelados > Helados > Barras de helado",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "panaderia.pan_fresco",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620202",
+      "source_path": "Congelados > Helados > Bombones",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "dulces.chocolates",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620203",
+      "source_path": "Congelados > Helados > Conos",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620204",
+      "source_path": "Congelados > Helados > De hielo",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620205",
+      "source_path": "Congelados > Helados > Granizados",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620207",
+      "source_path": "Congelados > Helados > Sandwich",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "preparados.sandwiches",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620208",
+      "source_path": "Congelados > Helados > Sin azúcar",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "dulces",
+        "dulces.azucar",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620209",
+      "source_path": "Congelados > Helados > Tarrinas",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620210",
+      "source_path": "Congelados > Helados > Tartas",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "panaderia.tartas",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "620206",
+      "source_path": "Congelados > Helados > Otros helados",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "6203",
+      "source_path": "Congelados > Hielo",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.helados"
+      ]
+    },
+    {
+      "source_id": "6204",
+      "source_path": "Congelados > Pan y repostería",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "congelados"
+      ]
+    },
+    {
+      "source_id": "6205",
+      "source_path": "Congelados > Pescado y marisco preparado",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.pescado",
+        "pescados",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "6210",
+      "source_path": "Congelados > Pescado y marisco sin preparar",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "congelados.pescado",
+        "pescados"
+      ]
+    },
+    {
+      "source_id": "620601",
+      "source_path": "Congelados > Platos preparados > Arroz",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "congelados",
+        "despensa",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "620602",
+      "source_path": "Congelados > Platos preparados > Carne y pescado",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "carnes",
+        "pescados",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "620603",
+      "source_path": "Congelados > Platos preparados > Croquetas",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "preparados",
+        "congelados.croquetas"
+      ]
+    },
+    {
+      "source_id": "620604",
+      "source_path": "Congelados > Platos preparados > Empanadillas y rollos de primavera",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "620607",
+      "source_path": "Congelados > Platos preparados > Pasta",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "despensa",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "620608",
+      "source_path": "Congelados > Platos preparados > Pizzas",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "620609",
+      "source_path": "Congelados > Platos preparados > Verduras",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "verduras",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "620801",
+      "source_path": "Congelados > Fruta y verdura > Ensaladillas y menestras",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "frutas",
+        "verduras",
+        "verduras.congeladas"
+      ]
+    },
+    {
+      "source_id": "620803",
+      "source_path": "Congelados > Fruta y verdura > Patatas",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "frutas",
+        "verduras",
+        "verduras.patatas_zanahorias"
+      ]
+    },
+    {
+      "source_id": "620804",
+      "source_path": "Congelados > Fruta y verdura > Verdura",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "frutas",
+        "verduras"
+      ]
+    },
+    {
+      "source_id": "620802",
+      "source_path": "Congelados > Fruta y verdura > Otros Congelados",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "frutas",
+        "verduras"
+      ]
+    },
+    {
+      "source_id": "620805",
+      "source_path": "Congelados > Fruta y verdura > Fruta ",
+      "master_id": "congelados",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "congelados",
+        "frutas",
+        "verduras"
+      ]
+    },
+    {
+      "source_id": "660101",
+      "source_path": "Limpieza y Hogar > Accesorios calzado > Limpieza de calzado",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.calzado"
+      ]
+    },
+    {
+      "source_id": "660201",
+      "source_path": "Limpieza y Hogar > Accesorios y utensilios limpieza > Bayetas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.utensilios"
+      ]
+    },
+    {
+      "source_id": "660202",
+      "source_path": "Limpieza y Hogar > Accesorios y utensilios limpieza > Escobas, fregonas y mopas ",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.utensilios"
+      ]
+    },
+    {
+      "source_id": "660203",
+      "source_path": "Limpieza y Hogar > Accesorios y utensilios limpieza > Estropajos",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660204",
+      "source_path": "Limpieza y Hogar > Accesorios y utensilios limpieza > Guantes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660206",
+      "source_path": "Limpieza y Hogar > Accesorios y utensilios limpieza > Palos, cepillos y recogedores ",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660205",
+      "source_path": "Limpieza y Hogar > Accesorios y utensilios limpieza > Otros utensilios limpieza",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660301",
+      "source_path": "Limpieza y Hogar > Ambientadores > Absorbeolores y antihumedad",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.ambientadores"
+      ]
+    },
+    {
+      "source_id": "660302",
+      "source_path": "Limpieza y Hogar > Ambientadores > Aerosol spray y pistola",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.ambientadores"
+      ]
+    },
+    {
+      "source_id": "660303",
+      "source_path": "Limpieza y Hogar > Ambientadores > Decorativos y otros",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.ambientadores"
+      ]
+    },
+    {
+      "source_id": "660304",
+      "source_path": "Limpieza y Hogar > Ambientadores > Electricos y automáticos",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.ambientadores"
+      ]
+    },
+    {
+      "source_id": "660401",
+      "source_path": "Limpieza y Hogar > Bazar > Bolsas de compra",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660402",
+      "source_path": "Limpieza y Hogar > Bazar > Bricolaje",
+      "master_id": "bebidas.cola",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebidas.cola",
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660405",
+      "source_path": "Limpieza y Hogar > Bazar > Menaje",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje"
+      ]
+    },
+    {
+      "source_id": "660407",
+      "source_path": "Limpieza y Hogar > Bazar > Pinzas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660502",
+      "source_path": "Limpieza y Hogar > Celulosas > Papel cocina",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "660503",
+      "source_path": "Limpieza y Hogar > Celulosas > Papel higiénico",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.papel"
+      ]
+    },
+    {
+      "source_id": "660504",
+      "source_path": "Limpieza y Hogar > Celulosas > Servilletas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.papel"
+      ]
+    },
+    {
+      "source_id": "660601",
+      "source_path": "Limpieza y Hogar > Cuidado ropa y complementos > Activador y antical lavadora",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "660602",
+      "source_path": "Limpieza y Hogar > Cuidado ropa y complementos > Lejía ropa",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.lejia",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "660603",
+      "source_path": "Limpieza y Hogar > Cuidado ropa y complementos > Productos planchado",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "660604",
+      "source_path": "Limpieza y Hogar > Cuidado ropa y complementos > Quitamanchas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "660701",
+      "source_path": "Limpieza y Hogar > Detergentes > Lavado a mano",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.ropa"
+      ]
+    },
+    {
+      "source_id": "660702",
+      "source_path": "Limpieza y Hogar > Detergentes > Máquina líquido",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.ropa"
+      ]
+    },
+    {
+      "source_id": "660703",
+      "source_path": "Limpieza y Hogar > Detergentes > Máquina monodosis",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.ropa"
+      ]
+    },
+    {
+      "source_id": "660704",
+      "source_path": "Limpieza y Hogar > Detergentes > Máquina polvo",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.ropa"
+      ]
+    },
+    {
+      "source_id": "660705",
+      "source_path": "Limpieza y Hogar > Detergentes > Prendas delicadas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.ropa"
+      ]
+    },
+    {
+      "source_id": "660801",
+      "source_path": "Limpieza y Hogar > Insecticidas > Antipolillas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.insecticidas"
+      ]
+    },
+    {
+      "source_id": "660802",
+      "source_path": "Limpieza y Hogar > Insecticidas > Cucarachicidas y anti hormigas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.insecticidas"
+      ]
+    },
+    {
+      "source_id": "660803",
+      "source_path": "Limpieza y Hogar > Insecticidas > Electricos",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.insecticidas"
+      ]
+    },
+    {
+      "source_id": "660805",
+      "source_path": "Limpieza y Hogar > Insecticidas > Voladores",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.insecticidas"
+      ]
+    },
+    {
+      "source_id": "660804",
+      "source_path": "Limpieza y Hogar > Insecticidas > Otros insecticidas y repelentes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.insecticidas"
+      ]
+    },
+    {
+      "source_id": "660901",
+      "source_path": "Limpieza y Hogar > Lavavajillas > A mano",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.lavavajillas"
+      ]
+    },
+    {
+      "source_id": "660902",
+      "source_path": "Limpieza y Hogar > Lavavajillas > A máquina",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.lavavajillas"
+      ]
+    },
+    {
+      "source_id": "660903",
+      "source_path": "Limpieza y Hogar > Lavavajillas > Aditivos lavavajillas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.lavavajillas"
+      ]
+    },
+    {
+      "source_id": "660904",
+      "source_path": "Limpieza y Hogar > Lavavajillas > Sal lavavajillas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.lavavajillas"
+      ]
+    },
+    {
+      "source_id": "661001",
+      "source_path": "Limpieza y Hogar > Lejias y desinfectantes > Amoníaco y salfumán",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.lejia"
+      ]
+    },
+    {
+      "source_id": "661002",
+      "source_path": "Limpieza y Hogar > Lejias y desinfectantes > Lejías",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.lejia"
+      ]
+    },
+    {
+      "source_id": "661004",
+      "source_path": "Limpieza y Hogar > Lejias y desinfectantes > Tratamiento piscinas",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.lejia"
+      ]
+    },
+    {
+      "source_id": "661003",
+      "source_path": "Limpieza y Hogar > Lejias y desinfectantes > Otros desinfectantes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.lejia"
+      ]
+    },
+    {
+      "source_id": "661101",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Antical",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661102",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Desatascador limpia tuberías",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661103",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Fregasuelos",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661104",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Limpia baños",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661105",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Limpia cristales",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661106",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Limpia hogar",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661107",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Limpia muebles",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661108",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Limpia vitrocerámicas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.cocina",
+        "higiene.depilacion"
+      ]
+    },
+    {
+      "source_id": "661110",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Quitagrasas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661109",
+      "source_path": "Limpieza y Hogar > Limpiadores del hogar > Otros limpiadores",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza"
+      ]
+    },
+    {
+      "source_id": "661201",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Bolsas basura",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661212",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Celebraciones",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661202",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Cubiertos, vajilla y mantel ",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661203",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Encendedores y carbón",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661204",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Film transparente",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.menaje",
+        "conservas",
+        "limpieza.film"
+      ]
+    },
+    {
+      "source_id": "661205",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Filtro café",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas",
+        "cafe"
+      ]
+    },
+    {
+      "source_id": "661206",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Herméticos y moldes",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661208",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Palillos",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661209",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Papel aluminio",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas",
+        "limpieza.film"
+      ]
+    },
+    {
+      "source_id": "661210",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Papel horno",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661211",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Velas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "panaderia.velas",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "661207",
+      "source_path": "Limpieza y Hogar > Menaje y conservación de alimentos > Otras bolsas",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "limpieza",
+        "limpieza.menaje",
+        "conservas"
+      ]
+    },
+    {
+      "source_id": "6613",
+      "source_path": "Limpieza y Hogar > Suavizantes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza",
+        "limpieza.ropa"
+      ]
+    },
+    {
+      "source_id": "630101",
+      "source_path": "Cuidado personal > Accesorios y complementos > Accesorios cabello",
+      "master_id": "higiene.complementos",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "630103",
+      "source_path": "Cuidado personal > Accesorios y complementos > Cepillos y peines",
+      "master_id": "higiene.complementos",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "630104",
+      "source_path": "Cuidado personal > Accesorios y complementos > Esponjas y neceseres",
+      "master_id": "higiene.gel",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene.gel",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "630106",
+      "source_path": "Cuidado personal > Accesorios y complementos > Pinzas depilatorias",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "630105",
+      "source_path": "Cuidado personal > Accesorios y complementos > Otros accesorios y complementos",
+      "master_id": "higiene.complementos",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "630201",
+      "source_path": "Cuidado personal > Afeitado > After shave",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "higiene.afeitado"
+      ]
+    },
+    {
+      "source_id": "630202",
+      "source_path": "Cuidado personal > Afeitado > Espuma de afeitar",
+      "master_id": "higiene.afeitado",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.afeitado"
+      ]
+    },
+    {
+      "source_id": "630203",
+      "source_path": "Cuidado personal > Afeitado > Maquinillas de afeitar",
+      "master_id": "higiene.afeitado",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.afeitado"
+      ]
+    },
+    {
+      "source_id": "630205",
+      "source_path": "Cuidado personal > Afeitado > Recambios maquinilla de afeitar",
+      "master_id": "higiene.afeitado",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.afeitado"
+      ]
+    },
+    {
+      "source_id": "630204",
+      "source_path": "Cuidado personal > Afeitado > Otros afeitado",
+      "master_id": "higiene.afeitado",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.afeitado"
+      ]
+    },
+    {
+      "source_id": "630301",
+      "source_path": "Cuidado personal > Celulosas > Pañuelos",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "630302",
+      "source_path": "Cuidado personal > Celulosas > Toallitas",
+      "master_id": "bebe.panales",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "bebe.panales"
+      ]
+    },
+    {
+      "source_id": "630401",
+      "source_path": "Cuidado personal > Colonias y perfumes > Femenina",
+      "master_id": "higiene.colonias",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.colonias"
+      ]
+    },
+    {
+      "source_id": "630402",
+      "source_path": "Cuidado personal > Colonias y perfumes > Masculino",
+      "master_id": "higiene.colonias",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.colonias"
+      ]
+    },
+    {
+      "source_id": "630403",
+      "source_path": "Cuidado personal > Colonias y perfumes > Familiares",
+      "master_id": "higiene.colonias",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.colonias"
+      ]
+    },
+    {
+      "source_id": "630404",
+      "source_path": "Cuidado personal > Colonias y perfumes > Infantiles",
+      "master_id": "higiene.colonias",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.colonias",
+        "bebe"
+      ]
+    },
+    {
+      "source_id": "630501",
+      "source_path": "Cuidado personal > Cosmética decorativa > Facial",
+      "master_id": "maquillaje",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "maquillaje"
+      ]
+    },
+    {
+      "source_id": "630602",
+      "source_path": "Cuidado personal > Cuidado corporal > Crema y aceite cuerpo",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "aceites",
+        "conservas",
+        "conservas.cremas_caldos",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "630701",
+      "source_path": "Cuidado personal > Cuidado e higiene facial > Hidratación",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "630702",
+      "source_path": "Cuidado personal > Cuidado e higiene facial > Limpieza y desmaquilladores",
+      "master_id": "limpieza",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza",
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "630703",
+      "source_path": "Cuidado personal > Cuidado e higiene facial > Otros cuidado facial",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "630704",
+      "source_path": "Cuidado personal > Cuidado e higiene facial > Tratamiento",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "630801",
+      "source_path": "Cuidado personal > Cuidado manos y uñas > Cremas manos",
+      "master_id": "conservas",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "conservas",
+        "conservas.cremas_caldos",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "630802",
+      "source_path": "Cuidado personal > Cuidado manos y uñas > Quitaesmaltes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "higiene.unas"
+      ]
+    },
+    {
+      "source_id": "6309",
+      "source_path": "Cuidado personal > Cuidado pies",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "631001",
+      "source_path": "Cuidado personal > Depilación > Cera",
+      "master_id": "higiene.depilacion",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.depilacion",
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "631002",
+      "source_path": "Cuidado personal > Depilación > Crema, gel y spray ",
+      "master_id": "higiene.depilacion",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.depilacion",
+        "conservas",
+        "conservas.cremas_caldos",
+        "alcohol.licores",
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "631003",
+      "source_path": "Cuidado personal > Depilación > Otros depilación",
+      "master_id": "higiene.depilacion",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.depilacion",
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "631101",
+      "source_path": "Cuidado personal > Desodorante > Barra y crema",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "panaderia.pan_fresco",
+        "conservas",
+        "conservas.cremas_caldos",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "631102",
+      "source_path": "Cuidado personal > Desodorante > Roll-on",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "higiene.desodorante"
+      ]
+    },
+    {
+      "source_id": "631103",
+      "source_path": "Cuidado personal > Desodorante > Spray",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "higiene.desodorante"
+      ]
+    },
+    {
+      "source_id": "6312",
+      "source_path": "Cuidado personal > Gel baño",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "631301",
+      "source_path": "Cuidado personal > Higiene bucal > Cepillos de dientes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "631302",
+      "source_path": "Cuidado personal > Higiene bucal > Colutorio e hilo dental",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "631303",
+      "source_path": "Cuidado personal > Higiene bucal > Dentríficos",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "631401",
+      "source_path": "Cuidado personal > Higiene íntima > Aseo íntimo",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene",
+        "higiene.intimo"
+      ]
+    },
+    {
+      "source_id": "631402",
+      "source_path": "Cuidado personal > Higiene íntima > Compresas",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene",
+        "higiene.intimo"
+      ]
+    },
+    {
+      "source_id": "631403",
+      "source_path": "Cuidado personal > Higiene íntima > Pañales para adulto",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene",
+        "higiene.intimo",
+        "bebe.panales"
+      ]
+    },
+    {
+      "source_id": "631404",
+      "source_path": "Cuidado personal > Higiene íntima > Protegeslips",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "higiene",
+        "higiene.intimo"
+      ]
+    },
+    {
+      "source_id": "631405",
+      "source_path": "Cuidado personal > Higiene íntima > Tampones",
+      "master_id": "higiene",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "higiene",
+        "higiene.intimo"
+      ]
+    },
+    {
+      "source_id": "6315",
+      "source_path": "Cuidado personal > Jabón de manos",
+      "master_id": "higiene.jabon_manos",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.jabon_manos"
+      ]
+    },
+    {
+      "source_id": "631601",
+      "source_path": "Cuidado personal > Parafarmacia > Botiquín",
+      "master_id": "higiene.parafarmacia",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.parafarmacia"
+      ]
+    },
+    {
+      "source_id": "631602",
+      "source_path": "Cuidado personal > Parafarmacia > Preservativos",
+      "master_id": "higiene.parafarmacia",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.parafarmacia"
+      ]
+    },
+    {
+      "source_id": "631701",
+      "source_path": "Cuidado personal > Productos capilares > Acondicionadores y suavizantes",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "limpieza.ropa",
+        "limpieza.utiles",
+        "higiene.acondicionador"
+      ]
+    },
+    {
+      "source_id": "63170301",
+      "source_path": "Cuidado personal > Productos capilares > Champú > Champú",
+      "master_id": "higiene.champu",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.champu",
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170302",
+      "source_path": "Cuidado personal > Productos capilares > Champú > Champú de tratamiento",
+      "master_id": "higiene.champu",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.champu",
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170303",
+      "source_path": "Cuidado personal > Productos capilares > Champú > Sérum y Otros",
+      "master_id": "higiene.champu",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.champu",
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170401",
+      "source_path": "Cuidado personal > Productos capilares > Coloración > Coloración color caoba",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170402",
+      "source_path": "Cuidado personal > Productos capilares > Coloración > Coloración color castaño",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170403",
+      "source_path": "Cuidado personal > Productos capilares > Coloración > Coloración color moreno",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170404",
+      "source_path": "Cuidado personal > Productos capilares > Coloración > Coloración color rubio",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170405",
+      "source_path": "Cuidado personal > Productos capilares > Coloración > Retoca raíces",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170406",
+      "source_path": "Cuidado personal > Productos capilares > Coloración > Accesorios",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170201",
+      "source_path": "Cuidado personal > Productos capilares > Fijación capilar > Espumas y lacas",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "63170202",
+      "source_path": "Cuidado personal > Productos capilares > Fijación capilar > Gomina y cera",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles",
+        "higiene.fijador",
+        "higiene.depilacion"
+      ]
+    },
+    {
+      "source_id": "63170203",
+      "source_path": "Cuidado personal > Productos capilares > Fijación capilar > Otros fijación capilar",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "631705",
+      "source_path": "Cuidado personal > Productos capilares > Mascarilla",
+      "master_id": "limpieza.utiles",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "limpieza.utiles"
+      ]
+    },
+    {
+      "source_id": "631803",
+      "source_path": "Cuidado personal > Productos solares > Cremas, leches y sprays ",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "lacteos",
+        "conservas",
+        "conservas.cremas_caldos",
+        "alcohol.licores"
+      ]
+    },
+    {
+      "source_id": "631804",
+      "source_path": "Cuidado personal > Productos solares > Otros productos solares",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "600105",
+      "source_path": "Bebé > Alimentacion infantil > Complementos",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "higiene.complementos"
+      ]
+    },
+    {
+      "source_id": "600101",
+      "source_path": "Bebé > Alimentacion infantil > Leche infantil",
+      "master_id": "lacteos.leche",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "lacteos.leche",
+        "lacteos.leche_infantil",
+        "bebe",
+        "lacteos"
+      ]
+    },
+    {
+      "source_id": "600102",
+      "source_path": "Bebé > Alimentacion infantil > Papillas y galletas",
+      "master_id": "galletas.galletas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "galletas.galletas",
+        "bebe",
+        "bebe.papilla",
+        "galletas"
+      ]
+    },
+    {
+      "source_id": "60010301",
+      "source_path": "Bebé > Alimentacion infantil > Potitos y platos > Carne",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "carnes",
+        "bebe.potitos"
+      ]
+    },
+    {
+      "source_id": "60010302",
+      "source_path": "Bebé > Alimentacion infantil > Potitos y platos > Frutas y postres",
+      "master_id": "frutas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "frutas",
+        "bebe",
+        "yogures",
+        "bebe.potitos"
+      ]
+    },
+    {
+      "source_id": "60010303",
+      "source_path": "Bebé > Alimentacion infantil > Potitos y platos > Pescado",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "pescados",
+        "bebe.potitos"
+      ]
+    },
+    {
+      "source_id": "60010304",
+      "source_path": "Bebé > Alimentacion infantil > Potitos y platos > Verduras",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "verduras",
+        "bebe.potitos"
+      ]
+    },
+    {
+      "source_id": "600104",
+      "source_path": "Bebé > Alimentacion infantil > Pouches y yogures",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "yogures"
+      ]
+    },
+    {
+      "source_id": "600201",
+      "source_path": "Bebé > Higiene > Aceite, crema y colonia ",
+      "master_id": "cafe.te",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "cafe.te",
+        "bebe",
+        "aceites",
+        "conservas",
+        "conservas.cremas_caldos"
+      ]
+    },
+    {
+      "source_id": "600202",
+      "source_path": "Bebé > Higiene > Champú y jabón",
+      "master_id": "higiene.champu",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "higiene.champu",
+        "bebe",
+        "higiene"
+      ]
+    },
+    {
+      "source_id": "600301",
+      "source_path": "Bebé > Pañales > Talla de 0 A 3",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "bebe.panales"
+      ]
+    },
+    {
+      "source_id": "600302",
+      "source_path": "Bebé > Pañales > Talla de 4 A XL",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "bebe.panales"
+      ]
+    },
+    {
+      "source_id": "6004",
+      "source_path": "Bebé > Puericultura",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe"
+      ]
+    },
+    {
+      "source_id": "6005",
+      "source_path": "Bebé > Toallitas",
+      "master_id": "bebe",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "bebe",
+        "bebe.panales"
+      ]
+    },
+    {
+      "source_id": "6701",
+      "source_path": "Mascotas > Arena y accesorios",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas"
+      ]
+    },
+    {
+      "source_id": "670201",
+      "source_path": "Mascotas > Gatos > Alimentación húmeda",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas",
+        "mascotas.gatos"
+      ]
+    },
+    {
+      "source_id": "670202",
+      "source_path": "Mascotas > Gatos > Alimentación seca",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas",
+        "mascotas.gatos"
+      ]
+    },
+    {
+      "source_id": "670203",
+      "source_path": "Mascotas > Gatos > Snacks",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas",
+        "mascotas.gatos",
+        "aperitivos.patatas"
+      ]
+    },
+    {
+      "source_id": "670401",
+      "source_path": "Mascotas > Perros > Alimentación húmeda",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas",
+        "mascotas.perros"
+      ]
+    },
+    {
+      "source_id": "670402",
+      "source_path": "Mascotas > Perros > Alimentación seca",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas",
+        "mascotas.perros"
+      ]
+    },
+    {
+      "source_id": "670403",
+      "source_path": "Mascotas > Perros > Snacks",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas",
+        "mascotas.perros",
+        "aperitivos.patatas"
+      ]
+    },
+    {
+      "source_id": "6703",
+      "source_path": "Mascotas > Otras mascotas",
+      "master_id": "mascotas",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "mascotas"
+      ]
+    },
+    {
+      "source_id": "6801",
+      "source_path": "Productos navideños > Especialidades",
+      "master_id": "aceites",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "aceites",
+        "especial"
+      ]
+    },
+    {
+      "source_id": "6803",
+      "source_path": "Productos navideños > Mazapanes",
+      "master_id": "dulces.navidad",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces.navidad"
+      ]
+    },
+    {
+      "source_id": "6805",
+      "source_path": "Productos navideños > Panettone",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "6806",
+      "source_path": "Productos navideños > Polvorones",
+      "master_id": "dulces.navidad",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces.navidad"
+      ]
+    },
+    {
+      "source_id": "6807",
+      "source_path": "Productos navideños > Turrones",
+      "master_id": "dulces.navidad",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "dulces.navidad"
+      ]
+    },
+    {
+      "source_id": "6804",
+      "source_path": "Productos navideños > Otros",
+      "status": "pending",
+      "confidence": 0.0,
+      "suggestions": []
+    },
+    {
+      "source_id": "690101",
+      "source_path": "Platos preparados > No refrigerados > Carne",
+      "master_id": "carnes",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "carnes",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690102",
+      "source_path": "Platos preparados > No refrigerados > Legumbres y hortalizas",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "despensa",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690103",
+      "source_path": "Platos preparados > No refrigerados > Pasta y arroz",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690201",
+      "source_path": "Platos preparados > Refrigerados > Gazpacho y salmorejo",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados",
+        "preparados.gazpacho"
+      ]
+    },
+    {
+      "source_id": "690202",
+      "source_path": "Platos preparados > Refrigerados > Carne",
+      "master_id": "carnes",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "carnes",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690203",
+      "source_path": "Platos preparados > Refrigerados > Ensaladilla",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690204",
+      "source_path": "Platos preparados > Refrigerados > Hummus y otros",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados",
+        "preparados.hummus"
+      ]
+    },
+    {
+      "source_id": "690205",
+      "source_path": "Platos preparados > Refrigerados > Pasta",
+      "master_id": "despensa",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "despensa",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690206",
+      "source_path": "Platos preparados > Refrigerados > Arroz",
+      "master_id": "despensa.arroz",
+      "status": "auto",
+      "confidence": 0.8,
+      "suggestions": [
+        "despensa.arroz",
+        "despensa",
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690207",
+      "source_path": "Platos preparados > Refrigerados > Étnica",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690209",
+      "source_path": "Platos preparados > Refrigerados > Pizzas",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690210",
+      "source_path": "Platos preparados > Refrigerados > Bases",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados"
+      ]
+    },
+    {
+      "source_id": "690211",
+      "source_path": "Platos preparados > Refrigerados > Tortilla y croqueta",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados",
+        "preparados.tortillas",
+        "congelados.croquetas"
+      ]
+    },
+    {
+      "source_id": "690212",
+      "source_path": "Platos preparados > Refrigerados > Sandwiches y flautas",
+      "master_id": "preparados",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "preparados",
+        "preparados.sandwiches"
+      ]
+    },
+    {
+      "source_id": "690213",
+      "source_path": "Platos preparados > Refrigerados > Verdura",
+      "master_id": "verduras",
+      "status": "auto",
+      "confidence": 0.7,
+      "suggestions": [
+        "verduras",
+        "preparados"
+      ]
+    }
+  ]
+}

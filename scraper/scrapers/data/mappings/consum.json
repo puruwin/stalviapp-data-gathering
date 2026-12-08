@@ -1,7 +1,7 @@
 {
   "market": "consum",
   "version": "1.0",
-  "updated_at": "2026-10-20T16:51:27.269219",
+  "updated_at": "2026-12-04T11:47:40.089847",
   "mappings": [
     {
       "source_id": "2076",
@@ -4114,6 +4114,42 @@
     {
       "source_id": "1509",
       "source_path": "Bazar > Velas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "4109",
+      "source_path": "Frescos > Verduras > Verduras de temporada",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "5302",
+      "source_path": "Horno > Roscones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "2612",
+      "source_path": "Cuidado personal > Cuidado del cabello > Lociones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "5303",
+      "source_path": "Bazar > Prepara la Navidad",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "1497",
+      "source_path": "Bazar > Promocionales > Pequeño electrodoméstico",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "4540",
+      "source_path": "Bazar > Libros",
       "status": "pending",
       "suggestions": []
     }

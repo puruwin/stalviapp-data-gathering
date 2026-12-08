@@ -1,0 +1,1597 @@
+{
+  "market": "dia",
+  "version": "1.0",
+  "updated_at": "2026-12-05T20:32:12.061624",
+  "mappings": [
+    {
+      "source_id": "L2033",
+      "source_path": "Frutas > Plátanos y uvas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2032",
+      "source_path": "Frutas > Manzanas y peras",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2196",
+      "source_path": "Frutas > Naranjas, mandarinas y limones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2267",
+      "source_path": "Frutas > Melón y sandía",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2039",
+      "source_path": "Frutas > Frutas tropicales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2038",
+      "source_path": "Frutas > Frutos rojos y del bosque",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2268",
+      "source_path": "Frutas > Frutas congeladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2027",
+      "source_path": "Verduras > Lechugas y hojas verdes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2030",
+      "source_path": "Verduras > Ensaladas preparadas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2023",
+      "source_path": "Verduras > Tomates, pimientos y pepinos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2022",
+      "source_path": "Verduras > Ajos, cebollas y puerros",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2181",
+      "source_path": "Verduras > Calabacín, calabaza y berenjena",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2028",
+      "source_path": "Verduras > Patatas y zanahorias",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2024",
+      "source_path": "Verduras > Brócoli, coliflor y judías verdes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2029",
+      "source_path": "Verduras > Setas y champiñones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2031",
+      "source_path": "Verduras > Hierbas aromáticas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2025",
+      "source_path": "Verduras > Verduras congeladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2026",
+      "source_path": "Verduras > Conservas de verduras",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2202",
+      "source_path": "Carnes > Pollo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2013",
+      "source_path": "Carnes > Vacuno",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2014",
+      "source_path": "Carnes > Cerdo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2015",
+      "source_path": "Carnes > Pavo y conejo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2017",
+      "source_path": "Carnes > Hamburguesas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2265",
+      "source_path": "Carnes > Empanados y elaborados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2266",
+      "source_path": "Carnes > Arreglos y despieces",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2019",
+      "source_path": "Pescados y mariscos > Fresco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2249",
+      "source_path": "Pescados y mariscos > Congelado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2251",
+      "source_path": "Pescados y mariscos > Rebozado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2253",
+      "source_path": "Pescados y mariscos > Marisco, gamba y calamar",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2020",
+      "source_path": "Pescados y mariscos > Ahumado y salazón",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2021",
+      "source_path": "Pescados y mariscos > Surimi y elaborados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2001",
+      "source_path": "Charcutería > Jamón cocido",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2342",
+      "source_path": "Charcutería > Pavo y pollo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2004",
+      "source_path": "Charcutería > Jamón serrano",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2005",
+      "source_path": "Charcutería > Lomo y chorizo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2343",
+      "source_path": "Charcutería > Fuet y salchichón",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2259",
+      "source_path": "Charcutería > Chopped y mortadela",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2206",
+      "source_path": "Charcutería > Salchichas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2344",
+      "source_path": "Charcutería > Bacon",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2012",
+      "source_path": "Charcutería > Paté y sobrasada",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2007",
+      "source_path": "Quesos > Curado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2345",
+      "source_path": "Quesos > Semicurado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2346",
+      "source_path": "Quesos > Tierno",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2008",
+      "source_path": "Quesos > Fresco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2011",
+      "source_path": "Quesos > Especialidades",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2009",
+      "source_path": "Quesos > Azul y de cabra",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2205",
+      "source_path": "Quesos > En lonchas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2347",
+      "source_path": "Quesos > Rallado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2010",
+      "source_path": "Quesos > Untable y en porciones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2055",
+      "source_path": "Huevos, leche y mantequilla > Huevos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2051",
+      "source_path": "Huevos, leche y mantequilla > Leche",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2261",
+      "source_path": "Huevos, leche y mantequilla > Leche sin lactosa y enriquecidas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2052",
+      "source_path": "Huevos, leche y mantequilla > Bebidas vegetales y horchatas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2053",
+      "source_path": "Huevos, leche y mantequilla > Batidos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2264",
+      "source_path": "Huevos, leche y mantequilla > Leche condensada y evaporada",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2056",
+      "source_path": "Huevos, leche y mantequilla > Mantequilla y margarina",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2054",
+      "source_path": "Huevos, leche y mantequilla > Nata",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2070",
+      "source_path": "Panadería > Pan recién horneado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2069",
+      "source_path": "Panadería > Pan de molde y especiales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2073",
+      "source_path": "Panadería > Pan para hamburguesas y perritos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2074",
+      "source_path": "Panadería > Tortillas de trigo y pitas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2200",
+      "source_path": "Panadería > Pan sin gluten",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2072",
+      "source_path": "Panadería > Pan rallado, tostado y picos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2304",
+      "source_path": "Panadería > Horno",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2076",
+      "source_path": "Panadería > Masas y hojaldres",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2366",
+      "source_path": "Panadería > Harina y levadura",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2079",
+      "source_path": "Yogures y postres > Naturales y desnatados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2081",
+      "source_path": "Yogures y postres > De sabores y frutas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2082",
+      "source_path": "Yogures y postres > Griegos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2248",
+      "source_path": "Yogures y postres > Líquidos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2078",
+      "source_path": "Yogures y postres > Bífidus",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2085",
+      "source_path": "Yogures y postres > Kéfir y postres vegetales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2229",
+      "source_path": "Yogures y postres > Postres y batidos de proteínas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2083",
+      "source_path": "Yogures y postres > Postres infantiles",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2087",
+      "source_path": "Yogures y postres > Postres tradicionales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2088",
+      "source_path": "Yogures y postres > Natillas, flan y arroz con leche",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2089",
+      "source_path": "Yogures y postres > Gelatinas y cuajadas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2131",
+      "source_path": "Congelados y helados > Pizzas y masas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2135",
+      "source_path": "Congelados y helados > Croquetas y rebozados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2132",
+      "source_path": "Congelados y helados > Pescado y marisco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2210",
+      "source_path": "Congelados y helados > Verduras y patatas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2137",
+      "source_path": "Congelados y helados > Arroces y pasta",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2130",
+      "source_path": "Congelados y helados > Helados y hielo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2136",
+      "source_path": "Congelados y helados > Roscones, tartas y churros",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2042",
+      "source_path": "Arroz, pastas y legumbres > Arroz",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2044",
+      "source_path": "Arroz, pastas y legumbres > Macarrones, espaguetis y pastas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2271",
+      "source_path": "Arroz, pastas y legumbres > Pastas rellenas y en salsa",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2272",
+      "source_path": "Arroz, pastas y legumbres > Lasaña y canelones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2297",
+      "source_path": "Arroz, pastas y legumbres > Salsas para pasta",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2270",
+      "source_path": "Arroz, pastas y legumbres > Fideos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2273",
+      "source_path": "Arroz, pastas y legumbres > Noodles",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2274",
+      "source_path": "Arroz, pastas y legumbres > Pastas sin gluten",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2191",
+      "source_path": "Arroz, pastas y legumbres > Garbanzos y alubias",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2193",
+      "source_path": "Arroz, pastas y legumbres > Lentejas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2043",
+      "source_path": "Arroz, pastas y legumbres > Quinoa, couscous y soja",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2046",
+      "source_path": "Aceites, salsas y especias > Aceites",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2047",
+      "source_path": "Aceites, salsas y especias > Vinagres y aliños",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2050",
+      "source_path": "Aceites, salsas y especias > Ketchup, mayonesa y mostaza",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2296",
+      "source_path": "Aceites, salsas y especias > Salsas especiales y picantes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2208",
+      "source_path": "Aceites, salsas y especias > Salsas de tomate y pasta",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2048",
+      "source_path": "Aceites, salsas y especias > Ajo, sal y pimienta",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2294",
+      "source_path": "Aceites, salsas y especias > Especias y hierbas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2295",
+      "source_path": "Aceites, salsas y especias > Sazonadores",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2179",
+      "source_path": "Conservas, caldos y cremas > Atún y bonito",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2207",
+      "source_path": "Conservas, caldos y cremas > Caballa y sardinas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2195",
+      "source_path": "Conservas, caldos y cremas > Mejillones, berberechos y pescado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2093",
+      "source_path": "Conservas, caldos y cremas > Caldos y sopas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2094",
+      "source_path": "Conservas, caldos y cremas > Cremas y purés",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2341",
+      "source_path": "Conservas, caldos y cremas > Patés",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2092",
+      "source_path": "Conservas, caldos y cremas > Conservas de verdura",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2298",
+      "source_path": "Conservas, caldos y cremas > Conservas de fruta",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2057",
+      "source_path": "Café, cacao e infusiones > Cápsulas compatibles Nespresso",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2275",
+      "source_path": "Café, cacao e infusiones > Cápsulas compatibles Dolce Gusto",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2276",
+      "source_path": "Café, cacao e infusiones > Cápsulas compatibles Tassimo",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2277",
+      "source_path": "Café, cacao e infusiones > Café molido",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2278",
+      "source_path": "Café, cacao e infusiones > Café soluble",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2279",
+      "source_path": "Café, cacao e infusiones > Café en grano",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2280",
+      "source_path": "Café, cacao e infusiones > Cafés fríos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2058",
+      "source_path": "Café, cacao e infusiones > Cacao y chocolate a la taza",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2281",
+      "source_path": "Café, cacao e infusiones > Té",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2059",
+      "source_path": "Café, cacao e infusiones > Infusiones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2317",
+      "source_path": "Bollería, repostería y azúcar > Bollería de horno dulce",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2067",
+      "source_path": "Bollería, repostería y azúcar > Magdalenas y bollería clásica",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2318",
+      "source_path": "Bollería, repostería y azúcar > Rosquillas y pastelitos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2319",
+      "source_path": "Bollería, repostería y azúcar > Tartas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2075",
+      "source_path": "Bollería, repostería y azúcar > Harinas y levaduras",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2077",
+      "source_path": "Bollería, repostería y azúcar > Preparados para postres y decoración",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2060",
+      "source_path": "Bollería, repostería y azúcar > Azúcar, miel y edulcorantes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2320",
+      "source_path": "Galletas, cereales y mermeladas > Galletas de chocolate y rellenas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2065",
+      "source_path": "Galletas, cereales y mermeladas > Galletas clásicas y digestive",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2066",
+      "source_path": "Galletas, cereales y mermeladas > Galletas saladas y crackers",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2068",
+      "source_path": "Galletas, cereales y mermeladas > Cereales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2321",
+      "source_path": "Galletas, cereales y mermeladas > Cereales integrales y muesli",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2322",
+      "source_path": "Galletas, cereales y mermeladas > Barritas de cereales y proteínas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2216",
+      "source_path": "Galletas, cereales y mermeladas > Tortitas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2323",
+      "source_path": "Galletas, cereales y mermeladas > Galletas, cereales y tortitas sin gluten",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2062",
+      "source_path": "Galletas, cereales y mermeladas > Mermeladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2324",
+      "source_path": "Chocolates y golosinas > Chocolate con leche",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2325",
+      "source_path": "Chocolates y golosinas > Chocolate negro",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2326",
+      "source_path": "Chocolates y golosinas > Chocolate blanco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2063",
+      "source_path": "Chocolates y golosinas > Chocolatinas y bombones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2228",
+      "source_path": "Chocolates y golosinas > Cremas de cacao y de untar",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2064",
+      "source_path": "Chocolates y golosinas > Golosinas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2327",
+      "source_path": "Chocolates y golosinas > Chicles y caramelos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2102",
+      "source_path": "Platos preparados y pizzas > Listos para comer",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2105",
+      "source_path": "Platos preparados y pizzas > Tortillas y empanadas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2101",
+      "source_path": "Platos preparados y pizzas > Pizzas refrigeradas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2246",
+      "source_path": "Platos preparados y pizzas > Pizzas congeladas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2365",
+      "source_path": "Platos preparados y pizzas > Masas de pizzas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2104",
+      "source_path": "Platos preparados y pizzas > Sándwiches y hamburguesas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2247",
+      "source_path": "Platos preparados y pizzas > Comida tradicional",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2103",
+      "source_path": "Platos preparados y pizzas > Comida mexicana",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2299",
+      "source_path": "Platos preparados y pizzas > Comida asiática",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2300",
+      "source_path": "Platos preparados y pizzas > Ensaladas y bowls",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2106",
+      "source_path": "Platos preparados y pizzas > Gazpachos y salmorejos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2269",
+      "source_path": "Platos preparados y pizzas > Hummus y guacamoles",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2098",
+      "source_path": "Aperitivos y frutos secos > Patatas fritas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2282",
+      "source_path": "Aperitivos y frutos secos > Snacks salados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2285",
+      "source_path": "Aperitivos y frutos secos > Snacks vegetales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2097",
+      "source_path": "Aperitivos y frutos secos > Frutos secos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2283",
+      "source_path": "Aperitivos y frutos secos > Mix de frutos secos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2041",
+      "source_path": "Aperitivos y frutos secos > Frutas deshidratadas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2096",
+      "source_path": "Aperitivos y frutos secos > Aceitunas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2284",
+      "source_path": "Aperitivos y frutos secos > Encurtidos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2107",
+      "source_path": "Agua y refrescos > Agua",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2108",
+      "source_path": "Agua y refrescos > Cola",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2212",
+      "source_path": "Agua y refrescos > Naranja, limón y lima-limón",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2112",
+      "source_path": "Agua y refrescos > Tónica, gaseosa y bitter",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2111",
+      "source_path": "Agua y refrescos > Té frío",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2192",
+      "source_path": "Agua y refrescos > Refrescos sin gas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2114",
+      "source_path": "Agua y refrescos > Bebidas isotónicas y deportivas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2217",
+      "source_path": "Agua y refrescos > Bebidas energéticas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2110",
+      "source_path": "Agua y refrescos > Kombucha y aguas vitaminadas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2286",
+      "source_path": "Agua y refrescos > Packs de agua y refrescos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2113",
+      "source_path": "Zumos > Recién exprimido y fresco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2287",
+      "source_path": "Zumos > Naranja",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2312",
+      "source_path": "Zumos > Limonadas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2288",
+      "source_path": "Zumos > Melocotón y piña",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2289",
+      "source_path": "Zumos > Multifrutas y otros sabores",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2290",
+      "source_path": "Zumos > Fruta y leche",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2292",
+      "source_path": "Zumos > Packs de zumos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2115",
+      "source_path": "Cervezas, vinos y licores > Cervezas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2117",
+      "source_path": "Cervezas, vinos y licores > Cervezas prémium y especiales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2182",
+      "source_path": "Cervezas, vinos y licores > Cervezas con limón",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2118",
+      "source_path": "Cervezas, vinos y licores > Cervezas sin alcohol",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2293",
+      "source_path": "Cervezas, vinos y licores > Packs de cervezas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2119",
+      "source_path": "Cervezas, vinos y licores > Tinto de verano y sangría",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2120",
+      "source_path": "Cervezas, vinos y licores > Vino tinto",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2121",
+      "source_path": "Cervezas, vinos y licores > Vino blanco",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2124",
+      "source_path": "Cervezas, vinos y licores > Vino rosado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2122",
+      "source_path": "Cervezas, vinos y licores > Cavas y sidra",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2125",
+      "source_path": "Cervezas, vinos y licores > Ginebra, vodka y tequila",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2128",
+      "source_path": "Cervezas, vinos y licores > Ron y whisky",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2127",
+      "source_path": "Cervezas, vinos y licores > Vermouth y aperitivos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2129",
+      "source_path": "Cervezas, vinos y licores > Cremas, licores y brandy",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2170",
+      "source_path": "Limpieza y hogar > Detergentes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2306",
+      "source_path": "Limpieza y hogar > Suavizantes y cuidado de la ropa",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2167",
+      "source_path": "Limpieza y hogar > Lavavajillas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2168",
+      "source_path": "Limpieza y hogar > Papel higiénico, cocina y servilletas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2160",
+      "source_path": "Limpieza y hogar > Bolsas de basura, escobas y fregonas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2166",
+      "source_path": "Limpieza y hogar > Limpieza cocina",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2164",
+      "source_path": "Limpieza y hogar > Limpieza baño",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2163",
+      "source_path": "Limpieza y hogar > Limpieza suelos, cristales y muebles",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2161",
+      "source_path": "Limpieza y hogar > Lejía y desinfectantes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2159",
+      "source_path": "Limpieza y hogar > Estropajos, bayetas y guantes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2169",
+      "source_path": "Limpieza y hogar > Film, aluminio y conservación",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2226",
+      "source_path": "Limpieza y hogar > Ambientadores, recambios y velas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2173",
+      "source_path": "Limpieza y hogar > Insecticidas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2209",
+      "source_path": "Limpieza y hogar > Pilas, menaje y bolsas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2211",
+      "source_path": "Higiene y cuidado del cuerpo > Gel de ducha y esponjas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2156",
+      "source_path": "Higiene y cuidado del cuerpo > Jabón de manos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2153",
+      "source_path": "Higiene y cuidado del cuerpo > Hidratación de cuerpo y manos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2151",
+      "source_path": "Higiene y cuidado del cuerpo > Higiene bucal",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2154",
+      "source_path": "Higiene y cuidado del cuerpo > Desodorantes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2150",
+      "source_path": "Higiene y cuidado del cuerpo > Afeitado y cuidado para hombre",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2188",
+      "source_path": "Higiene y cuidado del cuerpo > Depilación",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2158",
+      "source_path": "Higiene y cuidado del cuerpo > Compresas e higiene íntima",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2144",
+      "source_path": "Cabello y belleza > Champú",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2145",
+      "source_path": "Cabello y belleza > Acondicionadores y mascarillas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2146",
+      "source_path": "Cabello y belleza > Espumas y fijadores",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2147",
+      "source_path": "Cabello y belleza > Tintes",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2358",
+      "source_path": "Cabello y belleza > Limpieza facial",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2359",
+      "source_path": "Cabello y belleza > Cremas y cuidado facial",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2360",
+      "source_path": "Cabello y belleza > Perfumes y colonias mujer",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2361",
+      "source_path": "Cabello y belleza > Perfumes y colonias hombre",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2362",
+      "source_path": "Cabello y belleza > Colonias infantiles y familiares",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2183",
+      "source_path": "Salud y parafarmacia > Complementos nutricionales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2184",
+      "source_path": "Salud y parafarmacia > Parafarmacia",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2307",
+      "source_path": "Salud y parafarmacia > Botiquín",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2340",
+      "source_path": "Salud y parafarmacia > Protector solar",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2142",
+      "source_path": "Infantil > Pañales y toallitas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2143",
+      "source_path": "Infantil > Higiene y cuidado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2138",
+      "source_path": "Infantil > Leches infantiles",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2141",
+      "source_path": "Infantil > Purés y papillas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2139",
+      "source_path": "Infantil > Yogures y postres",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2140",
+      "source_path": "Infantil > Pouches y snacks",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2314",
+      "source_path": "Infantil > Zumos y batidos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2315",
+      "source_path": "Infantil > Galletas y bollería",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2316",
+      "source_path": "Infantil > Golosinas y chocolatinas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2308",
+      "source_path": "Mascotas > Gato comida húmeda",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2175",
+      "source_path": "Mascotas > Gato comida seca",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2309",
+      "source_path": "Mascotas > Gato snacks y cuidado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2310",
+      "source_path": "Mascotas > Perro comida húmeda",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2174",
+      "source_path": "Mascotas > Perro comida seca",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2311",
+      "source_path": "Mascotas > Perro snacks y cuidado",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2225",
+      "source_path": "Navidad > Entrantes y aperitivos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2222",
+      "source_path": "Navidad > Ibéricos y quesos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2230",
+      "source_path": "Navidad > Carnes, pescados y mariscos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2255",
+      "source_path": "Navidad > Platos especiales",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2355",
+      "source_path": "Navidad > Caldos y cremas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2257",
+      "source_path": "Navidad > Panettones, roscones y postres",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2356",
+      "source_path": "Navidad > Bombones, chocolates y trufas",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2219",
+      "source_path": "Navidad > Chocolatinas, galletas y barquillos",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2218",
+      "source_path": "Navidad > Turrones",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2221",
+      "source_path": "Navidad > Polvorones y mantecados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2256",
+      "source_path": "Navidad > Frutos secos y deshidratados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2224",
+      "source_path": "Navidad > Vinos, cavas y licores",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2258",
+      "source_path": "Navidad > Mesa y hogar",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2302",
+      "source_path": "Novedades y recomendados > Novedades",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2328",
+      "source_path": "Novedades y recomendados > Freidora de aire - Airfryer",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2350",
+      "source_path": "Novedades y recomendados > Selección sin gluten",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2351",
+      "source_path": "Novedades y recomendados > Nutrición deportiva",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2303",
+      "source_path": "Novedades y recomendados > Mejor valorados",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2040",
+      "source_path": "Frutas > Frutas de temporada",
+      "status": "pending",
+      "suggestions": []
+    },
+    {
+      "source_id": "L2353",
+      "source_path": "Chocolates y golosinas > Turrones y dulces de Navidad",
+      "status": "pending",
+      "suggestions": []
+    }
+  ]
+}
