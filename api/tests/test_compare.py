@@ -139,6 +139,27 @@ def test_lista_por_super_con_sugerencia_y_total(world):
     assert http.get(f'/lists/{list_id}/total').json() == {'total': 4.90}
 
 
+def test_mis_supers_limitan_sugerencias_y_dan_el_total_en_cada_uno(world):
+    http, ids, list_id, _ = world
+    plan = http.get(f'/lists/{list_id}/plan', params={'chains': 'mercadona,consum'}).json()
+    leche, queso = _items(plan, ids['m1'], ids['q'])
+    # Aldi es más barato, pero no es uno de sus súpers: la sugerencia es Consum.
+    assert leche['suggestion']['id'] == ids['c'] and leche['suggestion']['tier'] == 'identico'
+    totals = {t['supermarket']: t for t in plan['store_totals']}
+    assert list(totals) == ['mercadona', 'consum']  # completa primero
+    assert totals['mercadona']['total'] == 4.90 and totals['mercadona']['missing'] == []
+    # En Consum la leche sale a 1,05 y el queso no tiene equivalente.
+    assert totals['consum']['total'] == 2.10 and totals['consum']['missing'] == [queso['item_id']]
+    assert totals['consum']['swaps'] == [{'item_id': leche['item_id'], 'product_id': ids['c']}]
+    assert not totals['consum']['estimated']
+    # Sin súpers elegidos: las cadenas en juego; Dia no, porque su leche está vetada.
+    plan = http.get(f'/lists/{list_id}/plan').json()
+    totals = {t['supermarket']: t for t in plan['store_totals']}
+    assert set(totals) == {'mercadona', 'consum', 'hiperber', 'aldi'}
+    assert totals['aldi']['total'] == 1.62 and len(totals['aldi']['missing']) == 1
+    assert http.get(f'/lists/{list_id}/plan', params={'chains': 'Mercadona;drop'}).status_code == 422
+
+
 def test_total_y_lista_con_precio_de_la_provincia(world):
     http, ids, list_id, _ = world
     assert http.get(f'/lists/{list_id}/total', params={'province': '03'}).json() == {'total': 5.10}

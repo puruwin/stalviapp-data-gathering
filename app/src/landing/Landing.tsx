@@ -1,119 +1,140 @@
 /**
- * Portada pública (F9): una frase de valor y una cesta de básicos con precios
- * reales del día por cadena, antes del login. Nada inventado: si el API no
- * responde, se enseña la frase y los botones sin cifras.
+ * Portada pública (F9, rediseñada para la beta). El gancho es una pregunta que
+ * cualquiera se hace: ¿en qué súper me sale más barata la compra? Se responde
+ * con una cesta de básicos real, entera en cada súper (sin proponer repartirla
+ * entre varios, que obligaría a desplazarse). Nada inventado: si el API no
+ * responde, se enseña el texto y los botones sin cifras.
  */
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { ActivityIndicator, Button, Divider, Surface, Text, useTheme } from 'react-native-paper';
 
 import { api } from '../api/client';
-import { chainName, euros, pricesDate } from '../compare/format';
-import { contentMaxWidth } from '../components/Screen';
+import { chainColor, chainName, euros, pricesDate } from '../compare/format';
+import { Button, Card, Icon, Spinner, T, colors, radius, type IconName } from '../ui';
+
+const STEPS: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'edit-3', title: 'Apunta tu compra', text: '«Leche entera», «huevos»… sin elegir marca.' },
+  { icon: 'bar-chart-2', title: 'Compara tus súpers', text: 'Cuánto te cuesta la lista entera en cada uno.' },
+  { icon: 'check-circle', title: 'Compra en uno', text: 'Sin cruzar el pueblo por un paquete de arroz.' },
+];
 
 export function Landing({ invite }: { invite?: string }) {
-  const theme = useTheme();
   const router = useRouter();
   const basket = useQuery({ queryKey: ['public-basket'], queryFn: () => api.publicBasket('03') });
   // Sin ningún precio (API caída o catálogo vacío) no se enseña una tabla de rayas.
   const data = basket.data?.items.some((i) => i.cheapest) ? basket.data : undefined;
   const complete = data?.totals.filter((t) => t.missing.length === 0) ?? [];
-  const cheapestOne = complete[0];
+  const partial = data?.totals.filter((t) => t.missing.length > 0 && t.missing.length < (data?.items.length ?? 0)) ?? [];
+  const cheapest = complete[0];
+  const dearest = complete[complete.length - 1];
+  const gap = cheapest && dearest ? dearest.total - cheapest.total : 0;
   const date = pricesDate(data?.oldest_prices);
 
   const goLogin = (mode: 'login' | 'register') =>
     router.push({ pathname: '/login', params: { modo: mode, ...(invite ? { invitacion: invite } : {}) } });
 
   return (
-    <ScrollView style={{ backgroundColor: theme.colors.background }}
-      contentContainerStyle={[contentMaxWidth, styles.page]}>
-      <View style={styles.brand}>
-        <View style={[styles.logo, { backgroundColor: theme.colors.primaryContainer }]}>
-          <MaterialCommunityIcons name="cart-outline" size={34} color={theme.colors.primary} />
+    <ScrollView style={styles.root} contentContainerStyle={styles.page}>
+      <View style={styles.topBar}>
+        <View style={styles.brand}>
+          <View style={styles.logo}><Icon name="shopping-bag" size={18} color="#fff" /></View>
+          <T variant="heading">Stalvi</T>
         </View>
-        <Text variant="headlineMedium" style={styles.bold}>Stalvi</Text>
+        <Button kind="ghost" small onPress={() => goLogin('login')} accessibilityLabel="Ya tengo cuenta">Entrar</Button>
       </View>
-      <Text variant="headlineSmall" style={[styles.center, styles.bold]} accessibilityRole="header">
-        Lo mismo, más barato
-      </Text>
-      <Text variant="bodyLarge" style={[styles.center, styles.lead]}>
-        Haz tu lista y Stalvi te dice en qué súper sale más barata cada cosa: Mercadona, Consum,
-        Hiperber, Masymas, Aldi y Dia, con precios de Benidorm y La Nucía.
-      </Text>
 
-      <Surface style={styles.card} elevation={1}>
-        <Text variant="titleMedium" style={styles.bold}>Una cesta de básicos hoy</Text>
-        {basket.isLoading && <ActivityIndicator style={styles.spinner} />}
-        {!basket.isLoading && !data && <Text style={styles.muted}>No se pudieron cargar los precios de hoy.</Text>}
-        {data && (
-          <>
-            {data.split_total != null && cheapestOne && (
-              <Text variant="bodyLarge" style={styles.headline} accessibilityLabel="Ahorro de la cesta">
-                {`Comprando cada cosa donde es más barata: `}
-                <Text style={[styles.bold, { color: theme.colors.primary }]}>{euros(data.split_total)}</Text>
-                {`. En un solo súper, lo mínimo es ${euros(cheapestOne.total)} en ${chainName(cheapestOne.supermarket)}.`}
-              </Text>
-            )}
-            {data.items.map((item) => {
-              const best = item.cheapest ? item.offers[item.cheapest] : null;
-              return (
-                <View key={item.key} style={styles.row}>
-                  <Text style={styles.flex}>{`${item.label} · ${item.amount_label}`}</Text>
-                  <Text style={styles.muted}>{best ? chainName(best.supermarket) : '—'}</Text>
-                  <Text style={[styles.bold, styles.amount]}>{best ? euros(best.cost) : '—'}</Text>
-                </View>
-              );
-            })}
-            <Divider style={styles.divider} />
-            <Text variant="labelLarge" style={styles.subtitle}>Toda la cesta en un solo súper</Text>
-            {data.totals.filter((t) => t.missing.length < data.items.length).map((t) => (
-              <View key={t.supermarket} style={styles.row}>
-                <Text style={styles.flex}>{chainName(t.supermarket)}</Text>
-                <Text style={[styles.amount, t.missing.length ? styles.muted : styles.bold]}>
-                  {t.missing.length ? `le faltan ${t.missing.length}` : euros(t.total)}
-                </Text>
-              </View>
-            ))}
-            <Text variant="bodySmall" style={[styles.muted, styles.note]}>
-              {`El producto más barato por kilo, litro o unidad de cada cadena (casi siempre su marca blanca), con el precio de su tienda online para la zona${date ? `, ${date}` : ''}. Los precios se actualizan una vez al día.`}
-            </Text>
-          </>
-        )}
-      </Surface>
-
-      <View style={styles.actions}>
-        <Button mode="contained" onPress={() => goLogin('register')} accessibilityLabel="Tengo una invitación">
+      <View style={styles.hero}>
+        <T variant="tiny" color={colors.green} style={styles.kicker}>BENIDORM · LA NUCÍA · BETA PRIVADA</T>
+        <T variant="display" accessibilityRole="header">¿En qué súper te sale más barata la compra?</T>
+        <T color={colors.muted}>
+          Apunta lo que compras y Stalvi te dice cuánto te cuesta en Mercadona, Consum, Aldi, Dia,
+          Masymas e Hiperber. Tú eliges a cuáles vas.
+        </T>
+        <Button onPress={() => goLogin('register')} accessibilityLabel="Tengo una invitación" full icon="arrow-right">
           Tengo una invitación
         </Button>
-        <Button mode="outlined" onPress={() => goLogin('login')} accessibilityLabel="Ya tengo cuenta">
-          Ya tengo cuenta
-        </Button>
       </View>
-      <Text variant="bodySmall" style={[styles.center, styles.muted]}>
+
+      <Card style={styles.card}>
+        <T variant="tiny" color={colors.muted} style={styles.kicker}>LA MISMA CESTA, HOY</T>
+        {basket.isLoading && <Spinner style={styles.spinner} />}
+        {!basket.isLoading && !data && <T color={colors.muted}>No se pudieron cargar los precios de hoy.</T>}
+        {data && (
+          <>
+            {cheapest && gap >= 0.1 && (
+              <T variant="title" accessibilityLabel="Diferencia de la cesta">
+                {`${euros(gap)} de diferencia `}
+                <T variant="title" color={colors.muted}>{`en solo ${data.items.length} básicos`}</T>
+              </T>
+            )}
+            <T variant="small" color={colors.muted}>
+              {data.items.map((i) => `${i.label.toLowerCase()} (${i.amount_label})`).join(', ')}.
+            </T>
+            <View style={styles.bars}>
+              {complete.map((t) => (
+                <View key={t.supermarket} style={styles.barRow} accessibilityLabel={`${chainName(t.supermarket)}: ${euros(t.total)}`}>
+                  <T variant="small" style={styles.barName} numberOfLines={1}>{chainName(t.supermarket)}</T>
+                  <View style={styles.barTrack}>
+                    <View style={[styles.bar, {
+                      width: `${Math.max(20, (t.total / dearest.total) * 100)}%`,
+                      backgroundColor: t === cheapest ? colors.green : chainColor(t.supermarket) + '55',
+                    }]} />
+                  </View>
+                  <T variant={t === cheapest ? 'bodyStrong' : 'small'} style={styles.barAmount}>{euros(t.total)}</T>
+                </View>
+              ))}
+            </View>
+            {partial.length > 0 && (
+              <T variant="tiny" color={colors.muted}>
+                {partial.map((t) => `${chainName(t.supermarket)}: le ${t.missing.length === 1 ? 'falta 1 producto' : `faltan ${t.missing.length} productos`}`).join(' · ')}
+              </T>
+            )}
+            <T variant="tiny" color={colors.muted}>
+              {`Lo más barato por kilo o litro de cada súper (casi siempre su marca blanca), con el precio de su tienda online${date ? `, ${date}` : ''}. Se actualiza cada día.`}
+            </T>
+          </>
+        )}
+      </Card>
+
+      <View style={styles.steps}>
+        {STEPS.map((s) => (
+          <View key={s.title} style={styles.step}>
+            <View style={styles.stepIcon}><Icon name={s.icon} size={20} color={colors.green} /></View>
+            <View style={styles.flex}>
+              <T variant="bodyStrong">{s.title}</T>
+              <T variant="small" color={colors.muted}>{s.text}</T>
+            </View>
+          </View>
+        ))}
+      </View>
+
+      <T variant="tiny" color={colors.muted} style={styles.center}>
         Beta cerrada para amigos. Sin publicidad y sin vender datos.
-      </Text>
+      </T>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { paddingVertical: 32, gap: 16, maxWidth: 560 },
-  brand: { alignItems: 'center', gap: 8 },
-  logo: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  bold: { fontWeight: '700' },
-  center: { textAlign: 'center' },
-  lead: { opacity: 0.8 },
-  card: { padding: 16, borderRadius: 16, gap: 6 },
-  headline: { marginVertical: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 2 },
+  root: { backgroundColor: colors.bg },
+  page: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40, gap: 22 },
   flex: { flex: 1, minWidth: 0 },
-  amount: { minWidth: 72, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  muted: { opacity: 0.65 },
-  subtitle: { marginBottom: 2 },
-  divider: { marginVertical: 8 },
-  note: { marginTop: 8 },
+  center: { textAlign: 'center' },
+  kicker: { letterSpacing: 0.8, fontWeight: '700' },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logo: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
+  hero: { gap: 14 },
+  card: { gap: 10 },
   spinner: { marginVertical: 16 },
-  actions: { gap: 8 },
+  bars: { gap: 8, marginTop: 4 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  barName: { width: 84 },
+  barTrack: { flex: 1, height: 12, borderRadius: radius.pill, backgroundColor: colors.surfaceAlt, overflow: 'hidden' },
+  bar: { height: 12, borderRadius: radius.pill },
+  barAmount: { width: 70, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  steps: { gap: 14 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  stepIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
 });

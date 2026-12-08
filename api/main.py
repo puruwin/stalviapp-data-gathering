@@ -484,10 +484,13 @@ def list_total(list_id: str, province: str = _PROVINCE, user: dict = Depends(cur
 
 
 @app.get("/lists/{list_id}/plan")
-def list_plan(list_id: str, province: str = _PROVINCE, user: dict = Depends(current_user)) -> dict:
+def list_plan(list_id: str, province: str = _PROVINCE,
+              chains: str = Query(default="", pattern="^([a-z]+(,[a-z]+)*)?$",
+                                  description="Súpers del usuario, separados por comas"),
+              user: dict = Depends(current_user)) -> dict:
     _owns_list(user["id"], list_id)
     with app_conn(user["id"]) as conn, conn.cursor() as cur:
-        return compare.list_plan(cur, list_id, province)
+        return compare.list_plan(cur, list_id, province, [c for c in chains.split(",") if c])
 
 
 @app.post("/lists/{list_id}/items/{item_id}/swap")

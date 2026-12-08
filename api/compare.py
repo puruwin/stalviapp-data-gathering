@@ -294,8 +294,46 @@ def _suggestion(current: Offer, quantity: float, candidates: List[Tuple[Offer, s
     return None
 
 
-def list_plan(cur, list_id: str, province: str = "") -> dict:
-    """Artículos de la lista agrupados por súper, con subtotales y sugerencias."""
+def _store_cost(current: Offer, quantity: float, market: str, candidates: List[Tuple[Offer, str]],
+                rel: Relations) -> Optional[Tuple[float, str, bool]]:
+    """Lo que costaría este artículo en ``market``: (coste, producto, estimado) o None.
+
+    Se toma el idéntico de esa cadena si lo hay; si no, el equivalente más barato
+    por €/kg-l-ud. Con envases de tamaño parecido se cuenta su precio tal cual;
+    si no, la misma cantidad de producto a su €/base (``estimado``), para no
+    comparar 1 l con un pack de 6.
+    """
+    for tier in (IDENTICO, EQUIVALENTE):
+        best = None
+        for offer, t in candidates:
+            if t != tier or offer.supermarket != market or offer.price is None or current.price is None:
+                continue
+            if frozenset((current.id, offer.id)) in rel.vetoed:
+                continue
+            common = compare(current, offer)
+            if not common or common[1] <= 0 or common[2] <= 0:
+                continue
+            _, mine, theirs = common
+            size_ratio = (offer.price / theirs) / (current.price / mine)
+            if 1 / COMPARABLE_SIZE_RATIO <= size_ratio <= COMPARABLE_SIZE_RATIO:
+                cost, estimated = quantity * offer.price, False
+            else:
+                cost, estimated = quantity * (current.price / mine) * theirs, True
+            if best is None or cost < best[0]:
+                best = (round(cost, 2), offer.id, estimated)
+        if best:
+            return best
+    return None
+
+
+def list_plan(cur, list_id: str, province: str = "", chains: Optional[List[str]] = None) -> dict:
+    """Artículos de la lista agrupados por súper, con subtotales y sugerencias.
+
+    ``chains`` son los súpers a los que va el usuario: las sugerencias solo
+    proponen productos de ellos, y ``store_totals`` dice cuánto costaría la
+    lista entera en cada uno (comprar en un solo sitio, sin desplazarse).
+    Sin ``chains`` se consideran todas las cadenas con algún producto en juego.
+    """
     cur.execute("""SELECT i.id, i.product_id, i.quantity, i.checked FROM shopping_list_items i
         WHERE i.list_id = %s ORDER BY i.added_at, i.id""", (list_id,))
     items = cur.fetchall()
@@ -309,7 +347,9 @@ def list_plan(cur, list_id: str, province: str = "") -> dict:
         alt_ids |= rel.of(pid, IDENTICO) | rel.of(pid, EQUIVALENTE)
     alternatives = load_offers(cur, alt_ids, province)
 
+    wanted = set(chains or [])
     stores: Dict[str, dict] = {}
+    priced: List[Tuple[dict, Offer, float, List[Tuple[Offer, str]]]] = []
     total = saving = 0.0
     split: Set[str] = set()  # súpers donde se compra si se aceptan las sugerencias con ahorro
     for it in items:
@@ -319,7 +359,9 @@ def list_plan(cur, list_id: str, province: str = "") -> dict:
             continue
         candidates = [(alternatives[x], IDENTICO) for x in sorted(rel.of(pid, IDENTICO)) if x in alternatives]
         candidates += [(alternatives[x], EQUIVALENTE) for x in sorted(rel.of(pid, EQUIVALENTE)) if x in alternatives]
-        suggestion = _suggestion(offer, qty, candidates, rel)
+        priced.append((it, offer, qty, candidates))
+        mine = [c for c in candidates if c[0].supermarket in wanted] if wanted else candidates
+        suggestion = _suggestion(offer, qty, mine, rel)
         line = round(qty * offer.price, 2) if offer.price is not None else None
         row = offer.as_dict(item_id=str(it["id"]), product_id=pid, quantity=qty, checked=it["checked"],
                             line_total=line, available=pid in current or not province,
@@ -336,7 +378,32 @@ def list_plan(cur, list_id: str, province: str = "") -> dict:
         else:
             split.add(offer.supermarket)
     ordered = sorted(stores.values(), key=lambda s: (-len(s["items"]), s["supermarket"]))
+
+    # La lista entera en cada súper.
+    markets = wanted or ({o.supermarket for _, o, _, _ in priced}
+                         | {c[0].supermarket for *_, cands in priced for c in cands})
+    store_totals = []
+    for market in sorted(markets):
+        cost, missing, swaps, estimated = 0.0, [], [], False
+        for it, offer, qty, cands in priced:
+            if offer.price is None:
+                continue
+            if offer.supermarket == market:
+                cost += qty * offer.price
+                continue
+            found = _store_cost(offer, qty, market, cands, rel)
+            if found is None:
+                missing.append(str(it["id"]))
+                continue
+            cost += found[0]
+            estimated |= found[2]
+            swaps.append({"item_id": str(it["id"]), "product_id": found[1]})
+        store_totals.append({"supermarket": market, "total": round(cost, 2), "missing": missing,
+                             "swaps": swaps, "estimated": estimated})
+    store_totals.sort(key=lambda s: (len(s["missing"]), s["total"], s["supermarket"]))
+
     return {"province": province or None, "total": round(total, 2), "potential_saving": round(saving, 2),
+            "store_totals": store_totals,
             "split_store_count": len(split),
             "prices_as_of": prices_as_of(cur, [s["supermarket"] for s in ordered]),
             "stores": ordered}

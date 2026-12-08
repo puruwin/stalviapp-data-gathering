@@ -36,7 +36,7 @@ function RootNavigator() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
+        contentStyle: { backgroundColor: '#f6f3ec' },
       }}
     >
       <Stack.Screen name="index" />

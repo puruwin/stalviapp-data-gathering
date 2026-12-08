@@ -132,10 +132,23 @@ export type PlanItem = Offer & {
   suggestion: Suggestion | null;
 };
 
+/** La lista entera comprada en un solo súper (con idénticos o equivalentes). */
+export type StoreTotal = {
+  supermarket: string;
+  total: number;
+  /** item_id de lo que no tiene equivalente en ese súper. */
+  missing: string[];
+  /** Cambios para pasar la lista a ese súper. */
+  swaps: { item_id: string; product_id: string }[];
+  /** Algún envase de otro tamaño se ha contado por la misma cantidad de producto. */
+  estimated: boolean;
+};
+
 export type ListPlan = {
   province: string | null;
   total: number;
   potential_saving: number;
+  store_totals: StoreTotal[];
   split_store_count: number;
   prices_as_of: string | null;
   stores: { supermarket: string; subtotal: number; items: PlanItem[] }[];
