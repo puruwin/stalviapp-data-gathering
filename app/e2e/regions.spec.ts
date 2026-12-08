@@ -1,4 +1,4 @@
-import { test, expect, login, apiURL } from './fixtures';
+import { test, expect, login, apiURL, menu } from './fixtures';
 
 test('Alicante filtra catálogo y ficha, y conserva la provincia al recargar', async ({page,account,request},testInfo)=>{
   const summary=await request.get(`${apiURL}/catalogue/summary?province=03`,{headers:{Authorization:`Bearer ${account.token}`}});
@@ -6,7 +6,7 @@ test('Alicante filtra catálogo y ficha, y conserva la provincia al recargar', a
   const regional=await summary.json();
   expect(regional.total).toBeGreaterThan(0);
   await login(page,account);
-  await page.getByRole('button',{name:'Abrir backoffice',exact:true}).click();
+  await menu(page,'Abrir backoffice');
   const selector=page.getByLabel('Seleccionar provincia',{exact:true});
   await expect(selector.locator('option[value="03"]')).toBeAttached();
   const response=page.waitForResponse(r=>r.url().includes('/catalogue/products?')&&r.url().includes('province=03')&&r.status()===200);

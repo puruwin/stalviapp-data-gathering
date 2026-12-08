@@ -150,8 +150,8 @@ export const api = {
     request<void>(`/lists/${listId}/items/${itemId}`, { method: 'DELETE' }),
   listTotal: (listId: string, province = '') =>
     request<{ total: number }>(`/lists/${listId}/total?province=${encodeURIComponent(province)}`),
-  listPlan: (listId: string, province = '') =>
-    request<ListPlan>(`/lists/${listId}/plan?province=${encodeURIComponent(province)}`),
+  listPlan: (listId: string, province = '', chains: string[] = []) =>
+    request<ListPlan>(`/lists/${listId}/plan?province=${encodeURIComponent(province)}&chains=${encodeURIComponent(chains.join(','))}`),
   swapItem: (listId: string, itemId: string, product_id: string) =>
     request<ListItem>(`/lists/${listId}/items/${itemId}/swap`, {
       method: 'POST',

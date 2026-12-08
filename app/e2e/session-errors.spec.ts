@@ -1,8 +1,11 @@
-import { test, expect, apiURL, login, createList } from './fixtures';
+import { test, expect, apiURL, login, createList, signedIn, menu } from './fixtures';
 
 test('token inválido guardado: limpia sesión y vuelve al login incluso al volver atrás', async ({ page, account }) => {
   await login(page, account);
   await createList(page, 'Lista antes de caducar');
+  // Una entrada más en el historial (inicio → buscador) para probar el botón atrás.
+  await page.getByRole('button', { name: 'Añadir productos', exact: true }).click();
+  await expect(page.getByLabel('Buscar productos', { exact: true })).toBeVisible();
   await page.evaluate(() => {
     const session = JSON.parse(localStorage.getItem('stalvi.session')!);
     session.token = 'token-invalido';
@@ -16,10 +19,10 @@ test('token inválido guardado: limpia sesión y vuelve al login incluso al volv
   const outside = page.getByLabel('Email', { exact: true }).or(page.getByRole('button', { name: 'Ya tengo cuenta' }));
   await page.goBack();
   await expect(outside).toBeVisible();
-  await expect(page.getByText('Mis listas', { exact: true })).toHaveCount(0);
+  await expect(signedIn(page)).toHaveCount(0);
   await page.reload();
   await expect(outside).toBeVisible();
-  await expect(page.getByText('Mis listas', { exact: true })).toHaveCount(0);
+  await expect(signedIn(page)).toHaveCount(0);
 });
 
 test('401 durante una sesión: sale del área privada sin reintentar con el mismo token', async ({ page, account }) => {
@@ -49,7 +52,7 @@ test('credenciales incorrectas y servidor caído en login permiten corregir y vo
   await expect(submit).toBeEnabled();
   await page.unroute(`${apiURL}/auth/login`);
   await submit.click();
-  await expect(page.getByText('Mis listas', { exact: true })).toBeVisible();
+  await expect(signedIn(page)).toBeVisible();
 });
 
 test('caída de servidor en listas, búsqueda y mutación: conserva sesión y permite reintentar', async ({ page, account }) => {
@@ -64,12 +67,15 @@ test('caída de servidor en listas, búsqueda y mutación: conserva sesión y pe
 
   await page.getByRole('button', { name: 'Crear lista', exact: true }).click();
   await page.getByLabel('Nombre de la lista', { exact: true }).fill('Lista recuperada');
-  await page.route(`${apiURL}/lists?*`, (route) => route.abort('connectionrefused'));
+  // Solo falla el POST de crear: la lectura de listas sigue funcionando.
+  const createFails = (route: import('@playwright/test').Route) =>
+    route.request().method() === 'POST' ? route.abort('connectionrefused') : route.fallback();
+  await page.route(`${apiURL}/lists`, createFails);
   await page.getByRole('button', { name: 'Crear', exact: true }).click();
   await expect(page.getByText('No se pudo guardar la lista. Inténtalo de nuevo.', { exact: true })).toBeVisible();
-  await page.unroute(`${apiURL}/lists?*`);
+  await page.unroute(`${apiURL}/lists`, createFails);
   await page.getByRole('button', { name: 'Crear', exact: true }).click();
-  await page.getByText('Lista recuperada', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Lista recuperada', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Añadir productos', exact: true }).click();
   await page.route(`${apiURL}/search/unified?*`, (route) => route.abort('connectionrefused'));
   await page.getByLabel('Buscar productos', { exact: true }).fill('leche');
@@ -87,8 +93,7 @@ test('recarga, navegación atrás y cambio de cuenta no muestran listas ajenas',
   await page.getByRole('button', { name: 'Añadir productos', exact: true }).click();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Solo de la primera cuenta', exact: true })).toBeVisible();
-  await page.goBack();
-  await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
+  await menu(page, 'Cerrar sesión');
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   // Se cambia de cuenta sin recargar el documento: la caché sigue en memoria.
   await page.getByLabel('Email', { exact: true }).fill(accounts[1].email);
@@ -117,8 +122,7 @@ test('un 401 tardío de la cuenta anterior no cierra la nueva sesión', async ({
     await page.getByLabel('Buscar productos', { exact: true }).fill('leche');
     await started;
     await page.goBack();
-    await page.goBack();
-    await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
+    await menu(page, 'Cerrar sesión');
     await page.getByLabel('Email', { exact: true }).fill(accounts[1].email);
     await page.getByLabel('Contraseña', { exact: true }).fill(accounts[1].password);
     await page.getByRole('button', { name: 'Entrar', exact: true }).last().click();
@@ -126,7 +130,7 @@ test('un 401 tardío de la cuenta anterior no cierra la nueva sesión', async ({
     const response = page.waitForResponse((r) => r.url().includes("/search/unified?") && r.status() === 401);
     release();
     await response;
-    await expect(page.getByText('Mis listas', { exact: true })).toBeVisible();
+    await expect(signedIn(page)).toBeVisible();
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('stalvi.session')!));
     expect(saved.user.id).toBe(accounts[1].user.id);
   } finally {

@@ -1,11 +1,11 @@
-import { test, expect, login, apiURL } from './fixtures';
+import { test, expect, login, apiURL, menu } from './fixtures';
 
 test('catálogo real agrupado, búsqueda, ficha e histórico', async ({page,account,request})=>{
   const summary=await request.get(`${apiURL}/catalogue/summary`,{headers:{Authorization:`Bearer ${account.token}`}});
   expect(summary.status()).toBe(200);
   expect((await summary.json()).total).toBeGreaterThan(0);
   await login(page,account);
-  await page.getByRole('button',{name:'Abrir backoffice',exact:true}).click();
+  await menu(page,'Abrir backoffice');
   await expect(page.getByRole('heading',{name:'Productos',exact:true})).toBeVisible();
   const results=page.waitForResponse(r=>r.url().includes('/catalogue/products?')&&r.url().includes('q=leche')&&r.status()===200);
   await page.getByLabel('Buscar productos',{exact:true}).fill('leche');
@@ -31,7 +31,7 @@ test('ruta protegida y recuperación del error de catálogo',async({page,account
   await expect(page.getByLabel('Email',{exact:true})).toBeVisible();
   await login(page,account);
   await page.route('**/catalogue/products?**',route=>route.abort());
-  await page.getByRole('button',{name:'Abrir backoffice',exact:true}).click();
+  await menu(page,'Abrir backoffice');
   await expect(page.getByRole('heading',{name:'No se pudieron cargar los productos',exact:true})).toBeVisible();
   await page.unroute('**/catalogue/products?**');
   await page.getByRole('button',{name:'Reintentar',exact:true}).click();

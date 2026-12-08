@@ -25,7 +25,14 @@ export const theme = {
     onPrimary: '#ffffff',
     primaryContainer: '#c8f0d2',
     onPrimaryContainer: '#04240f',
-    secondary: '#00796b',
+    // Sin el morado por defecto de Material 3: todo en verdes y grises.
+    secondary: '#15803d',
+    onSecondary: '#ffffff',
+    secondaryContainer: '#e3f5e8',
+    onSecondaryContainer: '#0b3b1c',
+    tertiary: '#b45309', // ámbar: solo para avisos suaves
+    tertiaryContainer: '#fff4dc',
+    onTertiaryContainer: '#4a2a00',
     background: '#f6f7f5', // gris cálido claro
     onBackground: '#1a1c19',
     surface: '#ffffff',
@@ -38,6 +45,7 @@ export const theme = {
       ...MD3LightTheme.colors.elevation,
       level1: '#ffffff',
       level2: '#ffffff',
+      level3: '#ffffff', // Searchbar: blanco, no lila
     },
   },
 };
