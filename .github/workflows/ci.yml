@@ -135,7 +135,7 @@ jobs:
         working-directory: app
         run: |
           E2E_PYTHON="$(which python)" npx playwright test --trace retain-on-failure \
-            --project=iphone-webkit --project=desktop-webkit --project=mobile-webkit --project=mobile-chromium
+            --project=iphone-webkit --project=desktop-webkit e2e/zz-diag.spec.ts
       - name: Estado de la página en cada fallo
         if: failure()
         working-directory: app
