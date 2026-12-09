@@ -1,7 +1,8 @@
 name: ci
 
 # F9: pruebas en cada push y PR. Postgres efímero con pgvector y las migraciones.
-# Las e2e de Playwright no van aquí: necesitan el catálogo real con embeddings.
+# Las e2e de Playwright corren con un catálogo mínimo (app/e2e/ci/seed.sql) sobre la
+# web exportada, en WebKit (iPhone y escritorio, el motor de Safari) y Chromium móvil.
 on:
   push:
     branches: [master]
@@ -67,3 +68,84 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: /api
           EXPO_NO_TELEMETRY: "1"
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: stalvi
+          POSTGRES_PASSWORD: stalvi
+          POSTGRES_DB: stalvi
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U stalvi -d stalvi"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://stalvi:stalvi@localhost:5432/stalvi
+      APP_DATABASE_URL: postgresql://app_user:app_user@localhost:5432/stalvi
+      API_JWT_SECRET: ci-secreto-de-pruebas-con-mas-de-32-caracteres
+      API_INVITE_CODES: e2e
+      API_RATE_LIMIT: "0"
+      API_CORS_ORIGINS: http://localhost:8082
+      PGPASSWORD: stalvi
+      E2E_WEB_URL: http://localhost:8082
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            api/requirements.txt
+      - run: pip install -r requirements.txt -r api/requirements.txt
+      - name: Esquema y catálogo de prueba
+        run: |
+          for f in db/init/*.sql db/migrations/*.sql app/e2e/ci/seed.sql; do
+            psql -h localhost -U stalvi -d stalvi -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+      - name: API
+        run: |
+          nohup python app/e2e/ci/api_sin_modelo.py > api.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8000/public/basket > /dev/null && exit 0; sleep 1; done
+          cat api.log; exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: app
+      - run: npx playwright install --with-deps webkit chromium
+        working-directory: app
+      - name: Web exportada
+        working-directory: app
+        run: |
+          npx expo export --platform web --output-dir dist
+          nohup npx --yes serve@14 -s dist -l 8082 > serve.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://localhost:8082/login > /dev/null && exit 0; sleep 1; done
+          cat serve.log; exit 1
+        env:
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:8000
+          EXPO_NO_TELEMETRY: "1"
+      - name: Playwright
+        working-directory: app
+        run: |
+          E2E_PYTHON="$(which python)" npx playwright test --trace retain-on-failure \
+            --project=iphone-webkit --project=desktop-webkit --project=mobile-chromium
+      - name: Estado de la página en cada fallo
+        if: failure()
+        working-directory: app
+        run: for f in test-results/*/error-context.md; do echo "::group::$f"; cat "$f"; echo "::endgroup::"; done
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright
+          path: |
+            app/playwright-report/
+            app/test-results/
+            api.log
+          retention-days: 7

@@ -27,7 +27,9 @@ aplicadas; la limpieza usa el entorno Python y `DATABASE_URL` del backend.
 Playwright levanta Expo en `http://localhost:8082` y lo cierra al terminar.
 La API debe estar disponible en `http://127.0.0.1:8000`.
 
-La matriz incluye Chromium, Firefox y WebKit a 1280 × 900 y 390 × 844. Los
+La matriz incluye `iphone-webkit` (perfil iPhone 17 de Playwright: motor de
+Safari, UA de iOS, 393 × 659 visibles y densidad 3x) y Chromium, Firefox y WebKit
+a 1280 × 900 y 390 × 844. Los
 proyectos estrechos usan eventos táctiles; Firefox usa viewport móvil, sin la
 opción `isMobile` que su motor no admite. WebKit aproxima el motor de Safari;
 estas pruebas no sustituyen una comprobación en Safari de un iPhone real.
@@ -38,7 +40,27 @@ segundos. Se ejecuta un proceso; en el entorno cloud conviene mantener ese lími
 y usar los temporales de `/tmp`, que reside en memoria. La ejecución en paralelo
 resultó más lenta y agotó el tiempo de casos que pasan con un solo proceso.
 
+## CI
+
+El job `e2e` de `.github/workflows/ci.yml` corre `iphone-webkit`, `desktop-webkit`
+y `mobile-chromium` en cada PR, sin scraper ni modelo: carga `e2e/ci/seed.sql`
+(cinco productos de Mercadona y Consum con precio en Alicante e histórico), lanza
+el API con `e2e/ci/api_sin_modelo.py` (`embed_query` fijo; la búsqueda encuentra
+el catálogo por texto) y sirve la web exportada con `E2E_WEB_URL`. Si falla, sube
+el informe, las trazas y el log del API como artefacto `playwright`. Igual en local:
+
+```sh
+psql "$DATABASE_URL" -f app/e2e/ci/seed.sql        # base de pruebas, no la de la VPS
+python app/e2e/ci/api_sin_modelo.py &              # desde la raíz del repo
+cd app && EXPO_PUBLIC_API_URL=http://127.0.0.1:8000 npx expo export --platform web --output-dir dist
+npx serve -s dist -l 8082 &
+E2E_WEB_URL=http://localhost:8082 npm run test:web -- --project=iphone-webkit
+```
+
 ## Entorno cloud actual
+
+> 2026-12-09: el proxy del entorno cloud bloquea `cdn.playwright.dev` y la
+> descarga de WebKit falla; WebKit se prueba en el job `e2e` de CI.
 
 Chromium ya está instalado. Para usarlo sin descargar otro binario:
 
