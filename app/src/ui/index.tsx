@@ -8,6 +8,7 @@ import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -175,17 +176,24 @@ export function Card({ children, style, tone = 'plain' }: {
     {children}</View>;
 }
 
-/** Hoja: sube desde abajo en el móvil y es un cuadro centrado en pantallas anchas. */
+/**
+ * Hoja: sube desde abajo en el móvil y es un cuadro centrado en pantallas anchas.
+ *
+ * El Modal va sin animación propia: el de react-native-web solo suelta el foco al
+ * terminar la animación de cierre (`animationend`), y en WebKit (Safari) esa espera
+ * deja la hoja cerrada atrapando el foco: lo que se escribe justo después en la
+ * siguiente hoja o pantalla se pierde. La entrada se anima aquí y el cierre es inmediato.
+ */
 export function Sheet({ visible, onClose, title, children }: {
   visible: boolean; onClose: () => void; title?: string; children: ReactNode;
 }) {
   const { width } = useWindowDimensions();
   const wide = width >= 640;
   return (
-    <Modal visible={visible} transparent animationType={wide ? 'fade' : 'slide'} onRequestClose={onClose}>
-      <View style={[styles.overlay, wide && styles.overlayCenter]}>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+      <View style={[styles.overlay, wide && styles.overlayCenter, enter.fade]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Cerrar" />
-        <View style={[styles.sheet, wide && styles.sheetWide]} accessibilityViewIsModal>
+        <View style={[styles.sheet, wide ? styles.sheetWide : enter.slide]} accessibilityViewIsModal>
           {!wide && <View style={styles.grabber} />}
           {title && <T variant="heading" accessibilityRole="header" style={styles.sheetTitle}>{title}</T>}
           {children}
@@ -194,6 +202,14 @@ export function Sheet({ visible, onClose, title, children }: {
     </Modal>
   );
 }
+
+// Animaciones CSS de entrada (solo web; react-native-web admite `animationKeyframes`).
+const enter = StyleSheet.create((Platform.OS === 'web' ? {
+  fade: { animationDuration: '200ms', animationTimingFunction: 'ease-out',
+    animationKeyframes: [{ from: { opacity: 0 }, to: { opacity: 1 } }] },
+  slide: { animationDuration: '250ms', animationTimingFunction: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
+    animationKeyframes: [{ from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0%)' } }] },
+} : { fade: {}, slide: {} }) as unknown as Record<'fade' | 'slide', ViewStyle>);
 
 /** Opción de una hoja de acciones. */
 export function SheetItem({ icon, label, onPress, danger, disabled, accessibilityLabel, selected }: {
