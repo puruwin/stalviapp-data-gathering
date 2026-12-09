@@ -107,11 +107,24 @@ class CategoryMapper:
 
         MAPPINGS_DIR.mkdir(parents=True, exist_ok=True)
 
+        mappings = [m.to_dict() for m in self._mappings.values()]
+        # El scrape diario marca el mapper como sucio aunque los mapeos no cambien.
+        # Si el contenido es igual al del archivo, no se reescribe: así `updated_at`
+        # solo cambia con un cambio real y el repo de la VPS queda limpio para `git pull`.
+        if self._mappings_file.exists():
+            try:
+                with open(self._mappings_file, "r", encoding="utf-8") as f:
+                    if json.load(f).get("mappings") == mappings:
+                        self._dirty = False
+                        return
+            except (OSError, json.JSONDecodeError):
+                pass  # archivo ilegible: se reescribe
+
         data = {
             "market": self.market,
             "version": "1.0",
             "updated_at": datetime.now().isoformat(),
-            "mappings": [m.to_dict() for m in self._mappings.values()],
+            "mappings": mappings,
         }
 
         with open(self._mappings_file, "w", encoding="utf-8") as f:
