@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.E2E_WEB_URL ?? 'http://localhost:8082';
 const proxy = process.env.E2E_PROXY_SERVER
@@ -18,7 +18,10 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     proxy,
   },
-  projects: ['chromium', 'firefox', 'webkit'].flatMap((browserName) =>
+  projects: [
+    // iPhone real: Safari con su UA, densidad 3x y el alto visible con las barras del navegador.
+    { name: 'iphone-webkit', use: { ...devices['iPhone 17'] } },
+    ...['chromium', 'firefox', 'webkit'].flatMap((browserName) =>
     ['desktop', 'mobile'].map((size) => ({
       name: `${size}-${browserName}`,
       use: {
@@ -32,6 +35,7 @@ export default defineConfig({
           : {},
       },
     }))),
+  ],
   webServer: process.env.E2E_WEB_URL ? undefined : {
     command: 'npm run web -- --host localhost --port 8082 --max-workers 2',
     url: baseURL,
