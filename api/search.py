@@ -174,6 +174,73 @@ def search_intent(ranking: List[str], category: Dict[str, Optional[str]]) -> Opt
     return votes.most_common(1)[0][0] if votes else None
 
 
+# Búsquedas de una palabra: el vector se empareja por ortografía («gel» → Ginebra,
+# «ternera» → tetina) y el voto de vecinos elige mal la categoría («pollo» → platos
+# preparados). Ahí la categoría la elige un LLM de la lista de match_category. Banco
+# (121 consultas): P@5 0,93 → 0,96, acierto@1 0,94 → 0,98, fallos 6 → 4. Reescribir la
+# consulta con el LLM salía peor (el vector se agarraba a «frescas», «blanco»…).
+SEARCH_LLM_MODEL = os.getenv("SEARCH_LLM_MODEL", "gpt-4o-mini")
+LLM_CATEGORY_PROMPT = (
+    "Eres el buscador de una app de supermercados en España. Dada la búsqueda del "
+    "usuario, responde SOLO con el identificador de la categoría de la lista que "
+    "contiene el producto básico que quiere comprar (no platos preparados ni "
+    "productos que solo lo llevan como ingrediente, salvo que lo pida). Si ninguna "
+    "encaja, responde «ninguna».\n\nCategorías:\n")
+_LLM_CACHE: Dict[str, Optional[str]] = {}
+_categories: List[str] = []
+_categories_at = 0.0
+
+
+def _category_list(cur) -> List[str]:
+    """Las match_category del catálogo, refrescadas cada hora."""
+    global _categories, _categories_at
+    if not _categories or time.monotonic() - _categories_at > 3600:
+        cur.execute("SELECT DISTINCT match_category FROM products WHERE match_category IS NOT NULL ORDER BY 1")
+        _categories = [r["match_category"] for r in cur.fetchall()]
+        _categories_at = time.monotonic()
+    return _categories
+
+
+def llm_category(query: str, categories: List[str]) -> Optional[str]:
+    """Categoría que busca quien escribe ``query`` según el LLM; None si no hay o falla."""
+    global _down_until
+    key = os.getenv("OPENAI_API_KEY")
+    text = re.sub(r"\s+", " ", query.strip().lower())
+    if text in _LLM_CACHE:
+        return _LLM_CACHE[text]
+    if not key or not SEARCH_LLM_MODEL or not categories or time.monotonic() < _down_until:
+        return None
+    try:
+        resp = requests.post("https://api.openai.com/v1/chat/completions", timeout=(1.5, 3.0),
+                             headers={"Authorization": f"Bearer {key}"},
+                             json={"model": SEARCH_LLM_MODEL, "temperature": 0, "max_tokens": 20, "messages": [
+                                 {"role": "system", "content": LLM_CATEGORY_PROMPT + "\n".join(categories)},
+                                 {"role": "user", "content": text}]})
+        resp.raise_for_status()
+        answer = resp.json()["choices"][0]["message"]["content"].strip().strip(".«»\"'")
+    except Exception as exc:
+        log.warning("LLM de categoría no disponible (%s); voto de vecinos", type(exc).__name__)
+        _down_until = time.monotonic() + _COOLDOWN_S
+        return None
+    # Un id inventado o «ninguna» también se guarda: no se vuelve a preguntar.
+    _LLM_CACHE[text] = answer if answer in categories else None
+    if len(_LLM_CACHE) > _QUERY_CACHE_SIZE:
+        _LLM_CACHE.pop(next(iter(_LLM_CACHE)))
+    return _LLM_CACHE[text]
+
+
+def head_first(query: str, ranking: List[str], names: Dict[str, str]) -> List[str]:
+    """Una palabra: primero los nombres que EMPIEZAN por ella («Pollo entero» antes que
+    «Croquetas de pollo»), sin cambiar el orden dentro de cada grupo."""
+    terms = query_terms(query)
+    if len(terms) != 1:
+        return ranking
+    head = re.compile("^[^a-z]*" + re.escape(terms[0]))
+    starts = [p for p in ranking if head.search(plain(names[p]))]
+    chosen = set(starts)
+    return starts + [p for p in ranking if p not in chosen]
+
+
 def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndarray) -> List[dict]:
     with app_conn(user_id) as conn, conn.cursor() as cur:
         cur.execute("""SELECT id FROM products
@@ -192,6 +259,8 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
                 CASE WHEN p.search_embedding IS NOT NULL THEN 1-(p.search_embedding <=> %s) ELSE 0 END AS similarity
             FROM {source}""", [qvec, *params])
         rows = {r["id"]: r for r in cur.fetchall()}
+        single = len(query_terms(query)) == 1
+        categories = _category_list(cur) if single else []
     # La provincia se aplica antes de cortar, como en search_rules.
     lexical = [p for p in lexical if p in rows][:CANDIDATES]
     semantic = [p for p in semantic if p in rows][:CANDIDATES]
@@ -200,7 +269,9 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
     # La categoría la votan solo los vecinos de OpenAI: el texto recupera, pero no sabe
     # el tipo de producto («chocolate con LECHE y ALMENDRAS» ganaba en «leche de almendras»).
     # Banco: P@5 0,97 → 0,97, acierto@1 0,98 → 0,99, fallos 2 → 1; el centroide de categoría, 0,92.
-    intent = search_intent(semantic, category)
+    intent = (llm_category(query, categories) if single else None) or search_intent(semantic, category)
+    if single:
+        ranking = head_first(query, ranking, {p: rows[p]["name"] for p in ranking})
     in_lexical = set(lexical)
     # Lo de la categoría buscada, delante; dentro y fuera, el orden combinado.
     ordered = [p for p in ranking if intent and category[p] == intent] + \

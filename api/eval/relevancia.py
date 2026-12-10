@@ -280,12 +280,7 @@ def main() -> None:
                 if q not in cat_cache:
                     import requests
                     body = {"model": llm_model, "temperature": 0, "max_tokens": 20, "messages": [
-                        {"role": "system", "content": (
-                            "Eres el buscador de una app de supermercados en España. Dada la búsqueda del "
-                            "usuario, responde SOLO con el identificador de la categoría de la lista que "
-                            "contiene el producto básico que quiere comprar (no platos preparados ni "
-                            "productos que solo lo llevan como ingrediente, salvo que lo pida). Si ninguna "
-                            "encaja, responde «ninguna».\n\nCategorías:\n" + cat_list)},
+                        {"role": "system", "content": search.LLM_CATEGORY_PROMPT + cat_list},
                         {"role": "user", "content": q}]}
                     r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
                                       headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
