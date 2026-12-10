@@ -204,8 +204,12 @@ def unified_search(cur, hits: List[dict], province: str = "", k: int = 20) -> Li
     lleva las cadenas que venden el mismo producto (grupo idéntico + mismo
     nombre en la misma cadena = formatos de Mercadona), ordenadas por €/kg-l-ud,
     y aparte los equivalentes más baratos (uno por cadena).
+
+    Los resultados igual de relevantes salen del más barato al más caro por
+    €/kg-l-ud (ver ``rank_results``); la relevancia manda sobre el precio.
     """
     hit_ids = [h["id"] for h in hits]
+    relevance = {h["id"]: (bool(h.get("text_match", True)), float(h.get("similarity") or 0.0)) for h in hits}
     rel = load_relations(cur, hit_ids)
     wanted = set(hit_ids)
     for pid in hit_ids:
@@ -246,10 +250,65 @@ def unified_search(cur, hits: List[dict], province: str = "", k: int = 20) -> Li
                         equivalents[o.supermarket] = o
         equiv_rows = [o.as_dict(tier=EQUIVALENTE) for o in _sort_offers(list(equivalents.values()), hit)]
         results.append({"id": pid, "name": hit.name, "brand": hit.brand, "image_url": hit.image_url,
-                        "chains": chain_rows, "equivalents": equiv_rows[:MAX_EQUIVALENTS]})
-        if len(results) >= k:
-            break
-    return results
+                        "chains": chain_rows, "equivalents": equiv_rows[:MAX_EQUIVALENTS],
+                        "_relevance": relevance.get(pid, (True, 1.0))})
+    return rank_results(results)[:k]
+
+
+# Dos resultados con todas las palabras buscadas son igual de relevantes si su
+# parecido semántico no se separa más que esto del primero de su bloque.
+RELEVANCE_BAND = 0.05
+
+
+def _best_unit_price(result: dict) -> Tuple[Optional[str], float]:
+    """(etiqueta, €/base) de la cadena más barata del resultado; sin precio, infinito."""
+    for chain in result["chains"]:
+        offer = chain["offers"][0]
+        if offer.get("unit_price") is not None:
+            return offer["unit_price_label"], offer["unit_price"]
+    return None, float("inf")
+
+
+def rank_results(results: List[dict]) -> List[dict]:
+    """Bloques de relevancia y, dentro de cada bloque, del más barato al más caro.
+
+    Un bloque empieza en el resultado más relevante que queda y recoge los
+    siguientes con la misma coincidencia de texto (todas las palabras de la
+    búsqueda en el nombre) y un parecido a menos de ``RELEVANCE_BAND``. Así un
+    producto barato pero que no es lo buscado nunca adelanta a uno que sí lo es.
+    Dentro del bloque se compara en la base del resultado más relevante que tenga
+    precio (€/l, €/kg…); lo que va en otra base o sin precio queda detrás, en su
+    orden de relevancia.
+
+    Cada resultado lleva ``relevance_tier`` (0, 1, …) y ``tier_unit`` (la base del
+    bloque) para que la app reordene igual con «mis súpers» y para que «lo más
+    barato» no compare pan (€/kg) con leche (€/l).
+    """
+    ordered = sorted(enumerate(results), key=lambda e: (not e[1]["_relevance"][0], -e[1]["_relevance"][1], e[0]))
+    out: List[dict] = []
+    tier, i = 0, 0
+    while i < len(ordered):
+        lead_text, lead_sim = ordered[i][1]["_relevance"]
+        j = i
+        while (j < len(ordered) and ordered[j][1]["_relevance"][0] == lead_text
+               and ordered[j][1]["_relevance"][1] >= lead_sim - RELEVANCE_BAND):
+            j += 1
+        block = ordered[i:j]
+        # La base la marca el más relevante con precio, no la mayoría: buscando
+        # «leche de cabra», tres quesos (€/kg) no deben pasar por delante de la leche (€/l).
+        common = next((label for label, _ in (_best_unit_price(r) for _, r in block) if label), None)
+
+        def key(entry, common=common):
+            label, value = _best_unit_price(entry[1])
+            return (label != common, value if label == common else 0.0, entry[0])
+
+        for _, r in sorted(block, key=key):
+            r.pop("_relevance")
+            r["relevance_tier"] = tier
+            r["tier_unit"] = common
+            out.append(r)
+        tier, i = tier + 1, j
+    return out
 
 
 # --- Lista repartida por súper -------------------------------------------------

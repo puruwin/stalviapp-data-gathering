@@ -1,8 +1,9 @@
 /**
  * Buscador unificado entre cadenas (F8), rediseñado para la beta.
  *
- * Arriba, lo más barato de toda la búsqueda por €/kg-l-ud («leche entera» sin
- * pensar en marcas). Debajo, cada producto con una fila por súper, la más
+ * Arriba, lo más barato por €/kg-l-ud entre los resultados más relevantes
+ * («leche entera» sin pensar en marcas). Los resultados igual de relevantes
+ * van del más barato al más caro (src/search/rank.ts). Debajo, cada producto con una fila por súper, la más
  * barata marcada, y sus equivalentes de otras marcas plegados. Con «mis
  * súpers» elegidos solo se enseñan esos (con opción de ver todos).
  *
@@ -21,6 +22,7 @@ import { chainColor, chainName, euros, unitPrice } from '../../src/compare/forma
 import { STARTER_QUERIES } from '../../src/list/ListView';
 import { useRegion } from '../../src/region/RegionContext';
 import { useStores } from '../../src/region/StoresContext';
+import { cheapestRelevant, rankWithinTiers } from '../../src/search/rank';
 import { Button, Card, Icon, IconButton, Pill, Spinner, T, Toast, colors, radius, type } from '../../src/ui';
 import { MAX_WIDTH } from '../../src/ui/tokens';
 
@@ -79,12 +81,14 @@ export default function SearchScreen() {
   const data = useMemo(() => {
     const keep = (o: { supermarket: string }) =>
       (!filterOn || stores.includes(o.supermarket)) && (!pairWith || o.supermarket !== pairChain);
-    return (results.data ?? [])
+    const kept = (results.data ?? [])
       .map((r) => ({ ...r, chains: r.chains.filter(keep), equivalents: r.equivalents.filter(keep) }))
       .filter((r) => r.chains.length > 0 || r.equivalents.length > 0);
+    // Sin cadenas quitadas el orden del API ya vale; con filtro, el más barato puede ser otro.
+    return filterOn || pairWith ? rankWithinTiers(kept) : kept;
   }, [results.data, filterOn, stores, pairWith, pairChain]);
   const hidden = (results.data?.length ?? 0) - data.length;
-  const best = useMemo(() => (pairWith ? null : cheapestOf(data)), [data, pairWith]);
+  const best = useMemo(() => (pairWith ? null : cheapestRelevant(data)), [data, pairWith]);
 
   const busy = add.isPending || pair.isPending;
   const renderItem = ({ item }: { item: UnifiedResult }) => (
@@ -187,18 +191,6 @@ export default function SearchScreen() {
 
 const SIZE = /\b\d+(?:[.,]\d+)?\s*(?:x\s*\d+(?:[.,]\d+)?\s*)?(?:kg|gr?|l|ml|cl|uds?|u|unidades)\b\.?/gi;
 const withoutSize = (name: string) => name.replace(SIZE, '').replace(/\s+/g, ' ').trim();
-
-/** La oferta más barata por €/base entre todos los resultados, en la base más común. */
-function cheapestOf(results: UnifiedResult[]): Offer | null {
-  const offers = results.flatMap((r) => [...r.chains.flatMap((c) => c.offers), ...r.equivalents])
-    .filter((o) => o.unit_price != null && o.unit_price_label && o.price != null);
-  if (offers.length < 2) return null;
-  const count: Record<string, number> = {};
-  offers.forEach((o) => { count[o.unit_price_label!] = (count[o.unit_price_label!] ?? 0) + 1; });
-  const label = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
-  return offers.filter((o) => o.unit_price_label === label)
-    .reduce((a, b) => (b.unit_price! < a.unit_price! ? b : a));
-}
 
 function AddButton({ offer, added, busy, onAdd, primary }: {
   offer: Offer; added?: number; busy: boolean; onAdd: () => void; primary?: boolean;
