@@ -201,6 +201,16 @@ def test_busqueda_hibrida_texto_openai_e_intencion(client, monkeypatch):
     assert ids.index('-flan') > 2 and ids.index('-gal') > 2
     scores = [r['score'] for r in found]
     assert scores == sorted(scores, reverse=True)
+    # Con provincia (la app siempre la manda) también va por el híbrido: Aldi/Dia
+    # sin zonas entran con precio nacional, así que se usa un producto de Dia.
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category,search_embedding)
+            VALUES (%s,'Huevos M Dia','dia',1,now(),'lacteos.huevos',%s::vector)""",
+                     (prefix + '-dia', str(_vec((0, 1.0)).tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    found = http.get('/search', params={'q': 'huevos', 'k': 50, 'province': '03'}).json()
+    assert any(r['id'] == prefix + '-dia' and 'score' in r for r in found)
 
 
 def test_sin_openai_se_usan_las_reglas(client, monkeypatch):
