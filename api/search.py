@@ -32,6 +32,7 @@ if _SCRAPER_DIR not in sys.path:
 from embeddings.model import embed_query  # noqa: E402
 
 from matching.attributes import plain  # noqa: E402
+from matching.search_taxonomy import LEAVES  # noqa: E402
 
 from .db import app_conn  # noqa: E402
 from .catalogue import _source  # noqa: E402
@@ -176,7 +177,7 @@ def search_intent(ranking: List[str], category: Dict[str, Optional[str]]) -> Opt
 
 # Búsquedas de una palabra: el vector se empareja por ortografía («gel» → Ginebra,
 # «ternera» → tetina) y el voto de vecinos elige mal la categoría («pollo» → platos
-# preparados). Ahí la categoría la elige un LLM de la lista de match_category. Banco
+# preparados). Ahí la categoría la elige un LLM de la lista de tipos (search_category, 0011). Banco
 # (121 consultas): P@5 0,93 → 0,96, acierto@1 0,94 → 0,98, fallos 6 → 4. Reescribir la
 # consulta con el LLM salía peor (el vector se agarraba a «frescas», «blanco»…).
 SEARCH_LLM_MODEL = os.getenv("SEARCH_LLM_MODEL", "gpt-4o-mini")
@@ -192,11 +193,13 @@ _categories_at = 0.0
 
 
 def _category_list(cur) -> List[str]:
-    """Las match_category del catálogo, refrescadas cada hora."""
+    """Los tipos de producto del catálogo (search_category, o match_category donde falte),
+    refrescados cada hora."""
     global _categories, _categories_at
     if not _categories or time.monotonic() - _categories_at > 3600:
-        cur.execute("SELECT DISTINCT match_category FROM products WHERE match_category IS NOT NULL ORDER BY 1")
-        _categories = [r["match_category"] for r in cur.fetchall()]
+        cur.execute("""SELECT DISTINCT COALESCE(search_category, match_category) AS kind FROM products
+            WHERE COALESCE(search_category, match_category) IS NOT NULL ORDER BY 1""")
+        _categories = [r["kind"] for r in cur.fetchall()]
         _categories_at = time.monotonic()
     return _categories
 
@@ -214,7 +217,8 @@ def llm_category(query: str, categories: List[str]) -> Optional[str]:
         resp = requests.post("https://api.openai.com/v1/chat/completions", timeout=(1.5, 3.0),
                              headers={"Authorization": f"Bearer {key}"},
                              json={"model": SEARCH_LLM_MODEL, "temperature": 0, "max_tokens": 20, "messages": [
-                                 {"role": "system", "content": LLM_CATEGORY_PROMPT + "\n".join(categories)},
+                                 {"role": "system", "content": LLM_CATEGORY_PROMPT + "\n".join(
+                                     f"{c}: {LEAVES[c]}" if LEAVES.get(c) else c for c in categories)},
                                  {"role": "user", "content": text}]})
         resp.raise_for_status()
         answer = resp.json()["choices"][0]["message"]["content"].strip().strip(".«»\"'")
@@ -255,7 +259,7 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
         semantic = [r["id"] for r in cur.fetchall()]
         source, params, _ = _source(province, set(lexical) | set(semantic))
         cur.execute(f"""SELECT p.id,p.name,p.supermarket,p.price,p.price_per_unit,p.unit,p.brand,p.image_url,
-                p.master_category_id,p.match_category,
+                p.master_category_id,COALESCE(p.search_category,p.match_category) AS kind,
                 CASE WHEN p.search_embedding IS NOT NULL THEN 1-(p.search_embedding <=> %s) ELSE 0 END AS similarity
             FROM {source}""", [qvec, *params])
         rows = {r["id"]: r for r in cur.fetchall()}
@@ -265,7 +269,8 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
     lexical = [p for p in lexical if p in rows][:CANDIDATES]
     semantic = [p for p in semantic if p in rows][:CANDIDATES]
     ranking = rrf(lexical, semantic)
-    category = {p: rows[p]["match_category"] for p in ranking}
+    # El tipo de producto por producto (0011) donde lo hay; si no, la categoría F7.
+    category = {p: rows[p]["kind"] for p in ranking}
     # La categoría la votan solo los vecinos de OpenAI: el texto recupera, pero no sabe
     # el tipo de producto («chocolate con LECHE y ALMENDRAS» ganaba en «leche de almendras»).
     # Banco: P@5 0,97 → 0,97, acierto@1 0,98 → 0,99, fallos 2 → 1; el centroide de categoría, 0,92.
@@ -279,7 +284,7 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
     out = []
     for pos, pid in enumerate(ordered[:k]):
         r = rows[pid]
-        r.pop("match_category", None)
+        r.pop("kind", None)
         r["text_match"] = pid in in_lexical
         # 2 = categoría buscada, 1 = el resto; dentro, el orden combinado (como se midió en api/eval).
         r["text_rank"] = 2 if intent and category[pid] == intent else 1

@@ -133,6 +133,20 @@ Después, el scrape diario mantiene los vectores (`DAILY_SEARCH_OPENAI=0` lo apa
 El API usa `OPENAI_API_KEY` del `.env`; sin clave o si OpenAI falla, busca con las
 reglas de texto + MiniLM. Medir: `python -m api.eval.relevancia --province 03 --juicio <tsv>`.
 
+## Tipo de producto para el buscador (0011), una sola vez
+
+```bash
+# [stalvi] migración ANTES de desplegar el código que la usa; luego clasificar todo
+set -a; . ./.env; set +a
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0011_search_category.sql
+.venv/bin/python scraper/search_categories.py --escribir   # ~40.000 productos, < 1 USD
+# [root]
+systemctl restart stalvi-api
+```
+El scrape diario clasifica lo nuevo (mismo interruptor `DAILY_SEARCH_OPENAI`). Solo lo usa
+el buscador; F7 y la cesta siguen con `match_category`. Donde falte, el buscador usa
+`match_category`.
+
 ## Beta: qué medir
 
 ```bash

@@ -321,3 +321,35 @@ def test_llm_de_categoria_cachea_y_descarta_ids_inventados(monkeypatch):
     assert search.llm_category('naranjas', cats) is None  # id que no existe: se ignora
     assert search.llm_category('naranjas', cats) is None
     assert calls == ['ternera', 'naranjas']
+
+
+def test_el_tipo_por_producto_manda_sobre_la_categoria_f7(client, monkeypatch):
+    """0011: «uvas» y «yuca» comparten la hoja F7 «tropicales»; con search_category el
+    LLM elige frutas.uvas y la yuca no se cuela en el bloque de lo buscado."""
+    http, prefix = client
+    rows = [('-yuca', 'Yuca', 'frutas.tropicales', 'verduras.tuberculos', _vec((0, 1.0))),
+            ('-mango', 'Mango', 'frutas.tropicales', 'frutas.tropicales', _vec((0, 1.0), (1, 0.2))),
+            ('-uva', 'Uva blanca sin semillas', 'frutas.tropicales', 'frutas.uvas', _vec((0, 0.7), (2, 1.0))),
+            ('-pasas', 'Uvas pasas', 'frutas.deshidratadas', None, _vec((0, 0.6), (2, 1.0)))]
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, cat, kind, vec in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category,
+                    search_category,search_embedding)
+                VALUES (%s,%s,'mercadona',1,now(),%s,%s,%s::vector)""",
+                         (prefix + suffix, name, cat, kind, str(vec.tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    monkeypatch.setattr(search, '_categories', [])
+    seen = {}
+
+    def fake_llm(query, categories):
+        seen['cats'] = categories
+        return 'frutas.uvas'
+    monkeypatch.setattr(search, 'llm_category', fake_llm)
+    found = [r['id'][len(prefix):] for r in http.get('/search', params={'q': 'uvas', 'k': 50}).json()
+             if r['id'].startswith(prefix)]
+    assert found[0] == '-uva'
+    # Sin search_category (pasas) cuenta la de F7; las dos taxonomías conviven en la lista.
+    assert {'frutas.uvas', 'verduras.tuberculos', 'frutas.deshidratadas'} <= set(seen['cats'])

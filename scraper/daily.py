@@ -241,14 +241,26 @@ def prune_runs(runs_root: Path, keep_days: int, today: datetime) -> List[str]:
     return sorted(removed)
 
 
+def search_categories() -> dict:
+    """Tipo de producto del buscador (0011) de lo nuevo, con un LLM; sin clave no se hace nada."""
+    started = time.monotonic()
+    proc = subprocess.run([sys.executable, str(SCRAPER / 'search_categories.py'), '--escribir',
+                           '--cache', str(REPO / '.cache' / 'search_categories.json')],
+                          cwd=REPO, capture_output=True, text=True, timeout=1800)
+    out = (proc.stdout + proc.stderr).strip()
+    return {'status': 'ok' if proc.returncode == 0 else 'failed', 'exit_code': proc.returncode,
+            'duration_s': round(time.monotonic() - started), 'log_tail': out.splitlines()[-3:]}
+
+
 def format_alert(summary: dict) -> Optional[str]:
     """Texto de la alerta, o None si todo fue bien."""
     bad = [r for r in summary['chains'] if r['status'] != 'ok']
     embed = summary.get('embeddings', {})
     match = summary.get('matching', {})
     vectors = summary.get('search_vectors', {})
+    cats = summary.get('search_categories', {})
     if (not bad and embed.get('status') != 'failed' and match.get('status') != 'failed'
-            and vectors.get('status') != 'failed'):
+            and vectors.get('status') != 'failed' and cats.get('status') != 'failed'):
         return None
     lines = [f"⚠️ Stalvi · scrape {summary['date']} ({summary['province']})"]
     for row in summary['chains']:
@@ -264,6 +276,9 @@ def format_alert(summary: dict) -> Optional[str]:
     if summary.get('search_vectors', {}).get('status') == 'failed':
         # El buscador sigue funcionando: lo nuevo sale por texto hasta la próxima noche.
         lines.append(f"❌ vectores de búsqueda: código {summary['search_vectors'].get('exit_code')}")
+    if summary.get('search_categories', {}).get('status') == 'failed':
+        # Lo nuevo queda sin tipo hasta la próxima noche: el buscador lo ordena tras lo clasificado.
+        lines.append(f"❌ categorías de búsqueda: código {summary['search_categories'].get('exit_code')}")
     if match.get('status') == 'failed':
         lines.append(f"❌ emparejado: código {match.get('exit_code')}")
     lines.append(f"Informe: {summary['run_dir']}/summary.json")
@@ -325,6 +340,9 @@ def format_report(summary: dict) -> str:
     if summary.get('search_vectors', {}).get('status') == 'failed':
         # El buscador sigue funcionando: lo nuevo sale por texto hasta la próxima noche.
         lines.append(f"❌ vectores de búsqueda: código {summary['search_vectors'].get('exit_code')}")
+    if summary.get('search_categories', {}).get('status') == 'failed':
+        # Lo nuevo queda sin tipo hasta la próxima noche: el buscador lo ordena tras lo clasificado.
+        lines.append(f"❌ categorías de búsqueda: código {summary['search_categories'].get('exit_code')}")
     if match.get('status') == 'failed':
         lines.append(f"❌ emparejado: código {match.get('exit_code')}")
     elif match:
@@ -428,6 +446,10 @@ def main(argv=None) -> int:
                 summary['search_vectors'] = search_vectors()
             except subprocess.TimeoutExpired:
                 summary['search_vectors'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
+            try:
+                summary['search_categories'] = search_categories()
+            except subprocess.TimeoutExpired:
+                summary['search_categories'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
         if os.getenv('DAILY_MATCH', '0') == '1' and summary['embeddings'].get('status') == 'ok':
             try:
                 summary['matching'] = match_products()

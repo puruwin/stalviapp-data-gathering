@@ -69,6 +69,7 @@ python scraper/embed.py all                                # embeddings + protot
 python scraper/embed.py search "chocolate negro"           # búsqueda semántica
 python scraper/embed.py eval                               # métricas de catalogación
 python scraper/search_vectors.py                           # vectores OpenAI de búsqueda (0010), incremental
+python scraper/search_categories.py --escribir             # tipo de producto del buscador por LLM (0011), incremental
 python -m api.eval.relevancia --province 03 --openai       # banco de relevancia del buscador (P@5)
 
 # Emparejado entre cadenas (F7): idéntico / equivalente
