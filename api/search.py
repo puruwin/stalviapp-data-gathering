@@ -186,11 +186,11 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
         cur.execute("""SELECT id FROM products WHERE search_embedding IS NOT NULL
             ORDER BY search_embedding <=> %s LIMIT %s""", (qvec, CANDIDATES * 2))
         semantic = [r["id"] for r in cur.fetchall()]
-        source, params, _ = _source(province)
+        source, params, _ = _source(province, set(lexical) | set(semantic))
         cur.execute(f"""SELECT p.id,p.name,p.supermarket,p.price,p.price_per_unit,p.unit,p.brand,p.image_url,
                 p.master_category_id,p.match_category,
                 CASE WHEN p.search_embedding IS NOT NULL THEN 1-(p.search_embedding <=> %s) ELSE 0 END AS similarity
-            FROM {source} WHERE p.id = ANY(%s)""", [qvec, *params, list(set(lexical) | set(semantic))])
+            FROM {source}""", [qvec, *params])
         rows = {r["id"]: r for r in cur.fetchall()}
     # La provincia se aplica antes de cortar, como en search_rules.
     lexical = [p for p in lexical if p in rows][:CANDIDATES]

@@ -171,9 +171,9 @@ def load_offers(cur, ids: Iterable[str], province: str = "") -> Dict[str, Offer]
     ids = sorted(set(ids))
     if not ids:
         return {}
-    source, params, _ = _source(province)
+    source, params, _ = _source(province, ids)
     cur.execute(f"""SELECT p.id, p.name, p.supermarket, p.price, p.price_per_unit, p.unit,
-        p.brand, p.image_url FROM {source} WHERE p.id = ANY(%s)""", [*params, ids])
+        p.brand, p.image_url FROM {source}""", params)
     return {r["id"]: Offer.from_row(r) for r in cur.fetchall()}
 
 
