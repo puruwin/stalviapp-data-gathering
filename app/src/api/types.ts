@@ -111,6 +111,8 @@ export type UnifiedResult = {
   image_url: string | null;
   chains: { supermarket: string; offers: Offer[] }[];
   equivalents: Offer[];
+  /** Bloque de igual relevancia (0 = lo más parecido a la búsqueda); dentro, del más barato al más caro. */
+  relevance_tier: number;
 };
 
 export type Suggestion = Offer & {

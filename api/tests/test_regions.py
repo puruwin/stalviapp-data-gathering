@@ -89,3 +89,25 @@ def test_snapshot_is_idempotent_and_retires_missing_products_atomically(client,m
         assert conn.execute('SELECT available FROM product_availability WHERE product_id=%s AND zone_id=%s',
                             (prefix+'-down',prefix+'b')).fetchone()['available'] is True
         conn.execute('SET LOCAL ROLE app_user')
+
+
+def test_busqueda_por_palabras_en_cualquier_orden(client, monkeypatch):
+    """«leche de cabra semidesnatada» encuentra «Leche semidesnatada de cabra»."""
+    http, prefix = client
+    assert search.query_terms('Leche de Cabra semidesnatadas') == ['leche', 'cabra', 'semidesnatada']
+    assert search.query_terms('azúcar') == ['azucar']
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name in [('-cabra', 'Leche semidesnatada de cabra Hacendado'),
+                             ('-vaca', 'Leche semidesnatada Hacendado'),
+                             ('-azucar', 'Azúcar blanco 1 kg')]:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen)
+                VALUES (%s,%s,'mercadona',1,now())""", (prefix + suffix, name))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'embed_query', lambda q: np.ones(384, dtype=np.float32))
+    found = http.get('/search', params={'q': 'leche de cabra semidesnatada', 'k': 50}).json()
+    mine = {r['id']: r['text_match'] for r in found if r['id'].startswith(prefix)}
+    assert mine == {prefix + '-cabra': True}
+    found = http.get('/search', params={'q': 'azucar', 'k': 50}).json()
+    assert any(r['id'] == prefix + '-azucar' and r['text_match'] for r in found)

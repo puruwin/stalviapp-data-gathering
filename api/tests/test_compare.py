@@ -107,7 +107,10 @@ def test_precio_por_unidad_normalizado():
 
 def test_busqueda_agrupa_cadenas_formatos_y_equivalentes(world, monkeypatch):
     http, ids, _, _ = world
-    hits = [{'id': ids[k]} for k in ('m1', 'm6', 'a')]
+    # La leche de Aldi es más barata, pero se parece menos a lo buscado: va detrás.
+    hits = [{'id': ids['m1'], 'text_match': True, 'similarity': 0.90},
+            {'id': ids['m6'], 'text_match': True, 'similarity': 0.90},
+            {'id': ids['a'], 'text_match': True, 'similarity': 0.80}]
     monkeypatch.setattr(main, 'search_products', lambda *a, **kw: hits)
     data = http.get('/search/unified', params={'q': 'leche'}).json()
     assert [r['id'] for r in data] == [ids['m1'], ids['a']]
@@ -120,6 +123,60 @@ def test_busqueda_agrupa_cadenas_formatos_y_equivalentes(world, monkeypatch):
     assert mercadona[0]['unit_price'] == 1.10 and mercadona[0]['unit_price_label'] == '€/l'
     # Equivalentes: Aldi sí; Dia no, porque está vetado frente al producto buscado.
     assert [e['id'] for e in first['equivalents']] == [ids['a']]
+    assert [r['relevance_tier'] for r in data] == [0, 1]
+
+
+def _insertar(conn, rows, identicos=()):
+    """Inserta productos como owner dentro de la transacción de la prueba y vuelve a app_user."""
+    at = datetime.now(timezone.utc) - timedelta(hours=1)
+    conn.execute('RESET ROLE')
+    for pid, name, market, price, ppu, unit, brand in rows:
+        conn.execute("""INSERT INTO products (id,name,supermarket,price,price_per_unit,unit,brand,last_seen)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""", (pid, name, market, price, ppu, unit, brand, at))
+    for members in identicos:
+        gid = conn.execute("INSERT INTO product_groups (tier) VALUES ('identico') RETURNING id").fetchone()['id']
+        for m in members:
+            conn.execute('INSERT INTO product_group_members VALUES (%s,%s,%s)', (gid, m, 'identico'))
+    conn.execute('SET LOCAL ROLE app_user')
+
+
+def test_igual_de_relevantes_sale_primero_el_mas_barato(world, monkeypatch):
+    """Caso de David (2026-12-10): «leche de cabra semidesnatada» ponía Puleva
+    (2,35-2,39 €/l) por encima de Hacendado (1,97 €/l)."""
+    http, _, _, conn = world
+    p = f'cabra-{uuid4().hex[:8]}-'
+    _insertar(conn, [
+        (p + 'ph', 'Leche de Cabra Semidesnatada Botella 1 L', 'hiperber', 2.35, None, None, 'PULEVA'),
+        (p + 'pc', 'Leche de Cabra Semidesnatada Botella 1 L', 'consum', 2.39, 2.39, 'L', 'PULEVA'),
+        (p + 'pm', 'Leche de Cabra Semidesnatada Botella 1 L', 'masymas', 2.39, None, None, 'PULEVA'),
+        (p + 'hac', 'Leche semidesnatada de cabra Hacendado', 'mercadona', 1.97, 1.97, 'L', None),
+        # Más barata, pero de vaca: no tiene «cabra» en el nombre.
+        (p + 'vaca', 'Leche semidesnatada 1 L', 'dia', 0.89, 0.89, 'l', 'DIA'),
+        # Tiene todas las palabras pero se parece mucho menos (yogur, €/kg).
+        (p + 'yog', 'Yogur de leche de cabra semidesnatada 4 x 125 g', 'consum', 1.60, 3.20, 'Kg', 'CONSUM'),
+    ], identicos=[[p + 'ph', p + 'pc', p + 'pm']])
+    hits = [{'id': p + 'ph', 'text_match': True, 'similarity': 0.93},
+            {'id': p + 'pc', 'text_match': True, 'similarity': 0.93},
+            {'id': p + 'pm', 'text_match': True, 'similarity': 0.93},
+            {'id': p + 'hac', 'text_match': True, 'similarity': 0.91},
+            {'id': p + 'yog', 'text_match': True, 'similarity': 0.80},
+            {'id': p + 'vaca', 'text_match': False, 'similarity': 0.88}]
+    monkeypatch.setattr(main, 'search_products', lambda *a, **kw: hits)
+    data = http.get('/search/unified', params={'q': 'leche de cabra semidesnatada'}).json()
+    assert [r['id'] for r in data] == [p + 'hac', p + 'ph', p + 'yog', p + 'vaca']
+    assert [r['relevance_tier'] for r in data] == [0, 0, 1, 2]
+    # Dentro de Puleva, las cadenas siguen de menor a mayor €/l.
+    assert [c['supermarket'] for c in data[1]['chains']][0] == 'hiperber'
+
+
+def test_rank_results_base_distinta_y_sin_precio_van_detras():
+    def r(pid, label, value, sim):
+        offer = {'unit_price': value, 'unit_price_label': label}
+        return {'id': pid, 'chains': [{'supermarket': 'x', 'offers': [offer]}], '_relevance': (True, sim)}
+    out = compare.rank_results([r('a', '€/l', 2.0, 0.90), r('b', '€/kg', 0.5, 0.90),
+                                r('c', None, None, 0.89), r('d', '€/l', 1.0, 0.88)])
+    assert [x['id'] for x in out] == ['d', 'a', 'b', 'c']
+    assert {x['relevance_tier'] for x in out} == {0}
 
 
 def test_lista_por_super_con_sugerencia_y_total(world):
