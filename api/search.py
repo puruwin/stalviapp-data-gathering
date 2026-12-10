@@ -215,9 +215,12 @@ LLM_KINDS_PROMPT = (
     "Eres el buscador de una app de supermercados en España. Dada la búsqueda del "
     "usuario, responde con los identificadores de la lista de los tipos de producto "
     "que quiere comprar, de más a menos probable, separados por comas, como mucho "
-    f"{MAX_KINDS}. Solo tipos que SON lo buscado: no platos preparados ni productos que "
-    "solo lo llevan como ingrediente o sabor, salvo que lo pida. Si ninguno encaja, "
-    "responde «ninguna».\n\nTipos:\n")
+    f"{MAX_KINDS}. Pon primero el producto básico que más se compra con esas palabras "
+    "(lo fresco o en su forma natural antes que en polvo, en salsa o procesado). Si la "
+    "búsqueda es genérica o ambigua, da todos los tipos que encajan en vez de abstenerte. "
+    "Solo tipos que SON lo buscado: no platos preparados ni productos que solo lo llevan "
+    "como ingrediente o sabor, salvo que lo pida. Responde «ninguna» solo si ningún tipo "
+    "de la lista tiene que ver con la búsqueda.\n\nTipos:\n")
 
 
 def kinds_prompt(categories: List[str]) -> str:
