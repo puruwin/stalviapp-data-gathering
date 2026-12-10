@@ -3,7 +3,7 @@ Búsqueda de productos para el API.
 
 Por defecto es híbrida (``search_hybrid``): texto con stemming en español +
 vectores de OpenAI (migración 0010), combinados por posición (RRF), y delante
-los de la categoría que se busca, deducida de los primeros resultados. En el
+los de la categoría que se busca, votada por los 10 vecinos más cercanos de OpenAI. En el
 banco api/eval da P@5 0,97 frente a 0,91 de las reglas de texto con MiniLM.
 
 Si OpenAI no responde, no hay clave o aún no hay vectores, se usa
@@ -186,18 +186,21 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
         cur.execute("""SELECT id FROM products WHERE search_embedding IS NOT NULL
             ORDER BY search_embedding <=> %s LIMIT %s""", (qvec, CANDIDATES * 2))
         semantic = [r["id"] for r in cur.fetchall()]
-        source, params, _ = _source(province)
+        source, params, _ = _source(province, set(lexical) | set(semantic))
         cur.execute(f"""SELECT p.id,p.name,p.supermarket,p.price,p.price_per_unit,p.unit,p.brand,p.image_url,
                 p.master_category_id,p.match_category,
                 CASE WHEN p.search_embedding IS NOT NULL THEN 1-(p.search_embedding <=> %s) ELSE 0 END AS similarity
-            FROM {source} WHERE p.id = ANY(%s)""", [qvec, *params, list(set(lexical) | set(semantic))])
+            FROM {source}""", [qvec, *params])
         rows = {r["id"]: r for r in cur.fetchall()}
     # La provincia se aplica antes de cortar, como en search_rules.
     lexical = [p for p in lexical if p in rows][:CANDIDATES]
     semantic = [p for p in semantic if p in rows][:CANDIDATES]
     ranking = rrf(lexical, semantic)
     category = {p: rows[p]["match_category"] for p in ranking}
-    intent = search_intent(ranking, category)
+    # La categoría la votan solo los vecinos de OpenAI: el texto recupera, pero no sabe
+    # el tipo de producto («chocolate con LECHE y ALMENDRAS» ganaba en «leche de almendras»).
+    # Banco: P@5 0,97 → 0,97, acierto@1 0,98 → 0,99, fallos 2 → 1; el centroide de categoría, 0,92.
+    intent = search_intent(semantic, category)
     in_lexical = set(lexical)
     # Lo de la categoría buscada, delante; dentro y fuera, el orden combinado.
     ordered = [p for p in ranking if intent and category[p] == intent] + \

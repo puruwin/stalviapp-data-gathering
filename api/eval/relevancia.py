@@ -166,12 +166,36 @@ def main() -> None:
 
         def oq(q: str) -> np.ndarray:
             if q not in qcache:
-                qcache[q] = ov._embed_batch([q], os.environ["OPENAI_API_KEY"])[0]
+                v = ov._embed_batch([q], os.environ["OPENAI_API_KEY"])[0]
+                qcache[q] = v / np.linalg.norm(v)
             return qcache[q]
         variants["OpenAI"] = lambda q: semantic(oq(q), oa_ids, oa)
         variants["híbrido OpenAI"] = lambda q: rrf(lexical(q, ids), semantic(oq(q), oa_ids, oa))
         variants["híbrido OpenAI + intención"] = lambda q: with_intent(variants["híbrido OpenAI"](q), catalogue)
         variants["reglas + OpenAI"] = lambda q: rules_rank(q, catalogue, semantic(oq(q), oa_ids, oa, 2000))
+
+        def first(ranking: List[str], intent) -> List[str]:
+            if not intent:
+                return ranking
+            return ([p for p in ranking if catalogue[p]["match_category"] == intent]
+                    + [p for p in ranking if catalogue[p]["match_category"] != intent])
+
+        # Intención votada solo por los vecinos de OpenAI (el texto recupera, no decide el tipo).
+        def intent_semantic(q: str) -> List[str]:
+            sem = semantic(oq(q), oa_ids, oa)
+            votes = Counter(catalogue[p]["match_category"] for p in sem[:10] if catalogue[p]["match_category"])
+            return first(rrf(lexical(q, ids), sem), votes.most_common(1)[0][0] if votes else None)
+        variants["híbrido OpenAI + intención semántica"] = intent_semantic
+
+        # Intención = categoría cuyo centro (media de vectores) está más cerca de la búsqueda.
+        cat_of = np.array([catalogue[p]["match_category"] or "" for p in oa_ids])
+        centroid_cats = [c for c, n in Counter(cat_of.tolist()).items() if c and n >= 5]
+        centroids = np.stack([oa[cat_of == c].mean(axis=0) for c in centroid_cats])
+        centroids /= np.linalg.norm(centroids, axis=1, keepdims=True)
+
+        def intent_centroid(q: str) -> List[str]:
+            return first(rrf(lexical(q, ids), semantic(oq(q), oa_ids, oa)), centroid_cats[int(np.argmax(centroids @ oq(q)))])
+        variants["híbrido OpenAI + intención centroide"] = intent_centroid
 
     judgement = load_judgement(args.juicio) if args.juicio else None
     if args.volcar:

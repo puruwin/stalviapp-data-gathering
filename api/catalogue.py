@@ -27,13 +27,21 @@ _PREVIOUS = """LEFT JOIN LATERAL (
 
 
 
-def _source(province: str = ''):
+def _source(province: str = '', ids=None):
     """Una fila por producto; precio y fecha del centro elegido en la provincia.
 
-    Las cadenas sin zonas (precio nacional) entran siempre con su precio general."""
+    Las cadenas sin zonas (precio nacional) entran siempre con su precio general.
+    Con ``ids`` el filtro va DENTRO de la subconsulta: el DISTINCT ON impide que
+    Postgres lo empuje solo, y sin él se resuelve la disponibilidad de todo el
+    catálogo regional (~0,9 s por búsqueda en la VPS) para quedarse con unos cientos."""
     if not province:
+        if ids is not None:
+            return '(SELECT * FROM products WHERE id = ANY(%s)) p', [list(ids)], _PREVIOUS
         return 'products p', [], _PREVIOUS
-    source = """(SELECT
+    only_a = 'AND a.product_id = ANY(%s)' if ids is not None else ''
+    only_b = 'AND b.id = ANY(%s)' if ids is not None else ''
+
+    source = f"""(SELECT
         b.id,b.name,b.supermarket,b.category,b.master_category_id,b.match_category,b.brand,b.url,b.image_url,
         b.created_at,b.embedding,b.search_embedding,a.price,a.price_per_unit,a.unit,a.observed_at AS last_seen,
         a.zone_id AS selected_zone_id,
@@ -46,7 +54,7 @@ def _source(province: str = ''):
             FROM product_availability a
             JOIN catalogue_zone_provinces zp ON zp.market=a.market AND zp.zone_id=a.zone_id
             JOIN catalogue_zones z ON z.market=a.market AND z.zone_id=a.zone_id
-            WHERE zp.province_code=%s AND a.available
+            WHERE zp.province_code=%s AND a.available {only_a}
             ORDER BY a.product_id,a.zone_id
         ) a ON b.id=a.product_id AND b.supermarket=a.market
         UNION ALL
@@ -56,7 +64,7 @@ def _source(province: str = ''):
         b.created_at,b.embedding,b.search_embedding,b.price,b.price_per_unit,b.unit,b.last_seen,NULL AS selected_zone_id,
         b.source_metadata
         FROM products b
-        WHERE NOT EXISTS (SELECT 1 FROM catalogue_zones z WHERE z.market=b.supermarket)
+        WHERE NOT EXISTS (SELECT 1 FROM catalogue_zones z WHERE z.market=b.supermarket) {only_b}
     ) p"""
     previous = """LEFT JOIN LATERAL (
         SELECT ph.price FROM regional_price_history ph
@@ -64,7 +72,8 @@ def _source(province: str = ''):
           AND ph.price IS NOT NULL AND p.price IS NOT NULL AND ph.price<>p.price
         ORDER BY ph.changed_at DESC,ph.id DESC LIMIT 1
     ) previous ON true"""
-    return source, [province], previous
+    extra = [list(ids), list(ids)] if ids is not None else []
+    return source, [province, *extra], previous
 
 def _numbers(row: dict) -> dict:
     for key in ('price', 'price_per_unit', 'previous_price'):
