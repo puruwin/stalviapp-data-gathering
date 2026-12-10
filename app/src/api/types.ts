@@ -113,6 +113,8 @@ export type UnifiedResult = {
   equivalents: Offer[];
   /** Bloque de igual relevancia (0 = lo más parecido a la búsqueda); dentro, del más barato al más caro. */
   relevance_tier: number;
+  /** Base (€/l, €/kg…) del resultado más relevante del bloque: la que se compara. */
+  tier_unit: string | null;
 };
 
 export type Suggestion = Offer & {

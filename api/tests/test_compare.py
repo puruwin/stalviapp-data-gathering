@@ -304,3 +304,15 @@ def test_app_user_no_escribe_feedback_directamente(world):
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         conn.execute("INSERT INTO match_feedback (product_a,product_b) VALUES (%s,%s)",
                      tuple(sorted((ids['q'], ids['c']))))
+
+
+def test_la_base_del_bloque_es_la_del_mas_relevante_no_la_mayoria():
+    """«leche de cabra»: tres quesos de cabra (€/kg) no adelantan a la leche (€/l)."""
+    def r(pid, label, value, sim):
+        offer = {'unit_price': value, 'unit_price_label': label}
+        return {'id': pid, 'chains': [{'supermarket': 'x', 'offers': [offer]}], '_relevance': (True, sim)}
+    out = compare.rank_results([r('leche-puleva', '€/l', 2.35, 0.92), r('queso1', '€/kg', 9.0, 0.91),
+                                r('queso2', '€/kg', 8.0, 0.90), r('leche-hacendado', '€/l', 1.97, 0.90),
+                                r('queso3', '€/kg', 7.0, 0.89)])
+    assert [x['id'] for x in out] == ['leche-hacendado', 'leche-puleva', 'queso1', 'queso2', 'queso3']
+    assert {x['tier_unit'] for x in out} == {'€/l'}

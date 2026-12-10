@@ -276,11 +276,13 @@ def rank_results(results: List[dict]) -> List[dict]:
     siguientes con la misma coincidencia de texto (todas las palabras de la
     búsqueda en el nombre) y un parecido a menos de ``RELEVANCE_BAND``. Así un
     producto barato pero que no es lo buscado nunca adelanta a uno que sí lo es.
-    Dentro del bloque se compara en la base más común (€/l, €/kg…); lo que va en
-    otra base o sin precio queda detrás, en su orden de relevancia.
+    Dentro del bloque se compara en la base del resultado más relevante que tenga
+    precio (€/l, €/kg…); lo que va en otra base o sin precio queda detrás, en su
+    orden de relevancia.
 
-    Cada resultado lleva ``relevance_tier`` (0, 1, …) para que la app pueda
-    reordenar igual dentro del bloque cuando filtra por «mis súpers».
+    Cada resultado lleva ``relevance_tier`` (0, 1, …) y ``tier_unit`` (la base del
+    bloque) para que la app reordene igual con «mis súpers» y para que «lo más
+    barato» no compare pan (€/kg) con leche (€/l).
     """
     ordered = sorted(enumerate(results), key=lambda e: (not e[1]["_relevance"][0], -e[1]["_relevance"][1], e[0]))
     out: List[dict] = []
@@ -292,8 +294,9 @@ def rank_results(results: List[dict]) -> List[dict]:
                and ordered[j][1]["_relevance"][1] >= lead_sim - RELEVANCE_BAND):
             j += 1
         block = ordered[i:j]
-        labels = [label for label, _ in (_best_unit_price(r) for _, r in block) if label]
-        common = max(set(labels), key=labels.count) if labels else None
+        # La base la marca el más relevante con precio, no la mayoría: buscando
+        # «leche de cabra», tres quesos (€/kg) no deben pasar por delante de la leche (€/l).
+        common = next((label for label, _ in (_best_unit_price(r) for _, r in block) if label), None)
 
         def key(entry, common=common):
             label, value = _best_unit_price(entry[1])
@@ -302,6 +305,7 @@ def rank_results(results: List[dict]) -> List[dict]:
         for _, r in sorted(block, key=key):
             r.pop("_relevance")
             r["relevance_tier"] = tier
+            r["tier_unit"] = common
             out.append(r)
         tier, i = tier + 1, j
     return out
