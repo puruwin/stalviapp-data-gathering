@@ -16,6 +16,7 @@ import { FlatList, Image, Pressable, StyleSheet, TextInput, View } from 'react-n
 
 import { api } from '../../src/api/client';
 import type { FeedbackVerdict, Offer, UnifiedResult } from '../../src/api/types';
+import { safeURL } from '../../src/backoffice/format';
 import { chainColor, chainName, euros, unitPrice } from '../../src/compare/format';
 import { STARTER_QUERIES } from '../../src/list/ListView';
 import { useRegion } from '../../src/region/RegionContext';
@@ -211,6 +212,31 @@ function AddButton({ offer, added, busy, onAdd, primary }: {
   );
 }
 
+/**
+ * Foto del producto enlazada desde la web de la cadena. Si falta, no es una
+ * URL http(s) o no carga (404, bloqueo de hotlinking), se ve el icono gris en
+ * vez de un hueco vacío.
+ */
+function Thumb({ url }: { url: string | null }) {
+  const [failed, setFailed] = useState(false);
+  const src = safeURL(url);
+  useEffect(() => setFailed(false), [src]);
+  if (!src || failed) {
+    return (
+      <View style={[styles.thumb, styles.thumbEmpty]} testID="thumb-placeholder">
+        <Icon name="shopping-bag" size={20} color={colors.faint} />
+      </View>
+    );
+  }
+  // Marco blanco: las fotos de las cadenas vienen sobre blanco y con margen.
+  return (
+    <View style={[styles.thumb, styles.thumbPhoto]}>
+      <Image source={{ uri: src }} style={styles.thumbImage} resizeMode="contain"
+        accessibilityIgnoresInvertColors onError={() => setFailed(true)} testID="thumb-image" />
+    </View>
+  );
+}
+
 function ResultCard({ result, pairWith, busy, added, onAdd, onPair }: {
   result: UnifiedResult; pairWith?: string; busy: boolean; added: Record<string, number>;
   onAdd: (offer: Offer) => void; onPair: (offer: Offer, verdict: FeedbackVerdict) => void;
@@ -220,9 +246,7 @@ function ResultCard({ result, pairWith, busy, added, onAdd, onPair }: {
   return (
     <View style={styles.card} accessibilityLabel={`Resultado ${result.name}`}>
       <View style={styles.cardHeader}>
-        {result.image_url
-          ? <Image source={{ uri: result.image_url }} style={styles.thumb} />
-          : <View style={[styles.thumb, styles.thumbEmpty]}><Icon name="shopping-bag" size={20} color={colors.faint} /></View>}
+        <Thumb url={result.image_url} />
         <View style={styles.flex}>
           <T variant="bodyStrong">{result.name}</T>
           {!!result.brand && <T variant="small" color={colors.muted}>{result.brand}</T>}
@@ -318,7 +342,9 @@ const styles = StyleSheet.create({
   bestRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 4 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-  thumb: { width: 44, height: 44, borderRadius: radius.sm },
+  thumb: { width: 56, height: 56, borderRadius: radius.sm, overflow: 'hidden' },
+  thumbPhoto: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 2 },
+  thumbImage: { width: '100%', height: '100%' },
   thumbEmpty: { backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
   chainRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   chainLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
