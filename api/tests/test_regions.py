@@ -111,3 +111,24 @@ def test_busqueda_por_palabras_en_cualquier_orden(client, monkeypatch):
     assert mine == {prefix + '-cabra': True}
     found = http.get('/search', params={'q': 'azucar', 'k': 50}).json()
     assert any(r['id'] == prefix + '-azucar' and r['text_match'] for r in found)
+
+
+def test_huevos_antes_que_flan_de_huevo(client, monkeypatch):
+    """«huevos» (2026-12-10): 181 nombres llevan «huevo» y el parecido semántico ponía
+    flanes y pasta delante; los huevos quedaban fuera de los 20 resultados."""
+    http, prefix = client
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name in [('-flan', 'Flan de huevo Hacendado'), ('-nidos', 'Nidos al huevo'),
+                             ('-l', 'Huevos grandes L'), ('-docena', '12 Huevos camperos'),
+                             ('-cabra', 'Leche semidesnatada de cabra Hacendado')]:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen)
+                VALUES (%s,%s,'mercadona',1,now())""", (prefix + suffix, name))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'embed_query', lambda q: np.ones(384, dtype=np.float32))
+    found = http.get('/search', params={'q': 'huevos', 'k': 50}).json()
+    mine = [(r['id'][len(prefix):], r['text_rank']) for r in found if r['id'].startswith(prefix)]
+    assert mine == [('-docena', 2), ('-l', 2), ('-flan', 1), ('-nidos', 1)]
+    found = http.get('/search', params={'q': 'leche de cabra', 'k': 50}).json()
+    assert [r['text_rank'] for r in found if r['id'] == prefix + '-cabra'] == [2]

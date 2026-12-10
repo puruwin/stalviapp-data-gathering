@@ -209,7 +209,8 @@ def unified_search(cur, hits: List[dict], province: str = "", k: int = 20) -> Li
     €/kg-l-ud (ver ``rank_results``); la relevancia manda sobre el precio.
     """
     hit_ids = [h["id"] for h in hits]
-    relevance = {h["id"]: (bool(h.get("text_match", True)), float(h.get("similarity") or 0.0)) for h in hits}
+    relevance = {h["id"]: (int(h.get("text_rank", 1 if h.get("text_match", True) else 0)),
+                           float(h.get("similarity") or 0.0)) for h in hits}
     rel = load_relations(cur, hit_ids)
     wanted = set(hit_ids)
     for pid in hit_ids:
@@ -251,7 +252,7 @@ def unified_search(cur, hits: List[dict], province: str = "", k: int = 20) -> Li
         equiv_rows = [o.as_dict(tier=EQUIVALENTE) for o in _sort_offers(list(equivalents.values()), hit)]
         results.append({"id": pid, "name": hit.name, "brand": hit.brand, "image_url": hit.image_url,
                         "chains": chain_rows, "equivalents": equiv_rows[:MAX_EQUIVALENTS],
-                        "_relevance": relevance.get(pid, (True, 1.0))})
+                        "_relevance": relevance.get(pid, (1, 1.0))})
     return rank_results(results)[:k]
 
 
@@ -273,8 +274,8 @@ def rank_results(results: List[dict]) -> List[dict]:
     """Bloques de relevancia y, dentro de cada bloque, del más barato al más caro.
 
     Un bloque empieza en el resultado más relevante que queda y recoge los
-    siguientes con la misma coincidencia de texto (todas las palabras de la
-    búsqueda en el nombre) y un parecido a menos de ``RELEVANCE_BAND``. Así un
+    siguientes con la misma coincidencia de texto (2 = el nombre empieza por lo
+    buscado y lo contiene todo, 1 = solo lo contiene, 0 = nada) y un parecido a menos de ``RELEVANCE_BAND``. Así un
     producto barato pero que no es lo buscado nunca adelanta a uno que sí lo es.
     Dentro del bloque se compara en la base del resultado más relevante que tenga
     precio (€/l, €/kg…); lo que va en otra base o sin precio queda detrás, en su
@@ -284,7 +285,7 @@ def rank_results(results: List[dict]) -> List[dict]:
     bloque) para que la app reordene igual con «mis súpers» y para que «lo más
     barato» no compare pan (€/kg) con leche (€/l).
     """
-    ordered = sorted(enumerate(results), key=lambda e: (not e[1]["_relevance"][0], -e[1]["_relevance"][1], e[0]))
+    ordered = sorted(enumerate(results), key=lambda e: (-e[1]["_relevance"][0], -e[1]["_relevance"][1], e[0]))
     out: List[dict] = []
     tier, i = 0, 0
     while i < len(ordered):
