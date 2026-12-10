@@ -19,7 +19,7 @@ import shutil
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Callable, Dict, List
+from typing import Callable, Dict, List, Optional
 
 import numpy as np
 
@@ -132,6 +132,7 @@ def main() -> None:
     ap.add_argument("--openai", action="store_true")
     ap.add_argument("--detalle", action="store_true", help="top 5 de las consultas que fallan")
     ap.add_argument("--volcar", type=Path, help="TSV con el top 10 de todas las variantes, para juzgar")
+    ap.add_argument("--intencion", action="store_true", help="categorías votadas por los vecinos de OpenAI")
     ap.add_argument("--juicio", type=Path, help="TSV juzgado (consulta, id, 1|0): sustituye a la categoría")
     args = ap.parse_args()
 
@@ -187,6 +188,129 @@ def main() -> None:
             return first(rrf(lexical(q, ids), sem), votes.most_common(1)[0][0] if votes else None)
         variants["híbrido OpenAI + intención semántica"] = intent_semantic
 
+        # ¿Cuántos vecinos votan, y pesa el parecido? (búsquedas genéricas: «pollo»)
+        def intent_votes(n: int, weighted: bool = False):
+            def run(q: str) -> List[str]:
+                qv = oq(q)
+                sem = semantic(qv, oa_ids, oa)
+                votes: Counter = Counter()
+                for p in sem[:n]:
+                    c = catalogue[p]["match_category"]
+                    if c:
+                        votes[c] += float(oa[oa_pos[p]] @ qv) if weighted else 1
+                return first(rrf(lexical(q, ids), sem), votes.most_common(1)[0][0] if votes else None)
+            return run
+        oa_pos = {p: i for i, p in enumerate(oa_ids)}
+
+        # --- Búsquedas genéricas: qué se embebe y cómo se decide la categoría ---
+        # Una palabra suelta en minúscula se parece por cómo se escribe («gel» → Ginebra).
+        def embed_text(text: str) -> np.ndarray:
+            return oq(text)
+
+        templates = {
+            "Mayúscula": lambda q: q[:1].upper() + q[1:],
+            "plantilla": lambda q: f"Producto de supermercado: {q}",
+        }
+        llm_model = os.getenv("EVAL_LLM_MODEL")
+        llm_cache: Dict[str, str] = {}
+
+        def expand(q: str) -> str:
+            """Una frase que describe el producto básico que busca quien escribe q (LLM, con caché)."""
+            if q not in llm_cache:
+                import requests
+                body = {"model": llm_model, "temperature": 0, "max_tokens": 60, "messages": [
+                    {"role": "system", "content": (
+                        "Eres el buscador de una app de supermercados en España. Reescribe la búsqueda del "
+                        "usuario como una frase corta que describa el producto básico que quiere comprar "
+                        "(tipo de producto y, si cabe, formatos o cortes típicos). Sin marcas, sin "
+                        "explicaciones, solo la frase en español.")},
+                    {"role": "user", "content": q}]}
+                r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
+                                  headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
+                r.raise_for_status()
+                llm_cache[q] = r.json()["choices"][0]["message"]["content"].strip()
+            return llm_cache[q]
+        if llm_model:
+            templates["LLM"] = expand
+
+        # Nombres de categoría embebidos («carnes, pollo»): 211 textos limpios, sin el ruido del catalogado.
+        all_cats = sorted({r["match_category"] for r in catalogue.values() if r["match_category"]})
+        cat_vecs = np.stack([oq("Categoría de supermercado: " + c.replace(".", ", ").replace("_", " "))
+                             for c in all_cats])
+
+        def head_first(q: str, ranking: List[str]) -> List[str]:
+            """Una sola palabra: primero los nombres que EMPIEZAN por ella («Pollo entero» antes que
+            «Croquetas de pollo»), sin salir del orden del resto."""
+            terms = search.query_terms(q)
+            if len(terms) != 1:
+                return ranking
+            import re as _re
+            head = _re.compile("^[^a-z]*" + _re.escape(terms[0]))
+            return ([p for p in ranking if head.search(plain(catalogue[p]["name"]))]
+                    + [p for p in ranking if not head.search(plain(catalogue[p]["name"]))])
+
+        def generic(transform=None, intent_by="vecinos", heads=False):
+            def run(q: str) -> List[str]:
+                qv = embed_text(transform(q)) if transform else oq(q)
+                sem = semantic(qv, oa_ids, oa)
+                if intent_by == "nombres":
+                    intent = all_cats[int(np.argmax(cat_vecs @ qv))]
+                else:
+                    votes = Counter(catalogue[p]["match_category"] for p in sem[:10] if catalogue[p]["match_category"])
+                    intent = votes.most_common(1)[0][0] if votes else None
+                ranking = rrf(lexical(q, ids), sem)
+                if heads:
+                    ranking = head_first(q, ranking)
+                    # el bloque de la intención conserva el orden «empieza por» dentro
+                return first(ranking, intent)
+            return run
+        for label, fn in templates.items():
+            variants[f"consulta {label}"] = generic(fn)
+            variants[f"consulta {label} + intención por nombres"] = generic(fn, "nombres")
+        variants["intención por nombres de categoría"] = generic(None, "nombres")
+        variants["empieza por la palabra (1 palabra)"] = generic(None, heads=True)
+        if llm_model:
+            variants["consulta LLM + empieza por"] = generic(expand, heads=True)
+
+            # El LLM no reescribe (el embedding se agarra a los adjetivos): elige la categoría.
+            cat_cache: Dict[str, Optional[str]] = {}
+            cat_list = "\n".join(all_cats)
+
+            def llm_category(q: str) -> Optional[str]:
+                if q not in cat_cache:
+                    import requests
+                    body = {"model": llm_model, "temperature": 0, "max_tokens": 20, "messages": [
+                        {"role": "system", "content": search.LLM_CATEGORY_PROMPT + cat_list},
+                        {"role": "user", "content": q}]}
+                    r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
+                                      headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
+                    r.raise_for_status()
+                    answer = r.json()["choices"][0]["message"]["content"].strip().strip(".«»\"'")
+                    cat_cache[q] = answer if answer in all_cats else None
+                return cat_cache[q]
+
+            def llm_intent(heads: bool, only_single: bool):
+                def run(q: str) -> List[str]:
+                    sem = semantic(oq(q), oa_ids, oa)
+                    single = len(search.query_terms(q)) == 1
+                    if only_single and not single:
+                        votes = Counter(catalogue[p]["match_category"] for p in sem[:10] if catalogue[p]["match_category"])
+                        intent = votes.most_common(1)[0][0] if votes else None
+                    else:
+                        intent = llm_category(q)
+                        if intent is None:  # sin respuesta válida: el voto de siempre
+                            votes = Counter(catalogue[p]["match_category"] for p in sem[:10] if catalogue[p]["match_category"])
+                            intent = votes.most_common(1)[0][0] if votes else None
+                    ranking = rrf(lexical(q, ids), sem)
+                    return first(head_first(q, ranking) if heads else ranking, intent)
+                return run
+            variants["categoría por LLM"] = llm_intent(False, False)
+            variants["categoría por LLM + empieza por"] = llm_intent(True, False)
+            variants["categoría por LLM solo 1 palabra + empieza por"] = llm_intent(True, True)
+        variants["intención semántica, 25 votos"] = intent_votes(25)
+        variants["intención semántica, 50 votos"] = intent_votes(50)
+        variants["intención semántica, 50 votos ponderados"] = intent_votes(50, True)
+
         # Intención = categoría cuyo centro (media de vectores) está más cerca de la búsqueda.
         cat_of = np.array([catalogue[p]["match_category"] or "" for p in oa_ids])
         centroid_cats = [c for c, n in Counter(cat_of.tolist()).items() if c and n >= 5]
@@ -233,6 +357,17 @@ def main() -> None:
               f"consultas con <3/5 buenas: {len(fails)}/{len(queries)}")
     if judgement is not None and missing:
         print(f"Aviso: {missing} resultados sin juzgar contados como malos")
+    if args.openai and os.getenv("EVAL_LLM_MODEL"):
+        print("\nExpansiones y categorías del LLM:")
+        for query, _ in queries:
+            print(f"  {query} → {llm_cache.get(query, '?')} · {cat_cache.get(query, '?')}")
+    if args.intencion:
+        for query, _ in queries:
+            sem = semantic(oq(query), oa_ids, oa)[:50]
+            top = Counter(catalogue[p]["match_category"] for p in sem[:10])
+            top50 = Counter(catalogue[p]["match_category"] for p in sem)
+            print(f"  {query}: top10 {top.most_common(3)} · top50 {top50.most_common(3)} · "
+                  + " | ".join(catalogue[p]["name"] for p in sem[:5]))
     if args.detalle:
         for name, (_, _, fails) in results.items():
             print(f"\n== {name}: fallos ==")

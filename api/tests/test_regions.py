@@ -256,3 +256,68 @@ def test_la_categoria_la_votan_los_vecinos_de_openai_no_el_texto(client, monkeyp
              if r['id'].startswith(prefix)]
     assert [r['id'][len(prefix):] for r in found[:2]] == ['-alm1', '-alm2']
     assert all(r['text_rank'] == 2 for r in found[:6]) and 'choc' not in found[0]['id']
+
+
+def test_una_palabra_la_categoria_la_elige_el_llm(client, monkeypatch):
+    """«pollo»: los vecinos de OpenAI votan platos preparados; el LLM elige carnes.pollo y,
+    dentro, primero lo que empieza por «pollo»."""
+    http, prefix = client
+    rows = [(f'-prep{i}', f'Pollo teriyaki con arroz {i}', 'preparados.listos', _vec((0, 1.0), (1, 0.1 * i)))
+            for i in range(6)]
+    rows += [('-cro', 'Croquetas de pollo', 'preparados.listos', _vec((0, 1.0)))]
+    rows += [('-pech', 'Pechuga de pollo fileteada', 'carnes.pollo', _vec((0, 0.8), (2, 1.0))),
+             ('-entero', 'Pollo entero', 'carnes.pollo', _vec((0, 0.8), (2, 1.2)))]
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, cat, vec in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category,search_embedding)
+                VALUES (%s,%s,'mercadona',1,now(),%s,%s::vector)""", (prefix + suffix, name, cat, str(vec.tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    monkeypatch.setattr(search, '_categories', [])  # la lista de categorías se cachea por hora
+    asked = []
+
+    def fake_llm(query, categories):
+        asked.append(query)
+        assert 'carnes.pollo' in categories and 'preparados.listos' in categories
+        return 'carnes.pollo'
+    monkeypatch.setattr(search, 'llm_category', fake_llm)
+    found = [r['id'][len(prefix):] for r in http.get('/search', params={'q': 'pollo', 'k': 50}).json()
+             if r['id'].startswith(prefix)]
+    assert found[:2] == ['-entero', '-pech']
+    assert asked == ['pollo']
+    # Con más de una palabra no se pregunta al LLM.
+    http.get('/search', params={'q': 'pollo teriyaki', 'k': 5})
+    assert asked == ['pollo']
+
+
+def test_llm_de_categoria_cachea_y_descarta_ids_inventados(monkeypatch):
+    calls = []
+
+    class Resp:
+        def __init__(self, text):
+            self.text = text
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {'choices': [{'message': {'content': self.text}}]}
+
+    answers = {'ternera': 'carnes.vacuno', 'naranjas': 'frutas.naranja'}
+
+    def post(url, **kw):
+        q = kw['json']['messages'][1]['content']
+        calls.append(q)
+        return Resp(answers[q])
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
+    monkeypatch.setattr(search, '_down_until', 0.0)
+    monkeypatch.setattr(search.requests, 'post', post)
+    search._LLM_CACHE.clear()
+    cats = ['carnes.vacuno', 'frutas.citricos']
+    assert search.llm_category('Ternera', cats) == 'carnes.vacuno'
+    assert search.llm_category('ternera ', cats) == 'carnes.vacuno'
+    assert search.llm_category('naranjas', cats) is None  # id que no existe: se ignora
+    assert search.llm_category('naranjas', cats) is None
+    assert calls == ['ternera', 'naranjas']

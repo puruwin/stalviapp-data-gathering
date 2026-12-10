@@ -85,3 +85,39 @@ gel de ducha	higiene.gel
 pasta de dientes	higiene.bucal
 pañales	bebe.panales
 comida para perros	mascotas.perros
+# Genéricas de una palabra (2026-12-10): «pollo» traía platos preparados.
+ternera	carnes.vacuno
+cerdo	carnes.cerdo
+pavo	carnes.pavo
+carne	carnes.vacuno,carnes.cerdo,carnes.pollo,carnes.pavo,carnes.picada_hamburguesa
+pescado	pescados.frescos
+atún	conservas.atun,pescados.frescos
+bacalao	pescados.frescos,pescados.ahumados
+queso	charcuteria.queso_curado,charcuteria.queso_fresco,charcuteria.queso_lonchas,charcuteria.queso_untable,charcuteria.queso_azul,charcuteria.queso_internacional
+yogur	yogures.naturales,yogures.sabores,yogures.griegos,yogures.tradicionales,yogures.bifidus
+jamón	charcuteria.jamon_curado,charcuteria.jamon_cocido
+fruta	frutas.citricos,frutas.manzanas_peras,frutas.platanos,frutas.tropicales,frutas.frutos_rojos,frutas.melon_sandia
+verdura	verduras.brocoli_coliflor,verduras.calabacin_berenjena,verduras.tomates_pimientos,verduras.lechugas
+pasta	despensa.pasta_seca
+fideos	despensa.fideos
+pimiento	verduras.tomates_pimientos
+ajo	verduras.ajos_cebollas
+limones	frutas.citricos
+fresas	frutas.frutos_rojos
+uvas	frutas.tropicales,frutas.citricos
+champiñones	verduras.setas_champinones
+espinacas	verduras.ensaladas_preparadas,verduras.lechugas
+calabacín	verduras.calabacin_berenjena
+pepino	verduras.tomates_pimientos
+aguacate	frutas.tropicales
+café	cafe.molido,cafe.grano,cafe.soluble,cafe.capsulas_dolce,cafe.capsulas_nespresso,cafe.otras_capsulas
+leche condensada	lacteos.leche_condensada
+nata	lacteos.nata
+crema de cacao	dulces.cremas_cacao
+refresco	bebidas.cola,bebidas.naranja,bebidas.limon,bebidas.gaseosa
+zumo	bebidas.zumos
+vino	alcohol.vino_tinto,alcohol.vino_blanco,alcohol.vino_rosado
+gel	higiene.gel
+jabón	higiene.jabon_manos
+fregasuelos	limpieza.suelos
+servilletas	limpieza.papel
