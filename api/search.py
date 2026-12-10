@@ -54,35 +54,51 @@ def query_terms(query: str) -> List[str]:
 def search_products(user_id: str, query: str, k: int = 20, province: str = '') -> List[dict]:
     """Devuelve los k productos más parecidos a la query (catálogo público).
 
-    Primero los que contienen todas las palabras y empiezan por la primera
-    (``text_head``: «Huevos camperos»), luego los que solo las contienen
-    (``text_match``: «Flan de huevo»), y dentro de cada grupo por parecido semántico.
+    ``text_rank`` ordena antes que el parecido semántico (MiniLM da 0,66 a «Flan
+    de huevo» y 0,08 a «Huevos grandes L» para «huevos»):
+
+    - 2: contiene todas las palabras y es de la categoría buscada. La categoría
+      buscada es la ``match_category`` más frecuente entre los nombres que
+      EMPIEZAN por lo buscado («Huevos camperos» → lacteos.huevos). Así entra
+      «Tableta de chocolate negro» aunque no empiece por «chocolate», y se queda
+      fuera «Huevo Kinder» aunque sí empiece por «huevo». Un producto aún sin
+      catalogar vale si su nombre empieza por lo buscado.
+    - 1: contiene todas las palabras («Flan de huevo»).
+    - 0: solo se parece por significado.
     """
     qvec = embed_query(query)
     terms = query_terms(query) or [plain(query)]
     patterns = ['%' + t.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%' for t in terms]
     text_match = "(" + " AND ".join([f"{_SQL_PLAIN} LIKE %s"] * len(patterns)) + ")"
-    # El nombre EMPIEZA por lo buscado («Huevos grandes L») frente a que solo lo
-    # contenga («Flan de huevo»): con 181 nombres con «huevo», el parecido semántico
-    # ponía flanes y pasta delante y los huevos quedaban fuera del corte.
     head = f"{_SQL_PLAIN} ~ %s"
     head_pattern = '^[^a-z]*' + re.escape(terms[0])
     with app_conn(user_id) as conn, conn.cursor() as cur:
         source, params, _ = _source(province)
         # Los productos sin vector siguen disponibles mediante búsqueda textual.
-        cur.execute(f"""SELECT * FROM (SELECT p.id,p.name,p.supermarket,p.price,p.price_per_unit,p.unit,p.brand,
-            p.image_url,p.master_category_id,
-            CASE WHEN p.embedding IS NOT NULL THEN 1-(p.embedding <=> %s) ELSE 0 END AS similarity,
-            {text_match} AS text_match, ({text_match} AND {head}) AS text_head,
-            p.embedding IS NOT NULL AS has_embedding
-            FROM {source}) p
-            WHERE p.has_embedding OR p.text_match
-            ORDER BY p.text_head DESC,p.text_match DESC,p.similarity DESC,p.id LIMIT %s""",
-            [qvec, *patterns, *patterns, head_pattern, *params, k])
+        cur.execute(f"""WITH c AS (
+                SELECT p.id,p.name,p.supermarket,p.price,p.price_per_unit,p.unit,p.brand,p.image_url,
+                    p.master_category_id,p.match_category,
+                    CASE WHEN p.embedding IS NOT NULL THEN 1-(p.embedding <=> %s) ELSE 0 END AS similarity,
+                    {text_match} AS text_match, {head} AS text_head,
+                    p.embedding IS NOT NULL AS has_embedding
+                FROM {source}),
+            target AS (
+                SELECT match_category FROM c
+                WHERE text_match AND text_head AND match_category IS NOT NULL
+                GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1)
+            SELECT c.*, CASE
+                    WHEN c.text_match AND (c.match_category = (SELECT match_category FROM target)
+                        OR ((c.match_category IS NULL OR NOT EXISTS (SELECT 1 FROM target))
+                            AND c.text_head)) THEN 2
+                    WHEN c.text_match THEN 1 ELSE 0 END AS text_rank
+            FROM c
+            WHERE c.has_embedding OR c.text_match
+            ORDER BY text_rank DESC, c.similarity DESC, c.id LIMIT %s""",
+            [qvec, *patterns, head_pattern, *params, k])
         rows = cur.fetchall()
     for r in rows:
-        r.pop("has_embedding", None)
-        r["text_rank"] = 2 if r.pop("text_head") else 1 if r["text_match"] else 0
+        for key in ("has_embedding", "text_head", "match_category"):
+            r.pop(key, None)
         # Serializa numéricos a float para JSON limpio.
         for key in ("price", "price_per_unit", "similarity"):
             if r.get(key) is not None:

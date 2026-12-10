@@ -132,3 +132,33 @@ def test_huevos_antes_que_flan_de_huevo(client, monkeypatch):
     assert mine == [('-docena', 2), ('-l', 2), ('-flan', 1), ('-nidos', 1)]
     found = http.get('/search', params={'q': 'leche de cabra', 'k': 50}).json()
     assert [r['text_rank'] for r in found if r['id'] == prefix + '-cabra'] == [2]
+
+
+@pytest.mark.parametrize('query,rows,expected', [
+    ('huevos', [('-l', 'Huevos grandes L', 'lacteos.huevos'), ('-cam', 'Huevos camperos', 'lacteos.huevos'),
+                ('-kinder', 'Huevo Kinder sorpresa', 'dulces.chocolates'), ('-flan', 'Flan de huevo', 'postres.flanes')],
+     {'-l': 2, '-cam': 2, '-kinder': 1, '-flan': 1}),
+    ('chocolate negro', [('-70', 'Chocolate negro 70%', 'dulces.chocolates'),
+                         ('-tab', 'Tableta de chocolate negro', 'dulces.chocolates'),
+                         ('-biz', 'Bizcocho de chocolate negro', 'panaderia.bolleria')],
+     {'-70': 2, '-tab': 2, '-biz': 1}),
+    ('leche', [('-ent', 'Leche entera', 'lacteos.leche'), ('-sem', 'Leche semidesnatada', 'lacteos.leche'),
+               ('-pan', '6 Panes de leche', 'panaderia.bolleria'), ('-nueva', 'Leche fresca', None)],
+     {'-ent': 2, '-sem': 2, '-pan': 1, '-nueva': 2}),
+])
+def test_categoria_de_lo_buscado(client, monkeypatch, query, rows, expected):
+    """La categoría buscada sale de los nombres que empiezan por lo buscado."""
+    http, prefix = client
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, category in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category)
+                VALUES (%s,%s,'mercadona',1,now(),%s)""", (prefix + suffix, name, category))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'embed_query', lambda q: np.ones(384, dtype=np.float32))
+    found = http.get('/search', params={'q': query, 'k': 50}).json()
+    mine = {r['id'][len(prefix):]: r['text_rank'] for r in found if r['id'][len(prefix):] in expected}
+    assert mine == expected
+    ranks = [r['text_rank'] for r in found]
+    assert ranks == sorted(ranks, reverse=True)
