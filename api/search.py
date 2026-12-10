@@ -177,9 +177,8 @@ def search_intent(ranking: List[str], category: Dict[str, Optional[str]]) -> Opt
 
 # Búsquedas de una palabra: el vector se empareja por ortografía («gel» → Ginebra,
 # «ternera» → tetina) y el voto de vecinos elige mal la categoría («pollo» → platos
-# preparados). Ahí la categoría la elige un LLM de la lista de tipos (search_category, 0011). Banco
-# (121 consultas): P@5 0,93 → 0,96, acierto@1 0,94 → 0,98, fallos 6 → 4. Reescribir la
-# consulta con el LLM salía peor (el vector se agarraba a «frescas», «blanco»…).
+# preparados). La categoría la elige un LLM de la lista de tipos (search_category, 0011).
+# Reescribir la consulta con el LLM salía peor (el vector se agarraba a «frescas», «blanco»…).
 SEARCH_LLM_MODEL = os.getenv("SEARCH_LLM_MODEL", "gpt-4o-mini")
 LLM_CATEGORY_PROMPT = (
     "Eres el buscador de una app de supermercados en España. Dada la búsqueda del "
@@ -187,7 +186,12 @@ LLM_CATEGORY_PROMPT = (
     "contiene el producto básico que quiere comprar (no platos preparados ni "
     "productos que solo lo llevan como ingrediente, salvo que lo pida). Si ninguna "
     "encaja, responde «ninguna».\n\nCategorías:\n")
-_LLM_CACHE: Dict[str, Optional[str]] = {}
+MAX_KINDS = 4
+# El LLM elige el tipo en todas las búsquedas (no solo las de una palabra), y si no da
+# ninguno válido no se filtra por tipo (el voto de vecinos de tipos finos era peor).
+LLM_EVERY_QUERY = os.getenv("SEARCH_LLM_EVERY_QUERY", "1") == "1"
+LLM_NO_VOTE = os.getenv("SEARCH_LLM_NO_VOTE", "1") == "1"
+_LLM_CACHE: Dict[str, List[str]] = {}
 _categories: List[str] = []
 _categories_at = 0.0
 
@@ -204,8 +208,50 @@ def _category_list(cur) -> List[str]:
     return _categories
 
 
-def llm_category(query: str, categories: List[str]) -> Optional[str]:
-    """Categoría que busca quien escribe ``query`` según el LLM; None si no hay o falla."""
+# Varios tipos, de más a menos probable: una palabra suele valer para más de una hoja
+# («yogur», «gel» de ducha o íntimo, «ajo» fresco). Con una sola hoja el LLM respondía
+# «ninguna» en esos casos, y el voto de vecinos que quedaba era peor que no filtrar.
+LLM_KINDS_PROMPT = (
+    "Eres el buscador de una app de supermercados en España. Dada la búsqueda del "
+    "usuario, responde con los identificadores de la lista de los tipos de producto "
+    "que quiere comprar, de más a menos probable, separados por comas, como mucho "
+    f"{MAX_KINDS}. Solo tipos que SON lo buscado: no platos preparados ni productos que "
+    "solo lo llevan como ingrediente o sabor, salvo que lo pida. Si ninguno encaja, "
+    "responde «ninguna».\n\nTipos:\n")
+
+
+def kinds_prompt(categories: List[str]) -> str:
+    return LLM_KINDS_PROMPT + "\n".join(f"{c}: {LEAVES[c]}" if LEAVES.get(c) else c for c in categories)
+
+
+def parse_kinds(answer: str, categories: List[str]) -> List[str]:
+    """Los ids válidos de la respuesta, en orden. Acepta «id: descripción» y un id con la
+    familia equivocada si la hoja es única («limpieza.papel_higienico» → higiene.…)."""
+    valid = set(categories)
+    by_leaf: Dict[str, List[str]] = {}
+    for c in categories:
+        by_leaf.setdefault(c.rsplit(".", 1)[-1], []).append(c)
+    out: List[str] = []
+    for part in re.split(r"[,\n]", answer):
+        token = part.split(":")[0].strip().strip(".«»\"'- ")
+        if token not in valid:
+            same = by_leaf.get(token.rsplit(".", 1)[-1], [])
+            token = same[0] if len(same) == 1 else ""
+        if token and token not in out:
+            out.append(token)
+    return out[:MAX_KINDS]
+
+
+def order_by_kinds(ranking: List[str], kinds: List[str], kind_of: Dict[str, Optional[str]]) -> List[str]:
+    """Primero lo del tipo más probable, luego el siguiente…; dentro de cada bloque y en el
+    resto, el orden que traía ``ranking``."""
+    pos = {k: i for i, k in enumerate(kinds)}
+    return sorted(ranking, key=lambda p: pos.get(kind_of.get(p), len(kinds)))  # sort estable
+
+
+def llm_kinds(query: str, categories: List[str]) -> Optional[List[str]]:
+    """Tipos de producto que busca quien escribe ``query`` según el LLM: [] si dice que
+    ninguno, None si no se le puede preguntar o falla."""
     global _down_until
     key = os.getenv("OPENAI_API_KEY")
     text = re.sub(r"\s+", " ", query.strip().lower())
@@ -216,19 +262,17 @@ def llm_category(query: str, categories: List[str]) -> Optional[str]:
     try:
         resp = requests.post("https://api.openai.com/v1/chat/completions", timeout=(1.5, 3.0),
                              headers={"Authorization": f"Bearer {key}"},
-                             json={"model": SEARCH_LLM_MODEL, "temperature": 0, "max_tokens": 20, "messages": [
-                                 {"role": "system", "content": LLM_CATEGORY_PROMPT + "\n".join(
-                                     f"{c}: {LEAVES[c]}" if LEAVES.get(c) else c for c in categories)},
+                             json={"model": SEARCH_LLM_MODEL, "temperature": 0, "max_tokens": 60, "messages": [
+                                 {"role": "system", "content": kinds_prompt(categories)},
                                  {"role": "user", "content": text}]})
         resp.raise_for_status()
-        # La lista va como «id: descripción» y a veces el modelo repite la línea entera.
-        answer = resp.json()["choices"][0]["message"]["content"].split(":")[0].strip().strip(".«»\"'")
+        answer = resp.json()["choices"][0]["message"]["content"]
     except Exception as exc:
         log.warning("LLM de categoría no disponible (%s); voto de vecinos", type(exc).__name__)
         _down_until = time.monotonic() + _COOLDOWN_S
         return None
-    # Un id inventado o «ninguna» también se guarda: no se vuelve a preguntar.
-    _LLM_CACHE[text] = answer if answer in categories else None
+    # «ninguna» también se guarda: no se vuelve a preguntar.
+    _LLM_CACHE[text] = parse_kinds(answer, categories)
     if len(_LLM_CACHE) > _QUERY_CACHE_SIZE:
         _LLM_CACHE.pop(next(iter(_LLM_CACHE)))
     return _LLM_CACHE[text]
@@ -265,30 +309,35 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
             FROM {source}""", [qvec, *params])
         rows = {r["id"]: r for r in cur.fetchall()}
         single = len(query_terms(query)) == 1
-        categories = _category_list(cur) if single else []
+        ask = single or LLM_EVERY_QUERY
+        categories = _category_list(cur) if ask else []
     # La provincia se aplica antes de cortar, como en search_rules.
     lexical = [p for p in lexical if p in rows][:CANDIDATES]
     semantic = [p for p in semantic if p in rows][:CANDIDATES]
     ranking = rrf(lexical, semantic)
     # El tipo de producto por producto (0011) donde lo hay; si no, la categoría F7.
     category = {p: rows[p]["kind"] for p in ranking}
-    # La categoría la votan solo los vecinos de OpenAI: el texto recupera, pero no sabe
-    # el tipo de producto («chocolate con LECHE y ALMENDRAS» ganaba en «leche de almendras»).
-    # Banco: P@5 0,97 → 0,97, acierto@1 0,98 → 0,99, fallos 2 → 1; el centroide de categoría, 0,92.
-    intent = (llm_category(query, categories) if single else None) or search_intent(semantic, category)
+    # El tipo lo dice el LLM. Si no se le pregunta o falla, lo votan los vecinos de OpenAI
+    # (el texto recupera, pero no sabe el tipo: «chocolate con LECHE y ALMENDRAS»).
+    # Si responde «ninguna», no se filtra por tipo.
+    kinds = llm_kinds(query, categories) if ask else None
+    if kinds is None or (not kinds and not LLM_NO_VOTE):
+        voted = search_intent(semantic, category)
+        kinds = [voted] if voted else []
     if single:
         ranking = head_first(query, ranking, {p: rows[p]["name"] for p in ranking})
     in_lexical = set(lexical)
     # Lo de la categoría buscada, delante; dentro y fuera, el orden combinado.
-    ordered = [p for p in ranking if intent and category[p] == intent] + \
-              [p for p in ranking if not intent or category[p] != intent]
+    ordered = order_by_kinds(ranking, kinds, category)
+    wanted = set(kinds)
     out = []
     for pos, pid in enumerate(ordered[:k]):
         r = rows[pid]
         r.pop("kind", None)
         r["text_match"] = pid in in_lexical
-        # 2 = categoría buscada, 1 = el resto; dentro, el orden combinado (como se midió en api/eval).
-        r["text_rank"] = 2 if intent and category[pid] == intent else 1
+        # ≥2 = tipo buscado, 1 = el resto; dentro, el orden combinado (como se midió en api/eval).
+        # Con varios tipos, el más probable pesa más (rank_results no los mezcla al ordenar por precio).
+        r["text_rank"] = 1 + len(kinds) - kinds.index(category[pid]) if category[pid] in wanted else 1
         # Relevancia para agrupar en api/compare: decrece con la posición del ranking.
         r["score"] = round(1 / (1 + pos / RRF_K), 4)
         for key in ("price", "price_per_unit", "similarity"):

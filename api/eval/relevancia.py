@@ -312,48 +312,45 @@ def main() -> None:
 
             # Taxonomía fina del buscador (0011): categoría por producto según scraper/search_categories.py.
             if args.categorias:
-                from matching.search_taxonomy import LEAVES
                 fine: Dict[str, str] = {}
                 for line in args.categorias.read_text(encoding="utf-8").splitlines():
                     parts = line.split("\t")
                     if len(parts) >= 2 and parts[1]:
                         fine[parts[0]] = parts[1]
                 fine_ids = sorted(set(fine.values()))
-                fine_prompt = search.LLM_CATEGORY_PROMPT + "\n".join(
-                    f"{c}: {LEAVES[c]}" if LEAVES.get(c) else c for c in fine_ids)
-                fine_cache: Dict[str, Optional[str]] = {}
+                fine_cache: Dict[str, List[str]] = {}
                 print(f"Categorías finas: {len(fine)} productos en {len(fine_ids)} categorías "
                       f"({sum(p in fine for p in ids)}/{len(ids)} del catálogo)")
 
-                def llm_fine(q: str) -> Optional[str]:
+                def llm_fine(q: str) -> List[str]:
+                    """Igual que search.llm_kinds (mismo prompt y lectura), sin caché de proceso."""
                     if q not in fine_cache:
                         import requests
-                        body = {"model": llm_model, "temperature": 0, "max_tokens": 20, "messages": [
-                            {"role": "system", "content": fine_prompt}, {"role": "user", "content": q}]}
+                        body = {"model": llm_model, "temperature": 0, "max_tokens": 60, "messages": [
+                            {"role": "system", "content": search.kinds_prompt(fine_ids)},
+                            {"role": "user", "content": q}]}
                         r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
                                           headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
                         r.raise_for_status()
-                        answer = r.json()["choices"][0]["message"]["content"].split(":")[0].strip().strip(".«»\"'")
-                        fine_cache[q] = answer if answer in fine_ids else None
-                        if fine_cache[q] is None:
-                            print(f"  LLM sin categoría válida para «{q}»: {answer!r}")
+                        answer = r.json()["choices"][0]["message"]["content"]
+                        fine_cache[q] = search.parse_kinds(answer, fine_ids)
+                        print(f"  tipos para «{q}»: {fine_cache[q] or 'ninguno'}  (respuesta {answer.strip()!r})")
                     return fine_cache[q]
 
-                def fine_intent(only_single: bool):
+                def fine_intent(only_single: bool, vote_if_none: bool):
                     def run(q: str) -> List[str]:
                         sem = semantic(oq(q), oa_ids, oa)
                         single = len(search.query_terms(q)) == 1
-                        intent = llm_fine(q) if single or not only_single else None
-                        if intent is None:
+                        asked = single or not only_single
+                        kinds = llm_fine(q) if asked else []
+                        if not kinds and (vote_if_none or not asked):
                             votes = Counter(fine[p] for p in sem[:10] if p in fine)
-                            intent = votes.most_common(1)[0][0] if votes else None
-                        ranking = head_first(q, rrf(lexical(q, ids), sem))
-                        if not intent:
-                            return ranking
-                        return [p for p in ranking if fine.get(p) == intent] + [p for p in ranking if fine.get(p) != intent]
+                            kinds = [votes.most_common(1)[0][0]] if votes else []
+                        return search.order_by_kinds(head_first(q, rrf(lexical(q, ids), sem)), kinds, fine)
                     return run
-                variants["categoría fina: LLM 1 palabra + empieza por"] = fine_intent(True)
-                variants["categoría fina: LLM siempre + empieza por"] = fine_intent(False)
+                variants["tipos finos: LLM siempre, ninguno = sin filtro"] = fine_intent(False, False)
+                variants["tipos finos: LLM siempre, ninguno = voto"] = fine_intent(False, True)
+                variants["tipos finos: LLM 1 palabra, ninguno = sin filtro"] = fine_intent(True, False)
         variants["intención semántica, 25 votos"] = intent_votes(25)
         variants["intención semántica, 50 votos"] = intent_votes(50)
         variants["intención semántica, 50 votos ponderados"] = intent_votes(50, True)
