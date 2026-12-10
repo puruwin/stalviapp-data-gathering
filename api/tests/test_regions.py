@@ -166,3 +166,59 @@ def test_categoria_de_lo_buscado(client, monkeypatch, query, rows, expected):
     assert mine == expected
     ranks = [r['text_rank'] for r in found]
     assert ranks == sorted(ranks, reverse=True)
+
+
+def _vec(*hot):
+    """Vector unitario de 512 con peso en las posiciones dadas (parecido controlado)."""
+    v = np.zeros(512, dtype=np.float32)
+    for i, w in hot:
+        v[i] = w
+    return v / np.linalg.norm(v)
+
+
+def test_busqueda_hibrida_texto_openai_e_intencion(client, monkeypatch):
+    """«huevos»: los huevos (categoría más votada) delante del flan que también dice «huevo»."""
+    http, prefix = client
+    rows = [('-l', 'Huevos grandes L', 'lacteos.huevos', _vec((0, 1.0))),
+            ('-cam', 'Huevos camperos', 'lacteos.huevos', _vec((0, 1.0), (1, 0.2))),
+            ('-codorniz', 'Huevos de codorniz', 'lacteos.huevos', _vec((0, 1.0), (2, 0.3))),
+            ('-flan', 'Flan de huevo', 'postres.flanes', _vec((0, 0.3), (3, 1.0))),
+            ('-gal', 'Gallina entera', 'carnes.pollo', _vec((0, 0.6), (4, 1.0))),
+            ('-nada', 'Detergente', 'limpieza.ropa', _vec((5, 1.0)))]
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, cat, vec in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category,search_embedding)
+                VALUES (%s,%s,'mercadona',1,now(),%s,%s::vector)""", (prefix + suffix, name, cat, str(vec.tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    monkeypatch.setattr(search, 'search_rules', lambda *a, **kw: pytest.fail('no debe usar las reglas'))
+    found = [r for r in http.get('/search', params={'q': 'huevos', 'k': 50}).json() if r['id'].startswith(prefix)]
+    ids = [r['id'][len(prefix):] for r in found]
+    assert ids[:3] == ['-l', '-cam', '-codorniz']
+    assert {r['id'][len(prefix):] for r in found if r['text_rank'] == 2} == {'-l', '-cam', '-codorniz'}
+    assert ids.index('-flan') > 2 and ids.index('-gal') > 2
+    scores = [r['score'] for r in found]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_sin_openai_se_usan_las_reglas(client, monkeypatch):
+    http, prefix = client
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'embed_query', lambda q: np.ones(384, dtype=np.float32))
+    calls = []
+
+    def caida(*a, **kw):
+        calls.append(1)
+        raise search.requests.ConnectionError('sin red')
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
+    monkeypatch.setattr(search, '_down_until', 0.0)
+    monkeypatch.setattr(search.requests, 'post', caida)
+    search._QUERY_CACHE.clear()
+    found = http.get('/search', params={'q': 'Leche de prueba', 'k': 5}).json()
+    assert any(r['id'] == prefix + '-down' for r in found)
+    assert 'score' not in found[0]  # salió por search_rules
+    # Tras el fallo no se vuelve a llamar durante el enfriamiento.
+    http.get('/search', params={'q': 'Avena de prueba', 'k': 5})
+    assert len(calls) == 1

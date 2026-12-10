@@ -210,7 +210,7 @@ def unified_search(cur, hits: List[dict], province: str = "", k: int = 20) -> Li
     """
     hit_ids = [h["id"] for h in hits]
     relevance = {h["id"]: (int(h.get("text_rank", 1 if h.get("text_match", True) else 0)),
-                           float(h.get("similarity") or 0.0)) for h in hits}
+                           float(h.get("score", h.get("similarity")) or 0.0)) for h in hits}
     rel = load_relations(cur, hit_ids)
     wanted = set(hit_ids)
     for pid in hit_ids:

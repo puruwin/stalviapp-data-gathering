@@ -119,6 +119,20 @@ cd app && npm ci --no-audit --no-fund \
 systemctl restart stalvi-api
 ```
 
+## Búsqueda híbrida (0010), una sola vez
+
+```bash
+# [stalvi] migración + vectores de búsqueda desde la caché de F7 (casi todo ya está pagado)
+set -a; . ./.env; set +a
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/0010_search_openai.sql
+.venv/bin/python scraper/search_vectors.py
+# [root]
+systemctl restart stalvi-api
+```
+Después, el scrape diario mantiene los vectores (`DAILY_SEARCH_OPENAI=0` lo apaga).
+El API usa `OPENAI_API_KEY` del `.env`; sin clave o si OpenAI falla, busca con las
+reglas de texto + MiniLM. Medir: `python -m api.eval.relevancia --province 03 --juicio <tsv>`.
+
 ## Beta: qué medir
 
 ```bash
