@@ -19,7 +19,7 @@ import shutil
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Callable, Dict, List
+from typing import Callable, Dict, List, Optional
 
 import numpy as np
 
@@ -271,6 +271,47 @@ def main() -> None:
         variants["empieza por la palabra (1 palabra)"] = generic(None, heads=True)
         if llm_model:
             variants["consulta LLM + empieza por"] = generic(expand, heads=True)
+
+            # El LLM no reescribe (el embedding se agarra a los adjetivos): elige la categoría.
+            cat_cache: Dict[str, Optional[str]] = {}
+            cat_list = "\n".join(all_cats)
+
+            def llm_category(q: str) -> Optional[str]:
+                if q not in cat_cache:
+                    import requests
+                    body = {"model": llm_model, "temperature": 0, "max_tokens": 20, "messages": [
+                        {"role": "system", "content": (
+                            "Eres el buscador de una app de supermercados en España. Dada la búsqueda del "
+                            "usuario, responde SOLO con el identificador de la categoría de la lista que "
+                            "contiene el producto básico que quiere comprar (no platos preparados ni "
+                            "productos que solo lo llevan como ingrediente, salvo que lo pida). Si ninguna "
+                            "encaja, responde «ninguna».\n\nCategorías:\n" + cat_list)},
+                        {"role": "user", "content": q}]}
+                    r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
+                                      headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
+                    r.raise_for_status()
+                    answer = r.json()["choices"][0]["message"]["content"].strip().strip(".«»\"'")
+                    cat_cache[q] = answer if answer in all_cats else None
+                return cat_cache[q]
+
+            def llm_intent(heads: bool, only_single: bool):
+                def run(q: str) -> List[str]:
+                    sem = semantic(oq(q), oa_ids, oa)
+                    single = len(search.query_terms(q)) == 1
+                    if only_single and not single:
+                        votes = Counter(catalogue[p]["match_category"] for p in sem[:10] if catalogue[p]["match_category"])
+                        intent = votes.most_common(1)[0][0] if votes else None
+                    else:
+                        intent = llm_category(q)
+                        if intent is None:  # sin respuesta válida: el voto de siempre
+                            votes = Counter(catalogue[p]["match_category"] for p in sem[:10] if catalogue[p]["match_category"])
+                            intent = votes.most_common(1)[0][0] if votes else None
+                    ranking = rrf(lexical(q, ids), sem)
+                    return first(head_first(q, ranking) if heads else ranking, intent)
+                return run
+            variants["categoría por LLM"] = llm_intent(False, False)
+            variants["categoría por LLM + empieza por"] = llm_intent(True, False)
+            variants["categoría por LLM solo 1 palabra + empieza por"] = llm_intent(True, True)
         variants["intención semántica, 25 votos"] = intent_votes(25)
         variants["intención semántica, 50 votos"] = intent_votes(50)
         variants["intención semántica, 50 votos ponderados"] = intent_votes(50, True)
@@ -322,9 +363,9 @@ def main() -> None:
     if judgement is not None and missing:
         print(f"Aviso: {missing} resultados sin juzgar contados como malos")
     if args.openai and os.getenv("EVAL_LLM_MODEL"):
-        print("\nExpansiones del LLM:")
+        print("\nExpansiones y categorías del LLM:")
         for query, _ in queries:
-            print(f"  {query} → {llm_cache.get(query, '?')}")
+            print(f"  {query} → {llm_cache.get(query, '?')} · {cat_cache.get(query, '?')}")
     if args.intencion:
         for query, _ in queries:
             sem = semantic(oq(query), oa_ids, oa)[:50]
