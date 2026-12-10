@@ -172,7 +172,7 @@ def test_igual_de_relevantes_sale_primero_el_mas_barato(world, monkeypatch):
 def test_rank_results_base_distinta_y_sin_precio_van_detras():
     def r(pid, label, value, sim):
         offer = {'unit_price': value, 'unit_price_label': label}
-        return {'id': pid, 'chains': [{'supermarket': 'x', 'offers': [offer]}], '_relevance': (True, sim)}
+        return {'id': pid, 'chains': [{'supermarket': 'x', 'offers': [offer]}], '_relevance': (1, sim)}
     out = compare.rank_results([r('a', '€/l', 2.0, 0.90), r('b', '€/kg', 0.5, 0.90),
                                 r('c', None, None, 0.89), r('d', '€/l', 1.0, 0.88)])
     assert [x['id'] for x in out] == ['d', 'a', 'b', 'c']
@@ -310,7 +310,7 @@ def test_la_base_del_bloque_es_la_del_mas_relevante_no_la_mayoria():
     """«leche de cabra»: tres quesos de cabra (€/kg) no adelantan a la leche (€/l)."""
     def r(pid, label, value, sim):
         offer = {'unit_price': value, 'unit_price_label': label}
-        return {'id': pid, 'chains': [{'supermarket': 'x', 'offers': [offer]}], '_relevance': (True, sim)}
+        return {'id': pid, 'chains': [{'supermarket': 'x', 'offers': [offer]}], '_relevance': (1, sim)}
     out = compare.rank_results([r('leche-puleva', '€/l', 2.35, 0.92), r('queso1', '€/kg', 9.0, 0.91),
                                 r('queso2', '€/kg', 8.0, 0.90), r('leche-hacendado', '€/l', 1.97, 0.90),
                                 r('queso3', '€/kg', 7.0, 0.89)])

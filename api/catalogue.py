@@ -34,7 +34,7 @@ def _source(province: str = ''):
     if not province:
         return 'products p', [], _PREVIOUS
     source = """(SELECT
-        b.id,b.name,b.supermarket,b.category,b.master_category_id,b.brand,b.url,b.image_url,
+        b.id,b.name,b.supermarket,b.category,b.master_category_id,b.match_category,b.brand,b.url,b.image_url,
         b.created_at,b.embedding,a.price,a.price_per_unit,a.unit,a.observed_at AS last_seen,
         a.zone_id AS selected_zone_id,
         b.source_metadata || jsonb_build_object(
@@ -52,7 +52,7 @@ def _source(province: str = ''):
         UNION ALL
         -- Cadenas con precio único nacional (Aldi, Dia): no tienen zonas y valen
         -- en cualquier provincia, igual que en product_price_in (0008).
-        SELECT b.id,b.name,b.supermarket,b.category,b.master_category_id,b.brand,b.url,b.image_url,
+        SELECT b.id,b.name,b.supermarket,b.category,b.master_category_id,b.match_category,b.brand,b.url,b.image_url,
         b.created_at,b.embedding,b.price,b.price_per_unit,b.unit,b.last_seen,NULL AS selected_zone_id,
         b.source_metadata
         FROM products b
