@@ -129,22 +129,26 @@ def test_huevos_antes_que_flan_de_huevo(client, monkeypatch):
     monkeypatch.setattr(search, 'embed_query', lambda q: np.ones(384, dtype=np.float32))
     found = http.get('/search', params={'q': 'huevos', 'k': 50}).json()
     mine = [(r['id'][len(prefix):], r['text_rank']) for r in found if r['id'].startswith(prefix)]
-    assert mine == [('-docena', 2), ('-l', 2), ('-flan', 1), ('-nidos', 1)]
+    assert mine == [('-docena', 3), ('-l', 3), ('-flan', 1), ('-nidos', 1)]
     found = http.get('/search', params={'q': 'leche de cabra', 'k': 50}).json()
-    assert [r['text_rank'] for r in found if r['id'] == prefix + '-cabra'] == [2]
+    assert [r['text_rank'] for r in found if r['id'] == prefix + '-cabra'] == [3]
 
 
 @pytest.mark.parametrize('query,rows,expected', [
     ('huevos', [('-l', 'Huevos grandes L', 'lacteos.huevos'), ('-cam', 'Huevos camperos', 'lacteos.huevos'),
+                ('-claras', 'Claras de huevo pasteurizadas', 'lacteos.huevos'),
                 ('-kinder', 'Huevo Kinder sorpresa', 'dulces.chocolates'), ('-flan', 'Flan de huevo', 'postres.flanes')],
-     {'-l': 2, '-cam': 2, '-kinder': 1, '-flan': 1}),
+     {'-l': 3, '-cam': 3, '-claras': 2, '-kinder': 1, '-flan': 1}),
+    ('huevos de chocolate', [('-kinder', 'Huevo Kinder sorpresa de chocolate', 'dulces.chocolates'),
+                             ('-flan', 'Flan de huevo', 'postres.flanes')],
+     {'-kinder': 3}),
     ('chocolate negro', [('-70', 'Chocolate negro 70%', 'dulces.chocolates'),
                          ('-tab', 'Tableta de chocolate negro', 'dulces.chocolates'),
                          ('-biz', 'Bizcocho de chocolate negro', 'panaderia.bolleria')],
-     {'-70': 2, '-tab': 2, '-biz': 1}),
+     {'-70': 3, '-tab': 2, '-biz': 1}),
     ('leche', [('-ent', 'Leche entera', 'lacteos.leche'), ('-sem', 'Leche semidesnatada', 'lacteos.leche'),
                ('-pan', '6 Panes de leche', 'panaderia.bolleria'), ('-nueva', 'Leche fresca', None)],
-     {'-ent': 2, '-sem': 2, '-pan': 1, '-nueva': 2}),
+     {'-ent': 3, '-sem': 3, '-pan': 1, '-nueva': 3}),
 ])
 def test_categoria_de_lo_buscado(client, monkeypatch, query, rows, expected):
     """La categoría buscada sale de los nombres que empiezan por lo buscado."""

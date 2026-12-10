@@ -274,8 +274,8 @@ def rank_results(results: List[dict]) -> List[dict]:
     """Bloques de relevancia y, dentro de cada bloque, del más barato al más caro.
 
     Un bloque empieza en el resultado más relevante que queda y recoge los
-    siguientes con la misma coincidencia de texto (2 = el nombre empieza por lo
-    buscado y lo contiene todo, 1 = solo lo contiene, 0 = nada) y un parecido a menos de ``RELEVANCE_BAND``. Así un
+    siguientes con el mismo ``text_rank`` de search_products (3 categoría buscada
+    y empieza por lo buscado, 2 categoría buscada, 1 solo texto, 0 nada) y un parecido a menos de ``RELEVANCE_BAND``. Así un
     producto barato pero que no es lo buscado nunca adelanta a uno que sí lo es.
     Dentro del bloque se compara en la base del resultado más relevante que tenga
     precio (€/l, €/kg…); lo que va en otra base o sin precio queda detrás, en su
