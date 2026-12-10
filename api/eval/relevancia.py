@@ -189,12 +189,12 @@ def main() -> None:
 
         # Intención = categoría cuyo centro (media de vectores) está más cerca de la búsqueda.
         cat_of = np.array([catalogue[p]["match_category"] or "" for p in oa_ids])
-        cats = [c for c, n in Counter(cat_of.tolist()).items() if c and n >= 5]
-        centroids = np.stack([oa[cat_of == c].mean(axis=0) for c in cats])
+        centroid_cats = [c for c, n in Counter(cat_of.tolist()).items() if c and n >= 5]
+        centroids = np.stack([oa[cat_of == c].mean(axis=0) for c in centroid_cats])
         centroids /= np.linalg.norm(centroids, axis=1, keepdims=True)
 
         def intent_centroid(q: str) -> List[str]:
-            return first(rrf(lexical(q, ids), semantic(oq(q), oa_ids, oa)), cats[int(np.argmax(centroids @ oq(q)))])
+            return first(rrf(lexical(q, ids), semantic(oq(q), oa_ids, oa)), centroid_cats[int(np.argmax(centroids @ oq(q)))])
         variants["híbrido OpenAI + intención centroide"] = intent_centroid
 
     judgement = load_judgement(args.juicio) if args.juicio else None

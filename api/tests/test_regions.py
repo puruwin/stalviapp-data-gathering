@@ -232,3 +232,27 @@ def test_sin_openai_se_usan_las_reglas(client, monkeypatch):
     # Tras el fallo no se vuelve a llamar durante el enfriamiento.
     http.get('/search', params={'q': 'Avena de prueba', 'k': 5})
     assert len(calls) == 1
+
+
+def test_la_categoria_la_votan_los_vecinos_de_openai_no_el_texto(client, monkeypatch):
+    """«leche de almendras»: el texto encuentra chocolate CON LECHE y ALMENDRAS, pero el
+    tipo de producto lo saben los vectores; la bebida de almendras va delante."""
+    http, prefix = client
+    rows = [(f'-choc{i}', f'Chocolate con leche y almendras {i}', 'dulces.chocolates', _vec((0, 0.3), (1, 1.0)))
+            for i in range(6)]
+    rows += [('-alm1', 'Bebida de almendras', 'lacteos.bebidas_vegetales', _vec((0, 1.0))),
+             ('-alm2', 'Bebida de almendras sin azúcar', 'lacteos.bebidas_vegetales', _vec((0, 1.0), (2, 0.1)))]
+    rows += [(f'-avena{i}', f'Bebida de avena {i}', 'lacteos.bebidas_vegetales', _vec((0, 1.0), (3, 0.4)))
+             for i in range(4)]
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, cat, vec in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category,search_embedding)
+                VALUES (%s,%s,'mercadona',1,now(),%s,%s::vector)""", (prefix + suffix, name, cat, str(vec.tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    found = [r for r in http.get('/search', params={'q': 'leche de almendras', 'k': 50}).json()
+             if r['id'].startswith(prefix)]
+    assert [r['id'][len(prefix):] for r in found[:2]] == ['-alm1', '-alm2']
+    assert all(r['text_rank'] == 2 for r in found[:6]) and 'choc' not in found[0]['id']

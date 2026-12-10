@@ -3,7 +3,7 @@ Búsqueda de productos para el API.
 
 Por defecto es híbrida (``search_hybrid``): texto con stemming en español +
 vectores de OpenAI (migración 0010), combinados por posición (RRF), y delante
-los de la categoría que se busca, deducida de los primeros resultados. En el
+los de la categoría que se busca, votada por los 10 vecinos más cercanos de OpenAI. En el
 banco api/eval da P@5 0,97 frente a 0,91 de las reglas de texto con MiniLM.
 
 Si OpenAI no responde, no hay clave o aún no hay vectores, se usa
@@ -197,7 +197,10 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
     semantic = [p for p in semantic if p in rows][:CANDIDATES]
     ranking = rrf(lexical, semantic)
     category = {p: rows[p]["match_category"] for p in ranking}
-    intent = search_intent(ranking, category)
+    # La categoría la votan solo los vecinos de OpenAI: el texto recupera, pero no sabe
+    # el tipo de producto («chocolate con LECHE y ALMENDRAS» ganaba en «leche de almendras»).
+    # Banco: P@5 0,97 → 0,97, acierto@1 0,98 → 0,99, fallos 2 → 1; el centroide de categoría, 0,92.
+    intent = search_intent(semantic, category)
     in_lexical = set(lexical)
     # Lo de la categoría buscada, delante; dentro y fuera, el orden combinado.
     ordered = [p for p in ranking if intent and category[p] == intent] + \
