@@ -132,6 +132,7 @@ def main() -> None:
     ap.add_argument("--openai", action="store_true")
     ap.add_argument("--detalle", action="store_true", help="top 5 de las consultas que fallan")
     ap.add_argument("--volcar", type=Path, help="TSV con el top 10 de todas las variantes, para juzgar")
+    ap.add_argument("--intencion", action="store_true", help="categorías votadas por los vecinos de OpenAI")
     ap.add_argument("--juicio", type=Path, help="TSV juzgado (consulta, id, 1|0): sustituye a la categoría")
     args = ap.parse_args()
 
@@ -187,6 +188,23 @@ def main() -> None:
             return first(rrf(lexical(q, ids), sem), votes.most_common(1)[0][0] if votes else None)
         variants["híbrido OpenAI + intención semántica"] = intent_semantic
 
+        # ¿Cuántos vecinos votan, y pesa el parecido? (búsquedas genéricas: «pollo»)
+        def intent_votes(n: int, weighted: bool = False):
+            def run(q: str) -> List[str]:
+                qv = oq(q)
+                sem = semantic(qv, oa_ids, oa)
+                votes: Counter = Counter()
+                for p in sem[:n]:
+                    c = catalogue[p]["match_category"]
+                    if c:
+                        votes[c] += float(oa[oa_pos[p]] @ qv) if weighted else 1
+                return first(rrf(lexical(q, ids), sem), votes.most_common(1)[0][0] if votes else None)
+            return run
+        oa_pos = {p: i for i, p in enumerate(oa_ids)}
+        variants["intención semántica, 25 votos"] = intent_votes(25)
+        variants["intención semántica, 50 votos"] = intent_votes(50)
+        variants["intención semántica, 50 votos ponderados"] = intent_votes(50, True)
+
         # Intención = categoría cuyo centro (media de vectores) está más cerca de la búsqueda.
         cat_of = np.array([catalogue[p]["match_category"] or "" for p in oa_ids])
         centroid_cats = [c for c, n in Counter(cat_of.tolist()).items() if c and n >= 5]
@@ -233,6 +251,13 @@ def main() -> None:
               f"consultas con <3/5 buenas: {len(fails)}/{len(queries)}")
     if judgement is not None and missing:
         print(f"Aviso: {missing} resultados sin juzgar contados como malos")
+    if args.intencion:
+        for query, _ in queries:
+            sem = semantic(oq(query), oa_ids, oa)[:50]
+            top = Counter(catalogue[p]["match_category"] for p in sem[:10])
+            top50 = Counter(catalogue[p]["match_category"] for p in sem)
+            print(f"  {query}: top10 {top.most_common(3)} · top50 {top50.most_common(3)} · "
+                  + " | ".join(catalogue[p]["name"] for p in sem[:5]))
     if args.detalle:
         for name, (_, _, fails) in results.items():
             print(f"\n== {name}: fallos ==")
