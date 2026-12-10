@@ -68,6 +68,8 @@ python scraper/daily.py --chains consum                    # solo una
 python scraper/embed.py all                                # embeddings + prototipos + kNN
 python scraper/embed.py search "chocolate negro"           # búsqueda semántica
 python scraper/embed.py eval                               # métricas de catalogación
+python scraper/search_vectors.py                           # vectores OpenAI de búsqueda (0010), incremental
+python -m api.eval.relevancia --province 03 --openai       # banco de relevancia del buscador (P@5)
 
 # Emparejado entre cadenas (F7): idéntico / equivalente
 python scraper/match.py categorias                        # cobertura del mapeo de categorías

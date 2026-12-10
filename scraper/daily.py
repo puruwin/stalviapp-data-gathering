@@ -203,6 +203,17 @@ def embed_new_products() -> dict:
             'duration_s': round(time.monotonic() - started), 'log_tail': tail}
 
 
+def search_vectors() -> dict:
+    """Vectores de búsqueda de OpenAI (0010) de lo nuevo; sin clave no se hace nada."""
+    started = time.monotonic()
+    proc = subprocess.run([sys.executable, str(SCRAPER / 'search_vectors.py'),
+                           '--cache', str(REPO / '.cache' / 'openai_vectors.npz')],
+                          cwd=REPO, capture_output=True, text=True, timeout=1800)
+    out = (proc.stdout + proc.stderr).strip()
+    return {'status': 'ok' if proc.returncode == 0 else 'failed', 'exit_code': proc.returncode,
+            'duration_s': round(time.monotonic() - started), 'log_tail': out.splitlines()[-3:]}
+
+
 def match_products() -> dict:
     """Rehace los grupos idéntico/equivalente (F7) con el catálogo del día."""
     started = time.monotonic()
@@ -235,7 +246,9 @@ def format_alert(summary: dict) -> Optional[str]:
     bad = [r for r in summary['chains'] if r['status'] != 'ok']
     embed = summary.get('embeddings', {})
     match = summary.get('matching', {})
-    if not bad and embed.get('status') != 'failed' and match.get('status') != 'failed':
+    vectors = summary.get('search_vectors', {})
+    if (not bad and embed.get('status') != 'failed' and match.get('status') != 'failed'
+            and vectors.get('status') != 'failed'):
         return None
     lines = [f"⚠️ Stalvi · scrape {summary['date']} ({summary['province']})"]
     for row in summary['chains']:
@@ -248,6 +261,9 @@ def format_alert(summary: dict) -> Optional[str]:
         lines.append(f"{icon} {row['chain']}: {detail}")
     if embed.get('status') == 'failed':
         lines.append(f"❌ embeddings: código {embed.get('exit_code')}")
+    if summary.get('search_vectors', {}).get('status') == 'failed':
+        # El buscador sigue funcionando: lo nuevo sale por texto hasta la próxima noche.
+        lines.append(f"❌ vectores de búsqueda: código {summary['search_vectors'].get('exit_code')}")
     if match.get('status') == 'failed':
         lines.append(f"❌ emparejado: código {match.get('exit_code')}")
     lines.append(f"Informe: {summary['run_dir']}/summary.json")
@@ -306,6 +322,9 @@ def format_report(summary: dict) -> str:
         lines.append(f"{icon} {row['chain']} ({minutes}): {detail}")
     if embed.get('status') == 'failed':
         lines.append(f"❌ embeddings: código {embed.get('exit_code')}")
+    if summary.get('search_vectors', {}).get('status') == 'failed':
+        # El buscador sigue funcionando: lo nuevo sale por texto hasta la próxima noche.
+        lines.append(f"❌ vectores de búsqueda: código {summary['search_vectors'].get('exit_code')}")
     if match.get('status') == 'failed':
         lines.append(f"❌ emparejado: código {match.get('exit_code')}")
     elif match:
@@ -404,6 +423,11 @@ def main(argv=None) -> int:
             summary['embeddings'] = embed_new_products()
         except subprocess.TimeoutExpired:
             summary['embeddings'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
+        if os.getenv('OPENAI_API_KEY') and os.getenv('DAILY_SEARCH_OPENAI', '1') != '0':
+            try:
+                summary['search_vectors'] = search_vectors()
+            except subprocess.TimeoutExpired:
+                summary['search_vectors'] = {'status': 'failed', 'exit_code': None, 'error': 'timeout'}
         if os.getenv('DAILY_MATCH', '0') == '1' and summary['embeddings'].get('status') == 'ok':
             try:
                 summary['matching'] = match_products()

@@ -1,0 +1,87 @@
+# consulta	categorías aceptadas (match_category, separadas por coma)
+huevos	lacteos.huevos
+huevos camperos	lacteos.huevos
+leche	lacteos.leche,lacteos.leche_sin_lactosa
+leche entera	lacteos.leche
+leche semidesnatada	lacteos.leche,lacteos.leche_sin_lactosa
+leche sin lactosa	lacteos.leche_sin_lactosa
+leche de cabra	lacteos.leche
+bebida de avena	lacteos.bebidas_vegetales
+leche de almendras	lacteos.bebidas_vegetales
+mantequilla	lacteos.mantequilla
+nata para cocinar	lacteos.nata
+yogur natural	yogures.naturales,yogures.tradicionales
+yogur griego	yogures.griegos
+natillas	yogures.natillas
+queso curado	charcuteria.queso_curado
+queso fresco	charcuteria.queso_fresco
+queso en lonchas	charcuteria.queso_lonchas
+jamón serrano	charcuteria.jamon_curado
+jamón cocido	charcuteria.jamon_cocido
+pavo en lonchas	charcuteria.jamon_cocido,carnes.pavo
+chorizo	charcuteria.embutidos
+salchichas	charcuteria.salchichas_bacon
+pollo	carnes.pollo
+pechuga de pollo	carnes.pollo
+muslos de pollo	carnes.pollo
+carne picada	carnes.picada_hamburguesa
+hamburguesas	carnes.picada_hamburguesa
+lomo de cerdo	carnes.cerdo
+filete de ternera	carnes.vacuno
+salmón	pescados.frescos,pescados.ahumados
+merluza	pescados.frescos,congelados.pescado
+gambas	pescados.gambas_langostinos
+atún en lata	conservas.atun
+sardinas	conservas.sardinas,pescados.frescos
+arroz	despensa.arroz
+arroz redondo	despensa.arroz
+espaguetis	despensa.pasta_seca
+macarrones	despensa.pasta_seca
+garbanzos	despensa.garbanzos
+lentejas	despensa.lentejas
+aceite de oliva	aceites.aceites
+aceite de girasol	aceites.aceites
+vinagre	aceites.vinagres
+tomate frito	aceites.tomate
+sal	aceites.especias
+azúcar	dulces.azucar
+harina	panaderia.harinas
+pan de molde	panaderia.pan_molde
+pan	panaderia.pan_fresco,panaderia.pan_molde
+galletas	galletas.galletas
+cereales	galletas.cereales
+chocolate negro	dulces.chocolates
+chocolate	dulces.chocolates
+cacao en polvo	cafe.cacao
+café molido	cafe.molido
+cápsulas de café	cafe.capsulas_dolce,cafe.capsulas_nespresso,cafe.otras_capsulas
+té	cafe.te
+mermelada	dulces.mermeladas
+miel	dulces.miel
+tomates	verduras.tomates_pimientos
+cebolla	verduras.ajos_cebollas
+patatas	verduras.patatas_zanahorias
+zanahorias	verduras.patatas_zanahorias
+lechuga	verduras.lechugas
+plátanos	frutas.platanos
+manzanas	frutas.manzanas_peras
+naranjas	frutas.citricos
+agua	bebidas.agua
+coca cola	bebidas.cola
+zumo de naranja	bebidas.zumos,bebidas.naranja
+cerveza	alcohol.cervezas,alcohol.cervezas_especiales
+vino tinto	alcohol.vino_tinto
+patatas fritas	aperitivos.patatas
+aceitunas	aperitivos.aceitunas
+pizza	congelados.pizzas,preparados.pizza_refri
+helado	congelados.helados
+detergente	limpieza.ropa
+suavizante	limpieza.ropa
+lavavajillas	limpieza.lavavajillas
+lejía	limpieza.lejia
+papel higiénico	limpieza.papel
+champú	higiene.champu
+gel de ducha	higiene.gel
+pasta de dientes	higiene.bucal
+pañales	bebe.panales
+comida para perros	mascotas.perros

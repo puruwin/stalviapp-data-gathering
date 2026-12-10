@@ -129,22 +129,26 @@ def test_huevos_antes_que_flan_de_huevo(client, monkeypatch):
     monkeypatch.setattr(search, 'embed_query', lambda q: np.ones(384, dtype=np.float32))
     found = http.get('/search', params={'q': 'huevos', 'k': 50}).json()
     mine = [(r['id'][len(prefix):], r['text_rank']) for r in found if r['id'].startswith(prefix)]
-    assert mine == [('-docena', 2), ('-l', 2), ('-flan', 1), ('-nidos', 1)]
+    assert mine == [('-docena', 3), ('-l', 3), ('-flan', 1), ('-nidos', 1)]
     found = http.get('/search', params={'q': 'leche de cabra', 'k': 50}).json()
-    assert [r['text_rank'] for r in found if r['id'] == prefix + '-cabra'] == [2]
+    assert [r['text_rank'] for r in found if r['id'] == prefix + '-cabra'] == [3]
 
 
 @pytest.mark.parametrize('query,rows,expected', [
     ('huevos', [('-l', 'Huevos grandes L', 'lacteos.huevos'), ('-cam', 'Huevos camperos', 'lacteos.huevos'),
+                ('-claras', 'Claras de huevo pasteurizadas', 'lacteos.huevos'),
                 ('-kinder', 'Huevo Kinder sorpresa', 'dulces.chocolates'), ('-flan', 'Flan de huevo', 'postres.flanes')],
-     {'-l': 2, '-cam': 2, '-kinder': 1, '-flan': 1}),
+     {'-l': 3, '-cam': 3, '-claras': 2, '-kinder': 1, '-flan': 1}),
+    ('huevos de chocolate', [('-kinder', 'Huevo Kinder sorpresa de chocolate', 'dulces.chocolates'),
+                             ('-flan', 'Flan de huevo', 'postres.flanes')],
+     {'-kinder': 3}),
     ('chocolate negro', [('-70', 'Chocolate negro 70%', 'dulces.chocolates'),
                          ('-tab', 'Tableta de chocolate negro', 'dulces.chocolates'),
                          ('-biz', 'Bizcocho de chocolate negro', 'panaderia.bolleria')],
-     {'-70': 2, '-tab': 2, '-biz': 1}),
+     {'-70': 3, '-tab': 2, '-biz': 1}),
     ('leche', [('-ent', 'Leche entera', 'lacteos.leche'), ('-sem', 'Leche semidesnatada', 'lacteos.leche'),
                ('-pan', '6 Panes de leche', 'panaderia.bolleria'), ('-nueva', 'Leche fresca', None)],
-     {'-ent': 2, '-sem': 2, '-pan': 1, '-nueva': 2}),
+     {'-ent': 3, '-sem': 3, '-pan': 1, '-nueva': 3}),
 ])
 def test_categoria_de_lo_buscado(client, monkeypatch, query, rows, expected):
     """La categoría buscada sale de los nombres que empiezan por lo buscado."""
@@ -162,3 +166,59 @@ def test_categoria_de_lo_buscado(client, monkeypatch, query, rows, expected):
     assert mine == expected
     ranks = [r['text_rank'] for r in found]
     assert ranks == sorted(ranks, reverse=True)
+
+
+def _vec(*hot):
+    """Vector unitario de 512 con peso en las posiciones dadas (parecido controlado)."""
+    v = np.zeros(512, dtype=np.float32)
+    for i, w in hot:
+        v[i] = w
+    return v / np.linalg.norm(v)
+
+
+def test_busqueda_hibrida_texto_openai_e_intencion(client, monkeypatch):
+    """«huevos»: los huevos (categoría más votada) delante del flan que también dice «huevo»."""
+    http, prefix = client
+    rows = [('-l', 'Huevos grandes L', 'lacteos.huevos', _vec((0, 1.0))),
+            ('-cam', 'Huevos camperos', 'lacteos.huevos', _vec((0, 1.0), (1, 0.2))),
+            ('-codorniz', 'Huevos de codorniz', 'lacteos.huevos', _vec((0, 1.0), (2, 0.3))),
+            ('-flan', 'Flan de huevo', 'postres.flanes', _vec((0, 0.3), (3, 1.0))),
+            ('-gal', 'Gallina entera', 'carnes.pollo', _vec((0, 0.6), (4, 1.0))),
+            ('-nada', 'Detergente', 'limpieza.ropa', _vec((5, 1.0)))]
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, cat, vec in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category,search_embedding)
+                VALUES (%s,%s,'mercadona',1,now(),%s,%s::vector)""", (prefix + suffix, name, cat, str(vec.tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    monkeypatch.setattr(search, 'search_rules', lambda *a, **kw: pytest.fail('no debe usar las reglas'))
+    found = [r for r in http.get('/search', params={'q': 'huevos', 'k': 50}).json() if r['id'].startswith(prefix)]
+    ids = [r['id'][len(prefix):] for r in found]
+    assert ids[:3] == ['-l', '-cam', '-codorniz']
+    assert {r['id'][len(prefix):] for r in found if r['text_rank'] == 2} == {'-l', '-cam', '-codorniz'}
+    assert ids.index('-flan') > 2 and ids.index('-gal') > 2
+    scores = [r['score'] for r in found]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_sin_openai_se_usan_las_reglas(client, monkeypatch):
+    http, prefix = client
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'embed_query', lambda q: np.ones(384, dtype=np.float32))
+    calls = []
+
+    def caida(*a, **kw):
+        calls.append(1)
+        raise search.requests.ConnectionError('sin red')
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
+    monkeypatch.setattr(search, '_down_until', 0.0)
+    monkeypatch.setattr(search.requests, 'post', caida)
+    search._QUERY_CACHE.clear()
+    found = http.get('/search', params={'q': 'Leche de prueba', 'k': 5}).json()
+    assert any(r['id'] == prefix + '-down' for r in found)
+    assert 'score' not in found[0]  # salió por search_rules
+    # Tras el fallo no se vuelve a llamar durante el enfriamiento.
+    http.get('/search', params={'q': 'Avena de prueba', 'k': 5})
+    assert len(calls) == 1
