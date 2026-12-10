@@ -305,7 +305,7 @@ def test_llm_de_categoria_cachea_y_descarta_ids_inventados(monkeypatch):
         def json(self):
             return {'choices': [{'message': {'content': self.text}}]}
 
-    answers = {'ternera': 'carnes.vacuno', 'naranjas': 'frutas.naranja'}
+    answers = {'ternera': 'carnes.vacuno', 'naranjas': 'frutas.naranja', 'gel': 'higiene.gel: gel de ducha y baño'}
 
     def post(url, **kw):
         q = kw['json']['messages'][1]['content']
@@ -315,12 +315,14 @@ def test_llm_de_categoria_cachea_y_descarta_ids_inventados(monkeypatch):
     monkeypatch.setattr(search, '_down_until', 0.0)
     monkeypatch.setattr(search.requests, 'post', post)
     search._LLM_CACHE.clear()
-    cats = ['carnes.vacuno', 'frutas.citricos']
+    cats = ['carnes.vacuno', 'frutas.citricos', 'higiene.gel']
+    # El modelo repite la línea «id: descripción» de la lista: vale el id.
+    assert search.llm_category('gel', cats) == 'higiene.gel'
     assert search.llm_category('Ternera', cats) == 'carnes.vacuno'
     assert search.llm_category('ternera ', cats) == 'carnes.vacuno'
     assert search.llm_category('naranjas', cats) is None  # id que no existe: se ignora
     assert search.llm_category('naranjas', cats) is None
-    assert calls == ['ternera', 'naranjas']
+    assert calls == ['gel', 'ternera', 'naranjas']
 
 
 def test_el_tipo_por_producto_manda_sobre_la_categoria_f7(client, monkeypatch):

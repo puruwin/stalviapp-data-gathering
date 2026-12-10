@@ -221,7 +221,8 @@ def llm_category(query: str, categories: List[str]) -> Optional[str]:
                                      f"{c}: {LEAVES[c]}" if LEAVES.get(c) else c for c in categories)},
                                  {"role": "user", "content": text}]})
         resp.raise_for_status()
-        answer = resp.json()["choices"][0]["message"]["content"].strip().strip(".«»\"'")
+        # La lista va como «id: descripción» y a veces el modelo repite la línea entera.
+        answer = resp.json()["choices"][0]["message"]["content"].split(":")[0].strip().strip(".«»\"'")
     except Exception as exc:
         log.warning("LLM de categoría no disponible (%s); voto de vecinos", type(exc).__name__)
         _down_until = time.monotonic() + _COOLDOWN_S

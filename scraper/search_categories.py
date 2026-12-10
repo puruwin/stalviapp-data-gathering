@@ -43,7 +43,8 @@ PROMPT = (
     "producto (nombre | marca | categoría de la tienda) elige el identificador de la "
     "lista que dice QUÉ ES el producto, por su nombre: «Ajo molido» es una especia, no "
     "ajo fresco; «Pizza de pollo» es pizza, no pollo; una fregona es un utensilio, no "
-    "fregasuelos. La categoría de la tienda solo orienta: a veces mezcla cosas. "
+    "fregasuelos. La categoría de la tienda solo orienta: a veces mezcla cosas. Si "
+    "encajan varias, elige la más específica (fresas → frutas.fresas, no frutos rojos). "
     "Responde solo un JSON {\"1\": \"id\", \"2\": \"id\", ...} con todos los números.\n\n"
     "Categorías:\n")
 
@@ -109,12 +110,13 @@ def classify(texts: Dict[str, str], cache: Path) -> Dict[str, Optional[str]]:
                             retry.append((d, t))
                     if n % 50 == 0:
                         log.info("%d/%d lotes", n, len(chunks))
-            # Lo que vino fuera de la lista se pregunta otra vez en lotes pequeños.
-            for i in range(0, len(retry), 5):
-                chunk = retry[i:i + 5]
-                for (d, _), c in zip(chunk, _ask([t for _, t in chunk], key)):
-                    if c:
-                        stored[d] = c
+            # Lo que vino fuera de la lista se pregunta otra vez en lotes pequeños, en paralelo.
+            small = [retry[i:i + 5] for i in range(0, len(retry), 5)]
+            with ThreadPoolExecutor(WORKERS) as pool:
+                for chunk, cats in pool.map(run, small):
+                    for (d, _), c in zip(chunk, cats):
+                        if c:
+                            stored[d] = c
         finally:
             cache.parent.mkdir(parents=True, exist_ok=True)
             cache.write_text(json.dumps(stored, ensure_ascii=False))

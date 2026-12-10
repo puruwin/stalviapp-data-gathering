@@ -333,8 +333,10 @@ def main() -> None:
                         r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
                                           headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
                         r.raise_for_status()
-                        answer = r.json()["choices"][0]["message"]["content"].strip().strip(".«»\"'")
+                        answer = r.json()["choices"][0]["message"]["content"].split(":")[0].strip().strip(".«»\"'")
                         fine_cache[q] = answer if answer in fine_ids else None
+                        if fine_cache[q] is None:
+                            print(f"  LLM sin categoría válida para «{q}»: {answer!r}")
                     return fine_cache[q]
 
                 def fine_intent(only_single: bool):

@@ -25,7 +25,7 @@ _LEAVES: List[Tuple[str, str]] = [
     ("frutas.citricos", "naranjas, mandarinas, limones, limas, pomelos"),
     ("frutas.uvas", "uvas frescas"),
     ("frutas.fresas", "fresas y fresones"),
-    ("frutas.frutos_rojos", "frambuesas, arándanos, moras, grosellas (no fresas)"),
+    ("frutas.frutos_rojos", "frambuesas, arándanos, moras, grosellas; las fresas van en frutas.fresas"),
     ("frutas.hueso", "melocotón, nectarina, paraguayo, ciruela, cereza, albaricoque"),
     ("frutas.melon_sandia", "melón y sandía"),
     ("frutas.pina", "piña"),
