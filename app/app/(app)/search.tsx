@@ -228,8 +228,13 @@ function Thumb({ url }: { url: string | null }) {
       </View>
     );
   }
-  return <Image source={{ uri: src }} style={styles.thumb} resizeMode="contain"
-    accessibilityIgnoresInvertColors onError={() => setFailed(true)} testID="thumb-image" />;
+  // Marco blanco: las fotos de las cadenas vienen sobre blanco y con margen.
+  return (
+    <View style={[styles.thumb, styles.thumbPhoto]}>
+      <Image source={{ uri: src }} style={styles.thumbImage} resizeMode="contain"
+        accessibilityIgnoresInvertColors onError={() => setFailed(true)} testID="thumb-image" />
+    </View>
+  );
 }
 
 function ResultCard({ result, pairWith, busy, added, onAdd, onPair }: {
@@ -337,7 +342,9 @@ const styles = StyleSheet.create({
   bestRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 4 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
-  thumb: { width: 44, height: 44, borderRadius: radius.sm },
+  thumb: { width: 56, height: 56, borderRadius: radius.sm, overflow: 'hidden' },
+  thumbPhoto: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: 2 },
+  thumbImage: { width: '100%', height: '100%' },
   thumbEmpty: { backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
   chainRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   chainLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
