@@ -281,13 +281,14 @@ def test_una_palabra_la_categoria_la_elige_el_llm(client, monkeypatch):
     def fake_llm(query, categories):
         asked.append(query)
         assert 'carnes.pollo' in categories and 'preparados.listos' in categories
-        return 'carnes.pollo'
-    monkeypatch.setattr(search, 'llm_category', fake_llm)
+        return ['carnes.pollo']
+    monkeypatch.setattr(search, 'llm_kinds', fake_llm)
     found = [r['id'][len(prefix):] for r in http.get('/search', params={'q': 'pollo', 'k': 50}).json()
              if r['id'].startswith(prefix)]
     assert found[:2] == ['-entero', '-pech']
     assert asked == ['pollo']
-    # Con más de una palabra no se pregunta al LLM.
+    # Con SEARCH_LLM_EVERY_QUERY=0, con más de una palabra no se pregunta al LLM.
+    monkeypatch.setattr(search, 'LLM_EVERY_QUERY', False)
     http.get('/search', params={'q': 'pollo teriyaki', 'k': 5})
     assert asked == ['pollo']
 
@@ -305,7 +306,7 @@ def test_llm_de_categoria_cachea_y_descarta_ids_inventados(monkeypatch):
         def json(self):
             return {'choices': [{'message': {'content': self.text}}]}
 
-    answers = {'ternera': 'carnes.vacuno', 'naranjas': 'frutas.naranja'}
+    answers = {'ternera': 'carnes.vacuno', 'naranjas': 'frutas.naranja', 'gel': 'higiene.gel: gel de ducha y baño'}
 
     def post(url, **kw):
         q = kw['json']['messages'][1]['content']
@@ -315,9 +316,74 @@ def test_llm_de_categoria_cachea_y_descarta_ids_inventados(monkeypatch):
     monkeypatch.setattr(search, '_down_until', 0.0)
     monkeypatch.setattr(search.requests, 'post', post)
     search._LLM_CACHE.clear()
-    cats = ['carnes.vacuno', 'frutas.citricos']
-    assert search.llm_category('Ternera', cats) == 'carnes.vacuno'
-    assert search.llm_category('ternera ', cats) == 'carnes.vacuno'
-    assert search.llm_category('naranjas', cats) is None  # id que no existe: se ignora
-    assert search.llm_category('naranjas', cats) is None
-    assert calls == ['ternera', 'naranjas']
+    cats = ['carnes.vacuno', 'frutas.citricos', 'higiene.gel']
+    # El modelo repite la línea «id: descripción» de la lista: vale el id.
+    assert search.llm_kinds('gel', cats) == ['higiene.gel']
+    assert search.llm_kinds('Ternera', cats) == ['carnes.vacuno']
+    assert search.llm_kinds('ternera ', cats) == ['carnes.vacuno']
+    assert search.llm_kinds('naranjas', cats) == []  # id que no existe: se ignora
+    assert search.llm_kinds('naranjas', cats) == []
+    assert calls == ['gel', 'ternera', 'naranjas']
+
+
+def test_el_tipo_por_producto_manda_sobre_la_categoria_f7(client, monkeypatch):
+    """0011: «uvas» y «yuca» comparten la hoja F7 «tropicales»; con search_category el
+    LLM elige frutas.uvas y la yuca no se cuela en el bloque de lo buscado."""
+    http, prefix = client
+    rows = [('-yuca', 'Yuca', 'frutas.tropicales', 'verduras.tuberculos', _vec((0, 1.0))),
+            ('-mango', 'Mango', 'frutas.tropicales', 'frutas.tropicales', _vec((0, 1.0), (1, 0.2))),
+            ('-uva', 'Uva blanca sin semillas', 'frutas.tropicales', 'frutas.uvas', _vec((0, 0.7), (2, 1.0))),
+            ('-pasas', 'Uvas pasas', 'frutas.deshidratadas', None, _vec((0, 0.6), (2, 1.0)))]
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, cat, kind, vec in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,match_category,
+                    search_category,search_embedding)
+                VALUES (%s,%s,'mercadona',1,now(),%s,%s,%s::vector)""",
+                         (prefix + suffix, name, cat, kind, str(vec.tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    monkeypatch.setattr(search, '_categories', [])
+    seen = {}
+
+    def fake_llm(query, categories):
+        seen['cats'] = categories
+        return ['frutas.uvas']
+    monkeypatch.setattr(search, 'llm_kinds', fake_llm)
+    found = [r['id'][len(prefix):] for r in http.get('/search', params={'q': 'uvas', 'k': 50}).json()
+             if r['id'].startswith(prefix)]
+    assert found[0] == '-uva'
+    # Sin search_category (pasas) cuenta la de F7; las dos taxonomías conviven en la lista.
+    assert {'frutas.uvas', 'verduras.tuberculos', 'frutas.deshidratadas'} <= set(seen['cats'])
+
+
+def test_tipos_del_llm_varios_en_orden_y_con_ids_casi_bien():
+    cats = ['higiene.gel', 'higiene.intimo', 'higiene.papel_higienico', 'limpieza.papel', 'verduras.ajos',
+            'aceites.especias']
+    assert search.parse_kinds('higiene.gel, higiene.intimo', cats) == ['higiene.gel', 'higiene.intimo']
+    assert search.parse_kinds('verduras.ajos: ajos frescos\naceites.especias', cats) == ['verduras.ajos', 'aceites.especias']
+    # Familia equivocada pero hoja única: se corrige; «ninguna» y lo inventado, fuera.
+    assert search.parse_kinds('limpieza.papel_higienico', cats) == ['higiene.papel_higienico']
+    assert search.parse_kinds('ninguna', cats) == [] and search.parse_kinds('frutas.kiwi', cats) == []
+    kind_of = {'a': 'aceites.especias', 'b': 'verduras.ajos', 'c': None, 'd': 'verduras.ajos'}
+    assert search.order_by_kinds(['a', 'b', 'c', 'd'], ['verduras.ajos', 'aceites.especias'], kind_of) == ['b', 'd', 'a', 'c']
+
+
+def test_si_el_llm_dice_ninguna_no_se_filtra_por_tipo(client, monkeypatch):
+    http, prefix = client
+    rows = [('-a', 'Granizado de limón', 'congelados.helados', _vec((0, 1.0))),
+            ('-b', 'Polo de hielo', 'congelados.helados', _vec((0, 0.99), (1, 0.1))),
+            ('-c', 'Gel de ducha avena', 'higiene.gel', _vec((0, 0.5), (2, 1.0)))]
+    with catalogue.app_conn('test') as conn:
+        conn.execute('RESET ROLE')
+        for suffix, name, cat, vec in rows:
+            conn.execute("""INSERT INTO products (id,name,supermarket,price,last_seen,search_category,search_embedding)
+                VALUES (%s,%s,'mercadona',1,now(),%s,%s::vector)""", (prefix + suffix, name, cat, str(vec.tolist())))
+        conn.execute('SET LOCAL ROLE app_user')
+    monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
+    monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    monkeypatch.setattr(search, 'llm_kinds', lambda q, c: [])
+    found = [r for r in http.get('/search', params={'q': 'gel', 'k': 50}).json() if r['id'].startswith(prefix)]
+    # Sin filtro por tipo, el texto («gel») sube el gel; con el voto de vecinos ganarían los helados.
+    assert found[0]['id'] == prefix + '-c' and all(r['text_rank'] == 1 for r in found)

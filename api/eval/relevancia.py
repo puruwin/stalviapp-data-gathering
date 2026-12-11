@@ -134,6 +134,8 @@ def main() -> None:
     ap.add_argument("--volcar", type=Path, help="TSV con el top 10 de todas las variantes, para juzgar")
     ap.add_argument("--intencion", action="store_true", help="categorías votadas por los vecinos de OpenAI")
     ap.add_argument("--juicio", type=Path, help="TSV juzgado (consulta, id, 1|0): sustituye a la categoría")
+    ap.add_argument("--categorias", type=Path, help="TSV id<TAB>categoría fina (salida de search_categories.py)")
+    ap.add_argument("--solo", help="Solo las variantes cuyo nombre contiene alguno de estos textos (separados por ;)")
     args = ap.parse_args()
 
     queries = load_queries(Path(__file__).with_name("consultas.tsv"))
@@ -307,6 +309,48 @@ def main() -> None:
             variants["categoría por LLM"] = llm_intent(False, False)
             variants["categoría por LLM + empieza por"] = llm_intent(True, False)
             variants["categoría por LLM solo 1 palabra + empieza por"] = llm_intent(True, True)
+
+            # Taxonomía fina del buscador (0011): categoría por producto según scraper/search_categories.py.
+            if args.categorias:
+                fine: Dict[str, str] = {}
+                for line in args.categorias.read_text(encoding="utf-8").splitlines():
+                    parts = line.split("\t")
+                    if len(parts) >= 2 and parts[1]:
+                        fine[parts[0]] = parts[1]
+                fine_ids = sorted(set(fine.values()))
+                fine_cache: Dict[str, List[str]] = {}
+                print(f"Categorías finas: {len(fine)} productos en {len(fine_ids)} categorías "
+                      f"({sum(p in fine for p in ids)}/{len(ids)} del catálogo)")
+
+                def llm_fine(q: str) -> List[str]:
+                    """Igual que search.llm_kinds (mismo prompt y lectura), sin caché de proceso."""
+                    if q not in fine_cache:
+                        import requests
+                        body = {"model": llm_model, "temperature": 0, "max_tokens": 60, "messages": [
+                            {"role": "system", "content": search.kinds_prompt(fine_ids)},
+                            {"role": "user", "content": q}]}
+                        r = requests.post("https://api.openai.com/v1/chat/completions", timeout=30,
+                                          headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
+                        r.raise_for_status()
+                        answer = r.json()["choices"][0]["message"]["content"]
+                        fine_cache[q] = search.parse_kinds(answer, fine_ids)
+                        print(f"  tipos para «{q}»: {fine_cache[q] or 'ninguno'}  (respuesta {answer.strip()!r})")
+                    return fine_cache[q]
+
+                def fine_intent(only_single: bool, vote_if_none: bool):
+                    def run(q: str) -> List[str]:
+                        sem = semantic(oq(q), oa_ids, oa)
+                        single = len(search.query_terms(q)) == 1
+                        asked = single or not only_single
+                        kinds = llm_fine(q) if asked else []
+                        if not kinds and (vote_if_none or not asked):
+                            votes = Counter(fine[p] for p in sem[:10] if p in fine)
+                            kinds = [votes.most_common(1)[0][0]] if votes else []
+                        return search.order_by_kinds(head_first(q, rrf(lexical(q, ids), sem)), kinds, fine)
+                    return run
+                variants["tipos finos: LLM siempre, ninguno = sin filtro"] = fine_intent(False, False)
+                variants["tipos finos: LLM siempre, ninguno = voto"] = fine_intent(False, True)
+                variants["tipos finos: LLM 1 palabra, ninguno = sin filtro"] = fine_intent(True, False)
         variants["intención semántica, 25 votos"] = intent_votes(25)
         variants["intención semántica, 50 votos"] = intent_votes(50)
         variants["intención semántica, 50 votos ponderados"] = intent_votes(50, True)
@@ -321,13 +365,18 @@ def main() -> None:
             return first(rrf(lexical(q, ids), semantic(oq(q), oa_ids, oa)), centroid_cats[int(np.argmax(centroids @ oq(q)))])
         variants["híbrido OpenAI + intención centroide"] = intent_centroid
 
+    if args.solo:
+        keep = [t.strip() for t in args.solo.split(";") if t.strip()]
+        chosen = {n: f for n, f in variants.items() if any(t in n for t in keep)}
+    else:
+        chosen = variants
     judgement = load_judgement(args.juicio) if args.juicio else None
     if args.volcar:
         seen = set()
         with args.volcar.open("w", encoding="utf-8") as out:
             out.write("# consulta\tid\tbueno(1/0, por rellenar)\tnombre\tmarca\tcadena\tcategoria_cadena\n")
             for query, _ in queries:
-                for fn in variants.values():
+                for fn in chosen.values():
                     for p in [p for p in fn(query) if p in ids][:10]:
                         if (query, p) in seen:
                             continue
@@ -339,7 +388,7 @@ def main() -> None:
 
     results = {}
     missing = 0
-    for name, fn in variants.items():
+    for name, fn in chosen.items():
         p5, hit1, fails = [], [], []
         for query, cats in queries:
             top = [p for p in fn(query) if p in ids][:K]
