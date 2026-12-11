@@ -191,6 +191,13 @@ MAX_KINDS = 4
 # ninguno válido no se filtra por tipo (el voto de vecinos de tipos finos era peor).
 LLM_EVERY_QUERY = os.getenv("SEARCH_LLM_EVERY_QUERY", "1") == "1"
 LLM_NO_VOTE = os.getenv("SEARCH_LLM_NO_VOTE", "1") == "1"
+# El LLM tiene su propia pausa, y solo tras varios fallos seguidos: con la pausa común de
+# los vectores, un único timeout dejaba a todos los usuarios sin tipos durante un minuto.
+_LLM_TIMEOUT = (1.5, 4.0)
+_LLM_MAX_FAILS = 3
+_LLM_COOLDOWN_S = 30.0
+_llm_fails = 0
+_llm_down_until = 0.0
 _LLM_CACHE: Dict[str, List[str]] = {}
 _categories: List[str] = []
 _categories_at = 0.0
@@ -255,15 +262,15 @@ def order_by_kinds(ranking: List[str], kinds: List[str], kind_of: Dict[str, Opti
 def llm_kinds(query: str, categories: List[str]) -> Optional[List[str]]:
     """Tipos de producto que busca quien escribe ``query`` según el LLM: [] si dice que
     ninguno, None si no se le puede preguntar o falla."""
-    global _down_until
+    global _llm_fails, _llm_down_until
     key = os.getenv("OPENAI_API_KEY")
     text = re.sub(r"\s+", " ", query.strip().lower())
     if text in _LLM_CACHE:
         return _LLM_CACHE[text]
-    if not key or not SEARCH_LLM_MODEL or not categories or time.monotonic() < _down_until:
+    if not key or not SEARCH_LLM_MODEL or not categories or time.monotonic() < _llm_down_until:
         return None
     try:
-        resp = requests.post("https://api.openai.com/v1/chat/completions", timeout=(1.5, 3.0),
+        resp = requests.post("https://api.openai.com/v1/chat/completions", timeout=_LLM_TIMEOUT,
                              headers={"Authorization": f"Bearer {key}"},
                              json={"model": SEARCH_LLM_MODEL, "temperature": 0, "max_tokens": 60, "messages": [
                                  {"role": "system", "content": kinds_prompt(categories)},
@@ -271,11 +278,16 @@ def llm_kinds(query: str, categories: List[str]) -> Optional[List[str]]:
         resp.raise_for_status()
         answer = resp.json()["choices"][0]["message"]["content"]
     except Exception as exc:
-        log.warning("LLM de categoría no disponible (%s); voto de vecinos", type(exc).__name__)
-        _down_until = time.monotonic() + _COOLDOWN_S
+        _llm_fails += 1
+        if _llm_fails >= _LLM_MAX_FAILS:
+            _llm_down_until = time.monotonic() + _LLM_COOLDOWN_S
+            _llm_fails = 0
+        log.warning("LLM de tipos no disponible (%s); sin filtro por tipo", type(exc).__name__)
         return None
-    # «ninguna» también se guarda: no se vuelve a preguntar.
-    _LLM_CACHE[text] = parse_kinds(answer, categories)
+    _llm_fails = 0
+    # «ninguna» también se guarda: no se vuelve a preguntar. «otros» (bazar, menaje…) no
+    # es un tipo buscable: subiría cientos de productos sin relación.
+    _LLM_CACHE[text] = [k for k in parse_kinds(answer, categories) if k != "otros"]
     if len(_LLM_CACHE) > _QUERY_CACHE_SIZE:
         _LLM_CACHE.pop(next(iter(_LLM_CACHE)))
     return _LLM_CACHE[text]
@@ -312,7 +324,8 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
             FROM {source}""", [qvec, *params])
         rows = {r["id"]: r for r in cur.fetchall()}
         single = len(query_terms(query)) == 1
-        ask = single or LLM_EVERY_QUERY
+        # Sin clave o sin modelo no hay LLM: entonces votan los vecinos, como antes de 0011.
+        ask = (single or LLM_EVERY_QUERY) and bool(os.getenv("OPENAI_API_KEY")) and bool(SEARCH_LLM_MODEL)
         categories = _category_list(cur) if ask else []
     # La provincia se aplica antes de cortar, como en search_rules.
     lexical = [p for p in lexical if p in rows][:CANDIDATES]
@@ -320,13 +333,14 @@ def search_hybrid(user_id: str, query: str, k: int, province: str, qvec: np.ndar
     ranking = rrf(lexical, semantic)
     # El tipo de producto por producto (0011) donde lo hay; si no, la categoría F7.
     category = {p: rows[p]["kind"] for p in ranking}
-    # El tipo lo dice el LLM. Si no se le pregunta o falla, lo votan los vecinos de OpenAI
-    # (el texto recupera, pero no sabe el tipo: «chocolate con LECHE y ALMENDRAS»).
-    # Si responde «ninguna», no se filtra por tipo.
+    # El tipo lo dice el LLM. Si responde «ninguna» o falla, no se filtra por tipo: el voto
+    # de vecinos con tipos finos era peor (banco: «uvas» → vinos «Mar de Uvas»). Solo se
+    # vota cuando no se le pregunta (sin clave, o SEARCH_LLM_EVERY_QUERY=0 y varias palabras).
     kinds = llm_kinds(query, categories) if ask else None
-    if kinds is None or (not kinds and not LLM_NO_VOTE):
+    if (not ask) or (not kinds and not LLM_NO_VOTE):
         voted = search_intent(semantic, category)
         kinds = [voted] if voted else []
+    kinds = kinds or []
     if single:
         ranking = head_first(query, ranking, {p: rows[p]["name"] for p in ranking})
     in_lexical = set(lexical)

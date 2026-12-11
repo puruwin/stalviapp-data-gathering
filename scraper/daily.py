@@ -242,11 +242,12 @@ def prune_runs(runs_root: Path, keep_days: int, today: datetime) -> List[str]:
 
 
 def search_categories() -> dict:
-    """Tipo de producto del buscador (0011) de lo nuevo, con un LLM; sin clave no se hace nada."""
+    """Tipo de producto del buscador (0011) de lo nuevo, con un LLM; sin clave no se hace nada.
+    Si cambia la taxonomía se reclasifica todo (~25 min, ~1,2 USD): de ahí la hora de margen."""
     started = time.monotonic()
     proc = subprocess.run([sys.executable, str(SCRAPER / 'search_categories.py'), '--escribir',
                            '--cache', str(REPO / '.cache' / 'search_categories.json')],
-                          cwd=REPO, capture_output=True, text=True, timeout=1800)
+                          cwd=REPO, capture_output=True, text=True, timeout=3600)
     out = (proc.stdout + proc.stderr).strip()
     return {'status': 'ok' if proc.returncode == 0 else 'failed', 'exit_code': proc.returncode,
             'duration_s': round(time.monotonic() - started), 'log_tail': out.splitlines()[-3:]}
