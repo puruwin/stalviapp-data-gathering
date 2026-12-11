@@ -282,6 +282,7 @@ def test_una_palabra_la_categoria_la_elige_el_llm(client, monkeypatch):
         asked.append(query)
         assert 'carnes.pollo' in categories and 'preparados.listos' in categories
         return ['carnes.pollo']
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
     monkeypatch.setattr(search, 'llm_kinds', fake_llm)
     found = [r['id'][len(prefix):] for r in http.get('/search', params={'q': 'pollo', 'k': 50}).json()
              if r['id'].startswith(prefix)]
@@ -313,7 +314,7 @@ def test_llm_de_categoria_cachea_y_descarta_ids_inventados(monkeypatch):
         calls.append(q)
         return Resp(answers[q])
     monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
-    monkeypatch.setattr(search, '_down_until', 0.0)
+    monkeypatch.setattr(search, '_llm_down_until', 0.0)
     monkeypatch.setattr(search.requests, 'post', post)
     search._LLM_CACHE.clear()
     cats = ['carnes.vacuno', 'frutas.citricos', 'higiene.gel']
@@ -350,6 +351,7 @@ def test_el_tipo_por_producto_manda_sobre_la_categoria_f7(client, monkeypatch):
     def fake_llm(query, categories):
         seen['cats'] = categories
         return ['frutas.uvas']
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
     monkeypatch.setattr(search, 'llm_kinds', fake_llm)
     found = [r['id'][len(prefix):] for r in http.get('/search', params={'q': 'uvas', 'k': 50}).json()
              if r['id'].startswith(prefix)]
@@ -383,7 +385,35 @@ def test_si_el_llm_dice_ninguna_no_se_filtra_por_tipo(client, monkeypatch):
         conn.execute('SET LOCAL ROLE app_user')
     monkeypatch.setattr(search, 'app_conn', catalogue.app_conn)
     monkeypatch.setattr(search, 'openai_query_vector', lambda q: _vec((0, 1.0)))
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
     monkeypatch.setattr(search, 'llm_kinds', lambda q, c: [])
     found = [r for r in http.get('/search', params={'q': 'gel', 'k': 50}).json() if r['id'].startswith(prefix)]
     # Sin filtro por tipo, el texto («gel») sube el gel; con el voto de vecinos ganarían los helados.
     assert found[0]['id'] == prefix + '-c' and all(r['text_rank'] == 1 for r in found)
+
+
+def test_fallos_del_llm_pausan_solo_tras_varios_seguidos_y_otros_no_cuenta(monkeypatch):
+    calls = []
+
+    def boom(url, **kw):
+        calls.append(kw['json']['messages'][1]['content'])
+        raise search.requests.ReadTimeout()
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-prueba')
+    monkeypatch.setattr(search, '_llm_down_until', 0.0)
+    monkeypatch.setattr(search, '_llm_fails', 0)
+    monkeypatch.setattr(search.requests, 'post', boom)
+    search._LLM_CACHE.clear()
+    cats = ['higiene.gel', 'otros']
+    # Un fallo suelto no corta a los demás: se sigue preguntando hasta el tercero seguido.
+    assert [search.llm_kinds(q, cats) for q in ('a', 'b', 'c', 'd')] == [None] * 4
+    assert calls == ['a', 'b', 'c']
+
+    class Resp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {'choices': [{'message': {'content': 'otros, higiene.gel'}}]}
+    monkeypatch.setattr(search, '_llm_down_until', 0.0)
+    monkeypatch.setattr(search.requests, 'post', lambda url, **kw: Resp())
+    assert search.llm_kinds('gel', cats) == ['higiene.gel']

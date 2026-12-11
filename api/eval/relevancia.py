@@ -333,7 +333,7 @@ def main() -> None:
                                           headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, json=body)
                         r.raise_for_status()
                         answer = r.json()["choices"][0]["message"]["content"]
-                        fine_cache[q] = search.parse_kinds(answer, fine_ids)
+                        fine_cache[q] = [k for k in search.parse_kinds(answer, fine_ids) if k != "otros"]
                         print(f"  tipos para «{q}»: {fine_cache[q] or 'ninguno'}  (respuesta {answer.strip()!r})")
                     return fine_cache[q]
 
